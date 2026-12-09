@@ -100,13 +100,6 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .bi.max .bmax{background:none;color:#7ee2a0;font-size:12px}
 </style>
 <div class="banner" id="banner" hidden><span style="flex:1" data-i18n="banner"></span><button class="btn" type="button" id="openBulk" data-i18n="openBulk"></button></div>
-<details class="box bulk" id="bulk">
-  <summary><span data-i18n="bulkTitle"></span><span class="note" style="margin:0;font-weight:400" id="bulksum"></span></summary>
-  <div class="body">
-    <p class="note" data-i18n="bulkNote"></p>
-    <div id="bulkBody"></div>
-  </div>
-</details>
 
 <details class="box" id="statbox" open>
   <summary><span data-i18n="statsTitle"></span><span class="note" style="margin:0;font-weight:400" id="statsum"></span></summary>
@@ -144,8 +137,8 @@ h2{font-size:22px;margin:14px 0 6px}
 <div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="undo" type="button" data-i18n="undo"></button></div>
 
 <style>
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x mandatory}
-.tab{flex:none;scroll-snap-align:start;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:10px}
+.tab{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}
 .tab[aria-selected=true]{background:var(--red);border-color:#e0566a}
 h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .q{display:flex;flex-direction:column;gap:6px}
@@ -167,6 +160,7 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .gr .nm{grid-area:nm;background:#14102a;border-radius:6px;padding:6px 10px;font-weight:600;line-height:1.25;min-height:36px;display:flex;align-items:center}
 .gr .lv{grid-area:lv;background:#14102a;border-radius:6px;text-align:center;padding:3px 4px;line-height:1.2}
 .gr .lv b{display:block;font:700 15px Inter;font-variant-numeric:tabular-nums}
+.gr .li{display:flex;align-items:baseline;justify-content:center;gap:1px;font:700 13px Inter;color:var(--mute)}.gr .li input{width:42px;height:26px;text-align:right;font:700 16px Inter;font-variant-numeric:tabular-nums;background:#241a44;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:0 4px;-moz-appearance:textfield}.gr .li input::-webkit-inner-spin-button{display:none}.gr.max .li input{background:#1d6b33;border-color:#2fa54e}.gr.max .li span{color:#e6ffe9}
 .gr .lv span{font-size:12px;color:var(--mute)}
 .gr .ct{grid-area:ct;font-size:12px;color:var(--mute);padding-left:2px}
 .gr .st{grid-area:st;display:flex;gap:4px;justify-content:flex-end}
@@ -228,6 +222,8 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 .up.max .step span{color:#7ee2a0;font-weight:700}
 .sec-max{font-size:14px;color:var(--mute);margin:14px 0 6px}
 </style>
+<h2 id="levels" data-i18n="levelsH"></h2>
+<p class="note" data-i18n="levelsNote"></p>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="panel"></div>
 
@@ -245,14 +241,14 @@ title:["Christmas Event Planner","Christmas Event Planlayıcı"],
 sub:["Everyone's progress is saved separately","Herkesin ilerlemesi kendine ayrı kaydedilir"],
 saving:["Saving…","Kaydediliyor…"],firstRun:["First run","İlk run"],
 mySetup:["My status","Durumum"],
-setupNote:["Stats are calculated from your levels. If you're new, first fill in \"Enter all my levels\" below with your in-game levels (including Boons, Gem Bar and Buddies).","İstatistikler aşağıdaki seviyelerden hesaplanır. Yeni başlıyorsan önce aşağıdaki \"Seviyelerimi toplu gir\" bölümüne oyundaki seviyelerini yaz (Boon, Gem Bar ve Buddy dahil)."],
+setupNote:["Stats are calculated from your levels. If you're new, first enter your in-game levels under Upgrades below, one screen at a time (including Boons, Gem Bar and Buddies).","İstatistikler seviyelerinden hesaplanır. Yeni başlıyorsan önce aşağıdaki Yükseltmeler bölümünde oyundaki seviyelerini ekran ekran gir (Boon, Gem Bar ve Buddy dahil)."],
 measureH:["Measure coin income","Coin geliri ölç"],
 measureNote:["Write down your coins and the time twice, without spending coins in between. The result fills in Coins / hour. Income grows with waves, so measure again now and then.","Coin miktarını ve saati iki kez yaz; arada coin harcama. Sonuç Coin / saat alanına kendiliğinden yazılır. Dalga ilerledikçe gelir arttığı için ara ara tekrarla."],
 preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, dalga 145)"],
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
 banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
-openBulk:["Enter my levels","Seviyelerimi gir"],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -565,7 +561,7 @@ function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num
   if(r<=0){o.textContent=tx("decreased");return null}
   o.textContent=tx("measured",fmt(r),d,ttVerdict().t);return r}
 const bmax=u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<button type="button" class="bmax" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">${m?"MAX ✓":"<small>MAX</small>"+mx}</button>`};
-function renderBulk(){
+function renderBulk(){if(!$("bulkBody"))return;
   const g=TABS.map(([c,n])=>{const ups=U.filter(u=>u.cur===c&&u.max[mi()]);if(!ups.length)return "";
     return `<h3>${esc(I[n]?tx(n):n)}</h3><div class="bgrid">${ups.map(u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<label class="bi${m?" max":""}"><span>${esc(nm(u))}</span><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" data-bulk="1" value="${L(u.id)}">${bmax(u)}</label>`}).join("")}</div>`}).join("");
   $("bulkBody").innerHTML=g}
@@ -623,7 +619,7 @@ function renderStats(st){
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
-  $("banner").hidden=nLv>0;$("bulksum").textContent=nLv?tx("bulkSum",nLv):tx("bulkNone");
+  $("banner").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
@@ -644,7 +640,7 @@ function render(){
   renderSheet();
 }
 function grRow(u,extra){const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
-  return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><b>${m?"MAX":lv+"/"+mx}</b><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button><button type="button" class="mx" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">MAX</button></div>${extra||""}</div>`}
+  return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><label class="li"><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" value="${lv}" aria-label="${esc(nm(u))} ${tx("level")}"><span>/${mx}</span></label><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button><button type="button" class="mx" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">MAX</button></div>${extra||""}</div>`}
 function rows(ups){const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);
   return open.map(u=>grRow(u)).join("")+(done.length?`<details class="mxd"><summary>${tx("maxedOut",done.length)}</summary>${done.map(u=>grRow(u)).join("")}</details>`:"")}
 const TREE=[["t_vit"],["t_str","t_swi"],["t_tou","t_pro","t_kee","t_pre"],["t_elf","t_shi","t_shr","t_fer"],["t_foo","t_gri","t_blo","t_wea"],["t_jug","t_gol","t_ber","t_exe"],["t_gar","t_dow","t_rec","t_ice"],["t_qs","t_fb","t_lb","t_eoc"],["t_bb","t_bk","t_ps","t_lee"],["t_kra","t_twi","t_son","t_yul"],["t_mag","t_sno","t_enc","t_hea"]];
@@ -728,7 +724,7 @@ document.addEventListener("click",e=>{
   if(t.id==="undo"){if(undoSnap){S=clean(JSON.parse(undoSnap));undoSnap=null;renderFields();render();persist()}$("toast").hidden=true;return}
   if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;renderFields();changed(tx("corrStarted"))});
   if(t.id==="preset")return arm(t,tx("preset"),()=>{undoSnap=snap();const p=clean({...PRESET,base:{...S.base,coinB:0},end:S.end,coinRate:S.coinRate,m:S.m});S=p;renderFields();changed(tx("presetT"))});
-  if(t.id==="openBulk"){$("bulk").open=true;$("bulk").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.id==="openBulk"){$("levels").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.id==="export"){const txt=JSON.stringify({mode:S.mode,wave:S.wave,lv:S.lv,base:S.base}),box=$("exportBox"),wrap=$("exportWrap");
     const ok=()=>{wrap.hidden=true;t.textContent=tx("copied");setTimeout(()=>{t.textContent=tx("export")},2500)};
     const fail=()=>{box.value=txt;wrap.hidden=false;box.focus();box.select()};
