@@ -93,11 +93,11 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 #exportWrap[hidden]{display:none}
 .bulk h3{font-size:16px;color:var(--gold);margin:14px 0 6px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
-.bi{display:grid;grid-template-columns:minmax(0,1fr) 64px 38px;gap:8px;align-items:center;background:var(--deep);border-radius:6px;padding:4px 8px;font-size:14px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) 64px 50px;gap:8px;align-items:center;background:var(--deep);border-radius:6px;padding:4px 8px;font-size:14px}
 .bi input{height:40px;width:100%;text-align:center;font:16px Inter;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-.bi span:last-child{color:var(--mute);font-size:12px}
+.bmax{height:40px;border-radius:6px;border:0;background:#c98a1b;color:#fff;font:700 13px/1 Inter;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}.bmax small{font-size:9px;opacity:.85}
 .bi.max{background:#1d3f33;box-shadow:inset 3px 0 0 var(--green)}
-.bi.max span:last-child{color:#7ee2a0;font-weight:700}
+.bi.max .bmax{background:none;color:#7ee2a0;font-size:12px}
 </style>
 <div class="banner" id="banner" hidden><span style="flex:1" data-i18n="banner"></span><button class="btn" type="button" id="openBulk" data-i18n="openBulk"></button></div>
 <details class="box bulk" id="bulk">
@@ -140,6 +140,7 @@ h2{font-size:22px;margin:14px 0 6px}
 <h2 data-i18n="nextBuys"></h2>
 <p class="note" data-i18n="nextNote"></p>
 <div class="board" id="board"></div>
+<div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="undo" type="button" data-i18n="undo"></button></div>
 
 <style>
@@ -160,7 +161,7 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .step input{width:52px;height:40px;text-align:center;font:16px Inter;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .step span{font-size:13px;color:var(--mute);min-width:34px}
 .up.max{background:#1d3f33;box-shadow:inset 3px 0 0 var(--green)}
-.gr{display:grid;grid-template-columns:48px minmax(0,1fr) 70px;grid-template-areas:"ic nm lv" "ic ct st";gap:6px 8px;align-items:center;background:var(--panel2);border:2px solid #2a1f4f;border-radius:8px;padding:6px;margin-bottom:6px;box-shadow:inset 0 -3px 0 #0003}
+.gr{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 104px;grid-template-areas:"ic nm lv" "ic ct st";gap:6px 8px;align-items:center;background:var(--panel2);border:2px solid #2a1f4f;border-radius:8px;padding:6px;margin-bottom:6px;box-shadow:inset 0 -3px 0 #0003}
 .gr .ic{grid-area:ic;width:48px;height:48px;background:#2a1f4f;border-radius:6px;display:grid;place-items:center}
 .gr .ic svg{width:34px;height:34px;image-rendering:pixelated}
 .gr .nm{grid-area:nm;background:#14102a;border-radius:6px;padding:6px 10px;font-weight:600;line-height:1.25;min-height:36px;display:flex;align-items:center}
@@ -175,6 +176,25 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .gr.max .lv{background:var(--green)}.gr.max .lv span{color:#e6ffe9}
 .gr.max .st button[data-inc]{background:#2a1f4f;color:#5f5590}
 .gr.zero .nm{color:var(--mute)}
+.gr .st button.mx{width:auto;padding:0 6px;font:700 11px Inter;background:#c98a1b}
+.gr.max .st button.mx{background:#2a1f4f;color:#5f5590}
+.mxd>summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;margin-top:6px}
+.tree{display:flex;flex-direction:column;gap:10px}
+.th{font-size:12px;color:var(--gold);font-weight:700;margin:0 0 4px;letter-spacing:.02em}.tier.lk .th{color:#8a7fb3}
+.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--panel2);border:2px solid #2a1f4f;border-radius:8px;padding:6px 3px;color:var(--ink);cursor:pointer;min-height:94px;box-shadow:inset 0 -3px 0 #0003;font:inherit}
+.tn .ti{width:34px;height:34px;background:#2a1f4f;border-radius:6px;display:grid;place-items:center}.tn .ti svg{width:26px;height:26px;image-rendering:pixelated}
+.tn .tl{font-size:11px;line-height:1.15;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em;word-break:break-word}
+.tn b{font:700 12px Inter;font-variant-numeric:tabular-nums;background:#14102a;border-radius:5px;padding:1px 6px}
+.tn.max{border-color:var(--green)}.tn.max b{background:var(--green)}
+.tn.na{opacity:.5}.tn.off{opacity:.4;background:repeating-linear-gradient(135deg,#2a1f4f 0 6px,#33265e 6px 12px)}
+.tn.pk:not(.max){border-color:#c98a1b}
+.tn.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tn i{position:absolute;top:-7px;right:-5px;background:var(--gold);color:#2a1d4f;font:700 12px Inter;font-style:normal;border-radius:10px;padding:1px 7px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,520px);z-index:8;background:#14102a;border:2px solid var(--gold);border-radius:12px;padding:8px;box-shadow:0 8px 30px #0008}
+.sheet[hidden]{display:none}.sheet .gr{margin:0;padding-right:6px}
+.shx{position:absolute;top:-14px;right:-10px;width:32px;height:32px;border-radius:16px;border:2px solid var(--gold);background:#14102a;color:var(--gold);font-weight:700;cursor:pointer}
+body.so{padding-bottom:140px}.so .toast{bottom:130px}
 @media(min-width:560px){.gr{grid-template-columns:48px minmax(0,1fr) 84px 76px;grid-template-areas:"ic nm lv st" "ic ct lv st"}}
 
 .up.max .t{color:#d6f5e0}
@@ -256,7 +276,10 @@ syncOff:["Progress is saved in this browser only.","İlerleme yalnızca bu taray
 copyLink:["Copy my link","Linkimi kopyala"],otherCode:["Code from another device","Başka cihazdaki kod"],useCode:["Use this code","Bu kodu kullan"],
 badCode:["That doesn't look like a code (12 letters and digits).","Bu bir kod gibi görünmüyor (12 harf ve rakam)."],sameCode:["That's already your code.","Bu zaten senin kodun."],loading:["Loading…","Yükleniyor…"],
 noCode:["No saved progress found for that code.","Bu koda ait kayıt bulunamadı."],netErr:["Couldn't reach the server; try again.","Sunucuya ulaşılamadı; tekrar dene."],codeLoaded:["Progress loaded from the code","Koddaki ilerleme yüklendi"],
-sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","Bu cihaza kaydedildi (çevrimdışı)"]};
+sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","Bu cihaza kaydedildi (çevrimdışı)"],
+wPick:[n=>"Fixed pick is "+n,n=>"Kesin seçim: "+n],kPick:["Fixed pick · buy it","Kesin seçim · al"],toMax:["set to max","maksimuma çek"],maxT:[n=>n+" set to max",n=>n+" maksimuma çekildi"],
+start:["Start","Başlangıç"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
+treeNote:["Tap an upgrade to change its level. Numbers show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Seviyesini değiştirmek için bir yükseltmeye dokun. Rakamlar sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
 const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
 const NM_TR={sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
 const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
@@ -409,13 +432,13 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   if(o.base&&typeof o.base==="object")for(const k in BASE0)s.base[k]=num(o.base[k],BASE0[k]);
   if([-87,61.8,23.2,69.9].some(x=>Math.abs(s.base.coinB-x)<.5))s.base.coinB=0;
   if(s.base.tap===13)s.base.tap=1;
-  if(s.base.atk===6)s.base.atk=7;if(s.base.hp===33)s.base.hp=59;
+  if(s.base.atk===6)s.base.atk=7;if(s.base.hp===33||(s.base.hp>50&&s.base.hp<59&&s.base.hp%1))s.base.hp=59;
   if(o.skip&&typeof o.skip==="object")for(const k in o.skip)if(byId[k])s.skip[k]=Math.round(num(o.skip[k],0));
   s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
   if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
-let cur="sf",writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
+let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
 const L=id=>S.lv[id]||0;
 const mi=()=>S.mode==="corr"?1:0;
 /* ---------- model ---------- */
@@ -454,9 +477,14 @@ function snowInfo(lv){const gc=Math.min(.02*(lv.sf_gc||0),1),rc=Math.min(.01*(lv
   return {gc,rc,Gm,R,ev,ac,catchR,falls,perH:falls*catchR*ev}}
 const snow=lv=>snowInfo(lv).perH;
 function hoursLeft(){const e=new Date(S.end);return Math.max(1,(e-new Date())/36e5)}
+const PICK={normal:["t_gol","t_ber"],corr:["t_gol","t_exe"]};
+const picked=id=>PICK[S.mode==="corr"?"corr":"normal"].includes(id);
+const offPick=u=>!!(u.excl&&picked(u.excl)&&!picked(u.id));
+function setLv(id,v){const u=byId[id];v=Math.max(0,Math.min(u.max[mi()],Math.round(num(v,0))));S.lv[id]=v;if(v>0&&u.excl&&L(u.excl)>0){S.lv[u.excl]=0;return true}return false}
 function avail(u){const m=mi(),lvl=L(u.id);
   if(u.flag==="info")return {ok:false,why:"info"};
   if(!u.max[m]||lvl>=u.max[m])return {ok:false,why:lvl>=u.max[m]&&u.max[m]?"max":"mode"};
+  if(offPick(u))return {ok:false,why:tx("wPick",nm(byId[u.excl]))};
   if(u.wave&&S.wave<u.wave)return {ok:false,why:tx("wWave",u.wave),wave:1};
   if(u.req&&!u.req.some(([id,n])=>L(id)>=n))return {ok:false,why:tx("wReq",u.req.map(([id,n])=>byId[id].name+" "+n))};
   if(u.excl&&L(u.excl)>0)return {ok:false,why:tx("wExcl")};
@@ -481,6 +509,7 @@ function rank(st0){
         if(r.dS>0){const vs=r.dS*sn0*(u.keep?H:run)*(rho.sf||1e-6)*.5;v+=vs;if(vs>r.dP)kind=tx("kSnow")}}
       let score=v/Math.max(r.c,1);
       if(u.id==="t_twi"){const tv=ttVerdict();if(tv.k==="now"){score=Infinity;kind=tx("kNow")}else if(tv.k==="skip"){v=0}else if(tv.k==="later")kind=tx("kLater")}
+      if(picked(u.id)&&L(u.id)<1){v=Math.max(v,1);score=Infinity;kind=tx("kPick")}
       return {...r,v,kind,score}}).filter(r=>r.v>1e-12).sort((a,b)=>b.score-a.score);
   const q=out.coin,i=q.findIndex(r=>r.u.id==="t_twi");
   if(i>=0&&ttVerdict().k==="later"){const [t]=q.splice(i,1);q.splice(Math.min(3,q.length),0,t)}
@@ -508,9 +537,10 @@ function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num
   let d=b-a;if(d<=0)d+=1440;const r=(c2-c1)/(d/60);
   if(r<=0){o.textContent=tx("decreased");return null}
   o.textContent=tx("measured",fmt(r),d,ttVerdict().t);return r}
+const bmax=u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<button type="button" class="bmax" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">${m?"MAX ✓":"<small>MAX</small>"+mx}</button>`};
 function renderBulk(){
   const g=TABS.map(([c,n])=>{const ups=U.filter(u=>u.cur===c&&u.max[mi()]);if(!ups.length)return "";
-    return `<h3>${esc(I[n]?tx(n):n)}</h3><div class="bgrid">${ups.map(u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<label class="bi${m?" max":""}"><span>${esc(nm(u))}</span><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" data-bulk="1" value="${L(u.id)}"><span>${m?"MAX":"/ "+mx}</span></label>`}).join("")}</div>`}).join("");
+    return `<h3>${esc(I[n]?tx(n):n)}</h3><div class="bgrid">${ups.map(u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<label class="bi${m?" max":""}"><span>${esc(nm(u))}</span><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" data-bulk="1" value="${L(u.id)}">${bmax(u)}</label>`}).join("")}</div>`}).join("");
   $("bulkBody").innerHTML=g}
 function ttVerdict(){const u=byId.t_twi;if(!mi())return {k:"na",t:tx("tNa")};
   if(L("t_twi")>=u.max[1])return {k:"done",t:tx("tDone")};
@@ -583,9 +613,22 @@ function render(){
   const ups=U.filter(u=>u.cur===cur&&u.max[mi()]);
   $("panel").innerHTML=(isCur?`<h3 class="sec">${tx("prio")}</h3><div class="q">${q.length?q.map((r,i)=>`<div class="qi"><b>${i+1}</b><span>${esc(lbl(r))}<em>${esc(r.kind)}</em></span><span class="price">${fmt(r.c)}</span></div>`).join(""):`<p class="note">${tx("noneNow")}</p>`}</div>`:"")+
   `<h3 class="sec">${cur==="boon"?tx("hBoon"):cur==="extra"?tx("hExtra"):tx("hLv")}</h3><p class="note">${cur==="boon"?tx("nBoon"):cur==="extra"?tx("nExtra"):tx("nLv")}</p>
-  ${(()=>{const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);const one=u=>{const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
-    return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><b>${m?"MAX":lv+"/"+mx}</b><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button></div></div>`};return open.map(one).join("")+(done.length?`<p class="sec-max">${tx("maxedOut",done.length)}</p>`+done.map(one).join(""):"")})()}`;
+  ${cur==="coin"?tree(ups,q):rows(ups)}`;
+  renderSheet();
 }
+function grRow(u,extra){const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
+  return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><b>${m?"MAX":lv+"/"+mx}</b><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button><button type="button" class="mx" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">MAX</button></div>${extra||""}</div>`}
+function rows(ups){const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);
+  return open.map(u=>grRow(u)).join("")+(done.length?`<details class="mxd"><summary>${tx("maxedOut",done.length)}</summary>${done.map(u=>grRow(u)).join("")}</details>`:"")}
+function tree(ups,q){const rk={};q.slice(0,3).forEach((r,i)=>rk[r.u.id]=i+1);
+  const tiers=[...new Set(ups.map(u=>u.wave||0))].sort((a,b)=>a-b);
+  return `<p class="note">${tx("treeNote")}</p><div class="tree">`+tiers.map(w=>{const us=ups.filter(u=>(u.wave||0)===w),lk=S.wave<w,pr=us.some(u=>u.excl);
+    return `<div class="tier${lk?" lk":""}"><div class="th">${w?tx("waveN",w):tx("start")}${lk?" · "+tx("lockedT"):""}${pr?" · "+tx("pairNote"):""}</div><div class="tg">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,a=avail(u),off=!lv&&(offPick(u)||(u.excl&&L(u.excl)>0));
+      return `<button type="button" class="tn${m?" max":""}${!a.ok&&!m&&!off?" na":""}${off?" off":""}${picked(u.id)?" pk":""}${sel===u.id?" sel":""}" data-sel="${u.id}" aria-pressed="${sel===u.id}" aria-label="${esc(nm(u))}, ${lv}/${mx}">${rk[u.id]?`<i>${rk[u.id]}</i>`:""}<span class="ti">${icon(u)}</span><span class="tl">${esc(nm(u))}</span><b>${m?"MAX":lv+"/"+mx}</b></button>`}).join("")}</div></div>`}).join("")+`</div>`}
+function renderSheet(){const sh=$("sheet");if(!sh)return;
+  if(!sel||cur!=="coin"||!byId[sel]){sh.hidden=true;document.body.classList.remove("so");return}
+  sh.hidden=false;document.body.classList.add("so");
+  sh.innerHTML=grRow(byId[sel],`<button type="button" class="shx" id="sheetClose" aria-label="${tx("close")}">✕</button>`)}
 function status(k){stKey=k;$("save").textContent=tx(k)}
 function rpc(fn,body){return fetch(SUPA_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:SUPA_KEY},SUPA_KEY.startsWith("eyJ")?{Authorization:"Bearer "+SUPA_KEY}:{}),body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>t?JSON.parse(t):null)}
 function persist(){
@@ -620,11 +663,14 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.lang){if(d.lang!==LANG){LANG=d.lang;try{localStorage.setItem("xmas-lang",LANG)}catch(e){}applyStatic();status(stKey);renderSync();renderFields();renderBulk();render()}return}
   if(d.mode&&d.mode!==S.mode){undoSnap=snap();S.mode=d.mode;renderFields();changed(d.mode==="corr"?tx("modeCorr"):tx("modeNormal"));return}
-  if(d.buy){const u=byId[d.buy];undoSnap=snap();const nmx=nm(u)+" · "+tx("level")+" "+(L(u.id)+1);S.lv[u.id]=L(u.id)+1;delete S.skip[u.id];changed(tx("boughtT",nmx));return}
+  if(d.buy){const u=byId[d.buy];undoSnap=snap();const nmx=nm(u)+" · "+tx("level")+" "+(L(u.id)+1);setLv(u.id,L(u.id)+1);delete S.skip[u.id];changed(tx("boughtT",nmx));return}
   if(d.skip){undoSnap=snap();S.skip[d.skip]=L(d.skip);changed(tx("skippedT",nm(byId[d.skip])));return}
   if(d.unskip){undoSnap=snap();for(const k in S.skip)if(byId[k].cur===d.unskip)delete S.skip[k];changed(tx("unskipped"));return}
   if(d.tab){cur=d.tab;render();return}
-  if(d.inc||d.dec){const id=d.inc||d.dec,u=byId[id];S.lv[id]=Math.max(0,Math.min(u.max[mi()],L(id)+(d.inc?1:-1)));changed();return}
+  if(d.sel){sel=sel===d.sel?null:d.sel;render();return}
+  if(t.id==="sheetClose"){sel=null;render();return}
+  if(d.max){const u=byId[d.max];undoSnap=snap();setLv(d.max,u.max[mi()]);changed(tx("maxT",nm(u)));return}
+  if(d.inc||d.dec){const id=d.inc||d.dec,u=byId[id];setLv(id,L(id)+(d.inc?1:-1));changed();return}
   if(t.id==="copyLink"){const link=location.origin+location.pathname+"#c="+code;const done=()=>{t.textContent=tx("copied");setTimeout(()=>{t.textContent=tx("copyLink")},2500)};
     if(navigator.clipboard)navigator.clipboard.writeText(link).then(done,()=>{$("codeMsg").textContent=link});else $("codeMsg").textContent=link;return}
   if(t.id==="useCode"){const c=normCode($("codeIn").value),m=$("codeMsg");if(!okCode(c)){m.textContent=tx("badCode");return}
@@ -647,11 +693,11 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
   if(d.cfg){const k=d.cfg;if(k==="end"){if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.value))S.end=t.value}else if(k==="coinRate"){S.coinRate=t.value===""?"":String(Math.max(0,num(t.value,0)))}else S[k]=Math.max(0,num(t.value,0));if(k==="wave")S.wave=Math.round(S.wave);changed();return}
-  if(d.lv){const u=byId[d.lv];S.lv[d.lv]=Math.max(0,Math.min(u.max[mi()],Math.round(num(t.value,0))));if(d.bulk){t.value=S.lv[d.lv];const lab=t.closest(".bi"),mx=u.max[mi()],m=S.lv[d.lv]>=mx;if(lab){lab.classList.toggle("max",m);lab.lastElementChild.textContent=m?"MAX":"/ "+mx}render();persist()}else{renderBulk();changed()}return}
+  if(d.lv){const u=byId[d.lv],x=setLv(d.lv,t.value);if(d.bulk){t.value=S.lv[d.lv];const lab=t.closest(".bi"),mx=u.max[mi()],m=S.lv[d.lv]>=mx;if(lab){lab.classList.toggle("max",m);lab.lastElementChild.outerHTML=bmax(u)}if(x)renderBulk();render();persist()}else{renderBulk();changed()}return}
   if(d.m){S.m[d.m]=String(t.value).slice(0,12);const r=measure();if(r){S.coinRate=String(Math.round(r));const f=$("f_rate");if(f)f.value=S.coinRate;measure()}changed();return}
   if(d.cal){const k=d.cal,v=num(t.value,null);if(v==null)return;const st=compute(S.lv);undoSnap=snap();
     if(k==="coin"){S.base.coinB=((v/100)/(st.coinM*st.pool)-1)*100-(st._add.coinB||0)}
-    else{S.base[k]=v/(st._mul[k]||1)-(st._add[k]||0)}
+    else{S.base[k]=v/(st._mul[k]||1)-(st._add[k]||0);if(k==="hp"||k==="atk"||k==="armor")S.base[k]=Math.round(S.base[k])}
     t.value="";changed(tx("fixedT",CAL.find(c=>c[0]===k)[1]))}
 });
 applyStatic();renderFields();render();
