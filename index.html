@@ -137,6 +137,7 @@ h2{font-size:22px;margin:14px 0 6px}
 <div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="undo" type="button" data-i18n="undo"></button></div>
 
 <style>
+.starthere{background:var(--gold);color:#2a1d4f;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.starthere[hidden]{display:none}.starthere b{font-size:16px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:10px}
 .tab{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}
 .tab[aria-selected=true]{background:var(--red);border-color:#e0566a}
@@ -223,7 +224,8 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 .up.max .step span{color:#7ee2a0;font-weight:700}
 .sec-max{font-size:14px;color:var(--mute);margin:14px 0 6px}
 </style>
-<h2 id="levels" data-i18n="levelsH"></h2>
+<h2 id="levels" data-i18n="levelsH" style="scroll-margin-top:12px"></h2>
+<div class="starthere" id="startHere" hidden><b data-i18n="startH"></b><span data-i18n="startNote"></span></div>
 <p class="note" data-i18n="levelsNote"></p>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="panel"></div>
@@ -249,7 +251,7 @@ preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, d
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
 banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
-openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -620,7 +622,7 @@ function renderStats(st){
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
-  $("banner").hidden=nLv>0;
+  $("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
@@ -747,9 +749,9 @@ document.addEventListener("change",e=>{
     t.value="";changed(tx("fixedT",CAL.find(c=>c[0]===k)[1]))}
 });
 applyStatic();renderFields();render();
-if(!Object.values(S.lv).some(x=>x>0))$("setup").open=true;
+let wentFirst=false;const firstGo=()=>{if(wentFirst||Object.values(S.lv).some(x=>x>0))return;wentFirst=true;setTimeout(()=>$("levels").scrollIntoView({behavior:"smooth",block:"start"}),250)};
 renderSync();
-if(SYNC){status("saving");pull(true);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull(false)})}else status("sDevice");
+if(SYNC){status("saving");pull(true).finally(firstGo);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull(false)})}else{status("sDevice");firstGo()}
 }
 </script>
 </body>
