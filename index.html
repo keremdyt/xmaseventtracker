@@ -510,11 +510,12 @@ const PICK={normal:["t_gol","t_ber"],corr:["t_gol","t_exe"]};
 const picked=id=>PICK[S.mode==="corr"?"corr":"normal"].includes(id);
 const offPick=u=>!!(u.excl&&picked(u.excl)&&!picked(u.id));
 function setLv(id,v){const u=byId[id];v=Math.max(0,Math.min(u.max[mi()],Math.round(num(v,0))));S.lv[id]=v;if(v>0&&u.excl&&L(u.excl)>0){S.lv[u.excl]=0;return true}return false}
+function effW(){let w=S.wave;for(const u of U)if(u.wave&&u.wave>w&&L(u.id)>0)w=u.wave;return w}
 function avail(u){const m=mi(),lvl=L(u.id);
   if(u.flag==="info")return {ok:false,why:"info"};
   if(!u.max[m]||lvl>=u.max[m])return {ok:false,why:lvl>=u.max[m]&&u.max[m]?"max":"mode"};
   if(offPick(u))return {ok:false,why:tx("wPick",nm(byId[u.excl]))};
-  if(u.wave&&S.wave<u.wave)return {ok:false,why:tx("wWave",u.wave),wave:1};
+  if(u.wave&&effW()<u.wave)return {ok:false,why:tx("wWave",u.wave),wave:1};
   if(u.req&&!u.req.some(([id,n])=>L(id)>=n))return {ok:false,why:tx("wReq",u.req.map(([id,n])=>byId[id].name+" "+n))};
   if(u.excl&&L(u.excl)>0)return {ok:false,why:tx("wExcl")};
   return {ok:true}}
@@ -654,7 +655,7 @@ const TP=(()=>{const o={t_str:["t_vit"],t_swi:["t_vit"],t_tou:["t_str"],t_pro:["
   [[3,2],[4,3],[5,4],[8,7],[9,8],[10,9]].forEach(([r,pr])=>TREE[r].forEach((id,i)=>o[id]=[TREE[pr][i]]));return o})();
 const LOCKSVG=(()=>{const g=["..GGGG..",".G....G.",".G....G.","OOOOOOOO","OOOKKOOO","OOOKKOOO","OOOOOOOO"],c={G:"#cfcfd6",O:"#f0a030",K:"#3a2410"};let r="";g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(c[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c[ch]}"/>`}));return `<svg viewBox="-.5 -.5 9 9" aria-hidden="true" shape-rendering="crispEdges">${r}</svg>`})();
 function tstate(id){const u=byId[id],lv=L(id);if(lv>=u.max[mi()])return "max";if(lv>0)return "own";if(u.excl&&L(u.excl)>0)return "excl";
-  if((u.wave&&S.wave<u.wave)||(u.req&&!u.req.some(([r,n])=>L(r)>=n)))return "lock";return "avail"}
+  if((u.wave&&effW()<u.wave)||(u.req&&!u.req.some(([r,n])=>L(r)>=n)))return "lock";return "avail"}
 function tree(ups,q){const has=new Set(ups.map(u=>u.id)),rk={};q.slice(0,3).forEach((r,i)=>rk[r.u.id]=i+1);
   const P={},PH=108,T=60;let H=0,pairY=null;
   TREE.forEach(r=>{if(!r.some(id=>has.has(id)))return;const xs=r.length===1?[50]:r.length===2?[25,75]:[12.5,37.5,62.5,87.5];r.forEach((id,i)=>{if(has.has(id))P[id]={x:xs[i],y:H}});if(r[0]==="t_jug")pairY=H;H+=PH});
