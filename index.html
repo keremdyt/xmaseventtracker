@@ -139,6 +139,7 @@ h2{font-size:22px;margin:14px 0 6px}
 <style>
 .lvhead{display:flex;align-items:center;gap:10px;justify-content:space-between}.lvhead h2{margin-bottom:6px}
 .mtog{background:var(--deep);border:2px solid var(--line);color:var(--mute);border-radius:8px;min-height:40px;padding:0 12px;font:600 13px Inter;cursor:pointer;white-space:nowrap}.mtog[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.mtog[hidden]{display:none}
+#credit a{color:var(--gold)}
 .starthere{background:var(--gold);color:#2a1d4f;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.starthere[hidden]{display:none}.starthere b{font-size:16px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:10px}
 .tab{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}
@@ -234,6 +235,7 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 
 <section style="margin-top:28px">
   <p class="note" data-i18n="foot"></p>
+  <p class="note" id="credit"></p>
   <div class="btnrow"><button class="btn ghost" id="resetAll" type="button" data-i18n="resetAll"></button></div>
 </section>
 </div>
@@ -253,7 +255,7 @@ preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, d
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
 banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
-openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -314,6 +316,7 @@ const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
 let stKey="saving";
 function applyStatic(){document.documentElement.lang=LANG;document.title=tx("title");
   document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=tx(e.dataset.i18n)});
+  {const c=document.getElementById("credit");if(c)c.innerHTML=tx("credit")}
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)))}
 
 /* ---------- data ---------- */

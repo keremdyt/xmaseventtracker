@@ -11,4 +11,8 @@ An upgrade planner for the Idle Obelisk Miner Christmas event. Enter your in-gam
 2. Put the project URL and the **publishable** key into `SUPA_URL` / `SUPA_KEY` near the top of the script in `index.html`. Leave them empty to run without sync (browser storage only).
 3. Serve `index.html` from any static host (GitHub Pages: Settings → Pages → Deploy from branch → `main` / root).
 
-Costs come from the Idle Obelisk Miner community wiki.
+## Credits and license
+
+Upgrade costs and game data are adapted from the [Idle Obelisk Miner Wiki](https://shminer.miraheze.org/), which is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adapted data in this repository is shared under the same license. Changes: reorganized into the planner's upgrade tables.
+
+This is a free, non-commercial fan tool built with the help of AI (Claude). It is not affiliated with the game's developers.
