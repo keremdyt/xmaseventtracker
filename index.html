@@ -137,6 +137,8 @@ h2{font-size:22px;margin:14px 0 6px}
 <div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="undo" type="button" data-i18n="undo"></button></div>
 
 <style>
+.lvhead{display:flex;align-items:center;gap:10px;justify-content:space-between}.lvhead h2{margin-bottom:6px}
+.mtog{background:var(--deep);border:2px solid var(--line);color:var(--mute);border-radius:8px;min-height:40px;padding:0 12px;font:600 13px Inter;cursor:pointer;white-space:nowrap}.mtog[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.mtog[hidden]{display:none}
 .starthere{background:var(--gold);color:#2a1d4f;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.starthere[hidden]{display:none}.starthere b{font-size:16px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:10px}
 .tab{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}
@@ -164,14 +166,14 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .gr .li{display:flex;align-items:baseline;justify-content:center;gap:1px;font:700 13px Inter;color:var(--mute)}.gr .li input{width:42px;height:26px;text-align:right;font:700 16px Inter;font-variant-numeric:tabular-nums;background:#241a44;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:0 4px;-moz-appearance:textfield}.gr .li input::-webkit-inner-spin-button{display:none}.gr.max .li input{background:#1d6b33;border-color:#2fa54e}.gr.max .li span{color:#e6ffe9}
 .gr .lv span{font-size:12px;color:var(--mute)}
 .gr .ct{grid-area:ct;font-size:12px;color:var(--mute);padding-left:2px}
-.gr .st{grid-area:st;display:flex;gap:4px;justify-content:flex-end}
-.gr .st button{width:32px;height:32px;border-radius:6px;border:0;background:var(--red);color:#fff;font:700 18px Inter;cursor:pointer;box-shadow:inset 0 -2px 0 #0004}
+.gr .st{grid-area:st;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:4px}
+.gr .st button{width:100%;height:32px;border-radius:6px;border:0;background:var(--red);color:#fff;font:700 18px Inter;cursor:pointer;box-shadow:inset 0 -2px 0 #0004}
 .gr .st button[data-dec]{background:#2a1f4f;color:var(--mute)}
 .gr.max{border-color:var(--green)}
 .gr.max .lv{background:var(--green)}.gr.max .lv span{color:#e6ffe9}
 .gr.max .st button[data-inc]{background:#2a1f4f;color:#5f5590}
 .gr.zero .nm{color:var(--mute)}
-.gr .st button.mx{width:auto;padding:0 6px;font:700 11px Inter;background:#c98a1b}
+.gr .st button.mx{padding:0;font:700 12px Inter;background:#c98a1b}
 .gr.max .st button.mx{background:#2a1f4f;color:#5f5590}
 .mxd>summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;margin-top:6px}
 .bh{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c);margin:14px 0 6px;font-size:15px}.bh span{width:14px;height:14px;border-radius:3px;background:var(--c);box-shadow:inset 0 -3px 0 #0004}.bh em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);font-weight:600}
@@ -224,7 +226,7 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 .up.max .step span{color:#7ee2a0;font-weight:700}
 .sec-max{font-size:14px;color:var(--mute);margin:14px 0 6px}
 </style>
-<h2 id="levels" data-i18n="levelsH" style="scroll-margin-top:12px"></h2>
+<div class="lvhead"><h2 id="levels" data-i18n="levelsH" style="scroll-margin-top:12px"></h2><button type="button" class="mtog" id="toggleMax" aria-pressed="false"></button></div>
 <div class="starthere" id="startHere" hidden><b data-i18n="startH"></b><span data-i18n="startNote"></span></div>
 <p class="note" data-i18n="levelsNote"></p>
 <div class="tabs" role="tablist" id="tabs"></div>
@@ -251,7 +253,7 @@ preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, d
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
 banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
-openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -426,7 +428,7 @@ X("extra","bu_jin","Jingle Bug · Coin Income +5% per level",[["coinB","+",5]],2
 const CUR=[["sf","Snowflake"],["coin","Coin"],["bauble","Bauble"],["cookie","Cookie"],["ging","Gingerbread"],["sleigh","Sleigh Bell"],["holly","Holly"]];
 const TABS=[...CUR,["boon","Boon"],["extra","tabExtra"]];
 const byId=Object.fromEntries(U.map(u=>[u.id,u]));
-const BASE0={atk:7,hp:59,armor:2,acc:0,dodge:5,cc:10,cd:2,lsc:0,lsa:10,regen:0,at:2,spawn:10,field:8,tap:1,am:10,gch:0,gmul:5,coinB:0,ref:0,eatk:0,ecd:0,earm:0,eat:0,ball:0,coinM:1,coinX:0};
+const BASE0={atk:7,hp:56,armor:2,acc:0,dodge:5,cc:10,cd:2,lsc:0,lsa:10,regen:0,at:2,spawn:10,field:8,tap:1,am:10,gch:0,gmul:5,coinB:0,ref:0,eatk:0,ecd:0,earm:0,eat:0,ball:0,coinM:1,coinX:0};
 const CAL=[["atk","Attack Damage"],["hp","Max Health"],["armor","Armor"],["acc","Accuracy %"],["dodge","Dodge %"],["cc","Crit Chance %"],["cd","Crit Damage x"],["lsc","Lifesteal Ch. %"],["lsa","Lifesteal Amt. %"],["regen","Health Regen /s"],["at","Attack Time s"],["spawn","Spawn Time s"],["field","Max On Field"],["tap","Tap Damage"],["am","Auto Mine %"],["gch","Golden Chance %"],["gmul","Golden Multi x"],["coin","Coin Bonus %"]];
 const PRESET={mode:"corr",wave:145,lv:{sf_atk:7,sf_hp:9,sf_cd:3,sf_hpm:1,sf_atkm:2,sf_coin:5,sf_ac:25,sf_rate:20,sf_gc:17,sf_gm:14,sf_rc:11,sf_rm:9,sf_ball:1,sf_bliz:1,
 b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coin:12,c_auto:1,c_hp:3,g_res:6,g_gch:10,g_cd:10,g_sp:5,g_auto:1,g_ea:10,s_coin:10,s_arm:5,s_reg:6,s_at:8,s_auto:1,s_dod:10,h_atk:7,h_hp:6,h_tap:1,h_coin:9,h_hpm:5,h_auto:1,
@@ -458,13 +460,14 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   if(o.base&&typeof o.base==="object")for(const k in BASE0)s.base[k]=num(o.base[k],BASE0[k]);
   if([-87,61.8,23.2,69.9].some(x=>Math.abs(s.base.coinB-x)<.5))s.base.coinB=0;
   if(s.base.tap===13)s.base.tap=1;
-  if(s.base.atk===6)s.base.atk=7;if(s.base.hp===33||(s.base.hp>50&&s.base.hp<59&&s.base.hp%1))s.base.hp=59;
+  if(s.base.atk===6)s.base.atk=7;if(s.base.hp===33||s.base.hp===59||(s.base.hp>50&&s.base.hp<59&&s.base.hp%1))s.base.hp=56;
   if(o.skip&&typeof o.skip==="object")for(const k in o.skip)if(byId[k])s.skip[k]=Math.round(num(o.skip[k],0));
   s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
   if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
-let lastTap={id:null,t:0};let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
+let lastTap={id:null,t:0},hideMax=false;try{hideMax=localStorage.getItem("xmas-hide-max")==="1"}catch(e){}
+let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
 const L=id=>S.lv[id]||0;
 const mi=()=>S.mode==="corr"?1:0;
 /* ---------- model ---------- */
@@ -622,7 +625,7 @@ function renderStats(st){
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
-  $("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
+  {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
@@ -644,8 +647,8 @@ function render(){
 }
 function grRow(u,extra){const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
   return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><label class="li"><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" value="${lv}" aria-label="${esc(nm(u))} ${tx("level")}"><span>/${mx}</span></label><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button><button type="button" class="mx" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">MAX</button></div>${extra||""}</div>`}
-function rows(ups){const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);
-  return open.map(u=>grRow(u)).join("")+(done.length?`<details class="mxd"><summary>${tx("maxedOut",done.length)}</summary>${done.map(u=>grRow(u)).join("")}</details>`:"")}
+function rows(ups){const done=ups.filter(u=>L(u.id)>=u.max[mi()]).length,vis=hideMax?ups.filter(u=>L(u.id)<u.max[mi()]):ups;
+  return vis.map(u=>grRow(u)).join("")+(hideMax&&done?`<p class="note">${tx("hiddenN",done)}</p>`:"")}
 const TREE=[["t_vit"],["t_str","t_swi"],["t_tou","t_pro","t_kee","t_pre"],["t_elf","t_shi","t_shr","t_fer"],["t_foo","t_gri","t_blo","t_wea"],["t_jug","t_gol","t_ber","t_exe"],["t_gar","t_dow","t_rec","t_ice"],["t_qs","t_fb","t_lb","t_eoc"],["t_bb","t_bk","t_ps","t_lee"],["t_kra","t_twi","t_son","t_yul"],["t_mag","t_sno","t_enc","t_hea"]];
 const TP=(()=>{const o={t_str:["t_vit"],t_swi:["t_vit"],t_tou:["t_str"],t_pro:["t_str"],t_kee:["t_swi"],t_pre:["t_swi"],t_gar:["t_jug","t_gol"],t_dow:["t_jug","t_gol"],t_rec:["t_ber","t_exe"],t_ice:["t_ber","t_exe"],t_qs:["t_gar","t_dow"],t_fb:["t_gar","t_dow"],t_lb:["t_rec","t_ice"],t_eoc:["t_rec","t_ice"]};
   [[3,2],[4,3],[5,4],[8,7],[9,8],[10,9]].forEach(([r,pr])=>TREE[r].forEach((id,i)=>o[id]=[TREE[pr][i]]));return o})();
@@ -666,9 +669,9 @@ function tree(ups,q){const has=new Set(ups.map(u=>u.id)),rk={};q.slice(0,3).forE
   return `<p class="note">${tx("treeNote")}</p><div class="tr2" style="height:${tot}px">${box}<svg class="ln" viewBox="0 0 100 ${tot}" preserveAspectRatio="none" aria-hidden="true">${edges.map(e=>e[1]).join("")}</svg>${nodes}</div>`}
 const BCOL=[["gray","#a7a9b4",["bo_emb","bo_whe","bo_iro","bo_gri","bo_luc","bo_bel"]],["green","#2fc35a",["bo_qui","bo_haw","bo_fro","bo_hel","bo_dee"]],["purple","#9b5cff",["bo_frb","bo_gia","bo_exe","bo_eve","bo_tit"]],["orange","#f2a23a",["bo_dra","bo_sto","bo_kin","bo_sno"]]];
 function boons(ups){const has=new Set(ups.map(u=>u.id)),used=new Set();
-  const g=BCOL.map(([k,c,ids])=>{const us=ids.filter(i=>has.has(i)).map(i=>byId[i]);us.forEach(u=>used.add(u.id));if(!us.length)return "";
-    const full=us.filter(u=>L(u.id)>=u.max[mi()]).length;
-    return `<div class="bh" style="--c:${c}"><span></span>${tx("c_"+k)}<em>${full}/${us.length} MAX</em></div><div class="bgd">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,[n,e]=u.name.split(" · ");
+  const g=BCOL.map(([k,c,ids])=>{const all=ids.filter(i=>has.has(i)).map(i=>byId[i]);all.forEach(u=>used.add(u.id));const us=hideMax?all.filter(u=>L(u.id)<u.max[mi()]):all;if(!us.length)return "";
+    const full=all.filter(u=>L(u.id)>=u.max[mi()]).length;
+    return `<div class="bh" style="--c:${c}"><span></span>${tx("c_"+k)}<em>${full}/${all.length} MAX</em></div><div class="bgd">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,[n,e]=u.name.split(" · ");
       return `<button type="button" class="bc${m?" max":""}${sel===u.id?" sel":""}" style="--c:${c}" data-sel="${u.id}" aria-pressed="${sel===u.id}" aria-label="${esc(n)}, ${lv}/${mx}"><span class="ti">${icon(u)}</span><span class="bt"><span class="bn"><span>${esc(n)}</span><b>${lv}/${mx}</b></span><span class="be">${esc(e||"")}</span></span></button>`}).join("")}</div>`}).join("");
   return g+ups.filter(u=>!used.has(u.id)).map(u=>grRow(u)).join("")}
 function renderSheet(){const sh=$("sheet");if(!sh)return;
@@ -729,6 +732,7 @@ document.addEventListener("click",e=>{
   if(t.id==="undo"){if(undoSnap){S=clean(JSON.parse(undoSnap));undoSnap=null;renderFields();render();persist()}$("toast").hidden=true;return}
   if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;renderFields();changed(tx("corrStarted"))});
   if(t.id==="preset")return arm(t,tx("preset"),()=>{undoSnap=snap();const p=clean({...PRESET,base:{...S.base,coinB:0},end:S.end,coinRate:S.coinRate,m:S.m});S=p;renderFields();changed(tx("presetT"))});
+  if(t.id==="toggleMax"){hideMax=!hideMax;try{localStorage.setItem("xmas-hide-max",hideMax?"1":"0")}catch(e){}render();return}
   if(t.id==="openBulk"){$("levels").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.id==="export"){const txt=JSON.stringify({mode:S.mode,wave:S.wave,lv:S.lv,base:S.base}),box=$("exportBox"),wrap=$("exportWrap");
     const ok=()=>{wrap.hidden=true;t.textContent=tx("copied");setTimeout(()=>{t.textContent=tx("export")},2500)};
