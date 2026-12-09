@@ -188,6 +188,23 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .be{background:#1f8a3c;border-radius:4px;padding:2px 5px;font-size:11px;line-height:1.2;color:#eafff0}
 .bc:not(.max){opacity:.8}.bc:not(.max) .bn b{color:var(--gold)}
 .bc.sel{box-shadow:0 0 0 2px var(--gold)}
+.tr2{position:relative;margin:10px auto 0;max-width:460px}
+.tr2 svg.ln{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.tr2 svg.ln path{fill:none;stroke-width:4px;vector-effect:non-scaling-stroke}
+.pbox{position:absolute;background:#3a2a5c;border:2px solid #4b3878;border-radius:4px}
+.tn2{position:absolute;width:60px;padding:0;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;color:var(--ink);z-index:1}
+.tn2 .tf{width:60px;height:60px;border-radius:4px;background:#6d4c86;padding:5px;box-shadow:inset 0 0 0 2px #4f3566}
+.tn2 .tin{display:grid;place-items:center;width:100%;height:100%;background:#b48de6;border-radius:2px}
+.tn2 .tin svg{width:32px;height:32px;image-rendering:pixelated;filter:drop-shadow(1.5px 0 0 #241a44) drop-shadow(-1.5px 0 0 #241a44) drop-shadow(0 1.5px 0 #241a44) drop-shadow(0 -1.5px 0 #241a44)}
+.tn2 b{position:relative;margin-top:-9px;background:#14102a;border-radius:5px;padding:1px 6px;font:700 12px Inter;color:#f5e400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tn2 em{margin-top:3px;background:#14102a;border-radius:5px;padding:0 6px;font:700 11px Inter;font-style:normal;color:#f5e400;white-space:nowrap}
+.tn2.s-max .tf{background:#d8b35a;box-shadow:0 0 0 3px #32c23c}.tn2.s-max .tin{background:#3f7a3a}.tn2.s-max b{color:#6fe07a}
+.tn2.s-avail .tin{background:#1f1840;box-shadow:inset 0 0 0 2px #8a6bd8}
+.tn2.s-lock .tin{background:#120d24}.tn2.s-lock .tin svg{opacity:.3}.tn2.s-lock b,.tn2.s-lock em{color:#8a7fb3}
+.tn2.s-excl .tf{background:#2b2140}.tn2.s-excl .tin{background:#14102a}.tn2.s-excl b{color:#ff5a5a}
+.tn2.pk:not(.s-max) .tf{box-shadow:0 0 0 3px #f2a23a}
+.tn2.off{opacity:.5}
+.tn2.sel .tf{outline:3px solid #fff;outline-offset:2px}
+.tn2 i{position:absolute;top:-8px;right:-8px;z-index:2;background:var(--gold);color:#2a1d4f;font:700 12px Inter;font-style:normal;border-radius:10px;padding:1px 7px}
 .tree{display:flex;flex-direction:column;gap:10px}
 .th{font-size:12px;color:var(--gold);font-weight:700;margin:0 0 4px;letter-spacing:.02em}.tier.lk .th{color:#8a7fb3}
 .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -288,8 +305,8 @@ noCode:["No saved progress found for that code.","Bu koda ait kayıt bulunamadı
 sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","Bu cihaza kaydedildi (çevrimdışı)"],
 c_gray:["Gray","Gri"],c_green:["Green","Yeşil"],c_purple:["Purple","Mor"],c_orange:["Orange","Turuncu"],
 wPick:[n=>"Fixed pick is "+n,n=>"Kesin seçim: "+n],kPick:["Fixed pick · buy it","Kesin seçim · al"],toMax:["set to max","maksimuma çek"],maxT:[n=>n+" set to max",n=>n+" maksimuma çekildi"],
-start:["Start","Başlangıç"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
-treeNote:["Tap an upgrade to change its level. Numbers show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Seviyesini değiştirmek için bir yükseltmeye dokun. Rakamlar sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
+start:["Start","Başlangıç"],lockedW:["Locked","Kilitli"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
+treeNote:["Laid out like the in-game Training tree. Tap an upgrade to change its level. Numbered badges show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Oyundaki Training ağacıyla aynı düzende. Seviyesini değiştirmek için bir yükseltmeye dokun. Numaralı rozetler sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
 const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
 const NM_TR={sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
 const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
@@ -630,11 +647,24 @@ function grRow(u,extra){const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==
   return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><b>${m?"MAX":lv+"/"+mx}</b><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button><button type="button" class="mx" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">MAX</button></div>${extra||""}</div>`}
 function rows(ups){const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);
   return open.map(u=>grRow(u)).join("")+(done.length?`<details class="mxd"><summary>${tx("maxedOut",done.length)}</summary>${done.map(u=>grRow(u)).join("")}</details>`:"")}
-function tree(ups,q){const rk={};q.slice(0,3).forEach((r,i)=>rk[r.u.id]=i+1);
-  const tiers=[...new Set(ups.map(u=>u.wave||0))].sort((a,b)=>a-b);
-  return `<p class="note">${tx("treeNote")}</p><div class="tree">`+tiers.map(w=>{const us=ups.filter(u=>(u.wave||0)===w),lk=S.wave<w,pr=us.some(u=>u.excl);
-    return `<div class="tier${lk?" lk":""}"><div class="th">${w?tx("waveN",w):tx("start")}${lk?" · "+tx("lockedT"):""}${pr?" · "+tx("pairNote"):""}</div><div class="tg">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,a=avail(u),off=!lv&&(offPick(u)||(u.excl&&L(u.excl)>0));
-      return `<button type="button" class="tn${m?" max":""}${!a.ok&&!m&&!off?" na":""}${off?" off":""}${picked(u.id)?" pk":""}${sel===u.id?" sel":""}" data-sel="${u.id}" aria-pressed="${sel===u.id}" aria-label="${esc(nm(u))}, ${lv}/${mx}">${rk[u.id]?`<i>${rk[u.id]}</i>`:""}<span class="ti">${icon(u)}</span><span class="tl">${esc(nm(u))}</span><b>${m?"MAX":lv+"/"+mx}</b></button>`}).join("")}</div></div>`}).join("")+`</div>`}
+const TREE=[["t_vit"],["t_str","t_swi"],["t_tou","t_pro","t_kee","t_pre"],["t_elf","t_shi","t_shr","t_fer"],["t_foo","t_gri","t_blo","t_wea"],["t_jug","t_gol","t_ber","t_exe"],["t_gar","t_dow","t_rec","t_ice"],["t_qs","t_fb","t_lb","t_eoc"],["t_bb","t_bk","t_ps","t_lee"],["t_kra","t_twi","t_son","t_yul"],["t_mag","t_sno","t_enc","t_hea"]];
+const TP=(()=>{const o={t_str:["t_vit"],t_swi:["t_vit"],t_tou:["t_str"],t_pro:["t_str"],t_kee:["t_swi"],t_pre:["t_swi"],t_gar:["t_jug","t_gol"],t_dow:["t_jug","t_gol"],t_rec:["t_ber","t_exe"],t_ice:["t_ber","t_exe"],t_qs:["t_gar","t_dow"],t_fb:["t_gar","t_dow"],t_lb:["t_rec","t_ice"],t_eoc:["t_rec","t_ice"]};
+  [[3,2],[4,3],[5,4],[8,7],[9,8],[10,9]].forEach(([r,pr])=>TREE[r].forEach((id,i)=>o[id]=[TREE[pr][i]]));return o})();
+const LOCKSVG=(()=>{const g=["..GGGG..",".G....G.",".G....G.","OOOOOOOO","OOOKKOOO","OOOKKOOO","OOOOOOOO"],c={G:"#cfcfd6",O:"#f0a030",K:"#3a2410"};let r="";g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(c[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c[ch]}"/>`}));return `<svg viewBox="-.5 -.5 9 9" aria-hidden="true" shape-rendering="crispEdges">${r}</svg>`})();
+function tstate(id){const u=byId[id],lv=L(id);if(lv>=u.max[mi()])return "max";if(lv>0)return "own";if(u.excl&&L(u.excl)>0)return "excl";
+  if((u.wave&&S.wave<u.wave)||(u.req&&!u.req.some(([r,n])=>L(r)>=n)))return "lock";return "avail"}
+function tree(ups,q){const has=new Set(ups.map(u=>u.id)),rk={};q.slice(0,3).forEach((r,i)=>rk[r.u.id]=i+1);
+  const P={},PH=108,T=60;let H=0,pairY=null;
+  TREE.forEach(r=>{if(!r.some(id=>has.has(id)))return;const xs=r.length===1?[50]:r.length===2?[25,75]:[12.5,37.5,62.5,87.5];r.forEach((id,i)=>{if(has.has(id))P[id]={x:xs[i],y:H}});if(r[0]==="t_jug")pairY=H;H+=PH});
+  const tot=H-PH+T+46,col={max:"#f5e400",own:"#f5e400",avail:"#ff8a3d",excl:"#5a2340",lock:"#5a2340"},ord={lock:0,excl:0,avail:1,own:2,max:2};
+  const edges=[];for(const c in P)(TP[c]||[]).forEach(pid=>{if(!P[pid])return;const a=P[pid],b=P[c],y1=a.y+T+12,y2=b.y-3,ym=Math.round((y1+y2)/2),stt=tstate(c);
+    edges.push([ord[stt],`<path d="M${a.x} ${y1}V${ym}H${b.x}V${y2}" stroke="${col[stt]}"/>`])});
+  edges.sort((a,b)=>a[0]-b[0]);
+  const need={};ups.forEach(u=>{if(!u.req||u.req.some(([r,n])=>L(r)>=n))return;u.req.forEach(([r,n])=>{need[r]=Math.max(need[r]||0,n)})});
+  const nodes=Object.keys(P).map(id=>{const u=byId[id],{x,y}=P[id],lv=L(id),mx=u.max[mi()],sts=tstate(id),nd=need[id];
+    return `<button type="button" class="tn2 s-${sts}${sel===id?" sel":""}${picked(id)?" pk":""}${offPick(u)&&!lv?" off":""}" style="left:calc(${x}% - 30px);top:${y}px" data-sel="${id}" aria-pressed="${sel===id}" aria-label="${esc(nm(u))}, ${lv}/${mx}">${rk[id]?`<i>${rk[id]}</i>`:""}<span class="tf"><span class="tin">${sts==="excl"?LOCKSVG:icon(u)}</span></span><b>${sts==="excl"?tx("lockedW"):sts==="max"?"MAX":lv+"/"+mx}</b>${nd&&lv<nd&&sts!=="excl"?`<em>Lv ${lv}/${nd}</em>`:""}</button>`}).join("");
+  const box=pairY==null?"":`<div class="pbox" style="left:2%;width:46%;top:${pairY-8}px;height:${T+26}px"></div><div class="pbox" style="left:52%;width:46%;top:${pairY-8}px;height:${T+26}px"></div>`;
+  return `<p class="note">${tx("treeNote")}</p><div class="tr2" style="height:${tot}px">${box}<svg class="ln" viewBox="0 0 100 ${tot}" preserveAspectRatio="none" aria-hidden="true">${edges.map(e=>e[1]).join("")}</svg>${nodes}</div>`}
 const BCOL=[["gray","#a7a9b4",["bo_emb","bo_whe","bo_iro","bo_gri","bo_luc","bo_bel"]],["green","#2fc35a",["bo_qui","bo_haw","bo_fro","bo_hel","bo_dee"]],["purple","#9b5cff",["bo_frb","bo_gia","bo_exe","bo_eve","bo_tit"]],["orange","#f2a23a",["bo_dra","bo_sto","bo_kin","bo_sno"]]];
 function boons(ups){const has=new Set(ups.map(u=>u.id)),used=new Set();
   const g=BCOL.map(([k,c,ids])=>{const us=ids.filter(i=>has.has(i)).map(i=>byId[i]);us.forEach(u=>used.add(u.id));if(!us.length)return "";
