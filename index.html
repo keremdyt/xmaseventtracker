@@ -185,6 +185,7 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .tr2{position:relative;margin:10px auto 0;max-width:460px}
 .tr2 svg.ln{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.tr2 svg.ln path{fill:none;stroke-width:4px;vector-effect:non-scaling-stroke}
 .pbox{position:absolute;background:#3a2a5c;border:2px solid #4b3878;border-radius:4px}
+.tn2,.bc{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .tn2{position:absolute;width:60px;padding:0;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;color:var(--ink);z-index:1}
 .tn2 .tf{width:60px;height:60px;border-radius:4px;background:#6d4c86;padding:5px;box-shadow:inset 0 0 0 2px #4f3566}
 .tn2 .tin{display:grid;place-items:center;width:100%;height:100%;background:#b48de6;border-radius:2px}
@@ -302,7 +303,7 @@ sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","B
 c_gray:["Gray","Gri"],c_green:["Green","Yeşil"],c_purple:["Purple","Mor"],c_orange:["Orange","Turuncu"],
 wPick:[n=>"Fixed pick is "+n,n=>"Kesin seçim: "+n],kPick:["Fixed pick · buy it","Kesin seçim · al"],toMax:["set to max","maksimuma çek"],maxT:[n=>n+" set to max",n=>n+" maksimuma çekildi"],
 start:["Start","Başlangıç"],lockedW:["Locked","Kilitli"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
-treeNote:["Laid out like the in-game Training tree. Tap an upgrade to change its level. Numbered badges show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Oyundaki Training ağacıyla aynı düzende. Seviyesini değiştirmek için bir yükseltmeye dokun. Numaralı rozetler sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
+treeNote:["Laid out like the in-game Training tree. Tap an upgrade to open its controls, double-tap to add a level. Numbered badges show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Oyundaki Training ağacıyla aynı düzende. Bir yükseltmeye dokununca kontroller açılır, çift dokununca bir seviye eklenir. Numaralı rozetler sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
 const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
 const NM_TR={sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
 const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
@@ -461,7 +462,7 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
   if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
-let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
+let lastTap={id:null,t:0};let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
 const L=id=>S.lv[id]||0;
 const mi=()=>S.mode==="corr"?1:0;
 /* ---------- model ---------- */
@@ -710,7 +711,9 @@ document.addEventListener("click",e=>{
   if(d.skip){undoSnap=snap();S.skip[d.skip]=L(d.skip);changed(tx("skippedT",nm(byId[d.skip])));return}
   if(d.unskip){undoSnap=snap();for(const k in S.skip)if(byId[k].cur===d.unskip)delete S.skip[k];changed(tx("unskipped"));return}
   if(d.tab){cur=d.tab;render();return}
-  if(d.sel){sel=sel===d.sel?null:d.sel;render();return}
+  if(d.sel){const id=d.sel,now=Date.now(),u=byId[id];
+    if(lastTap.id===id&&now-lastTap.t<400){lastTap={id:null,t:0};sel=id;if(L(id)<u.max[mi()]){undoSnap=snap();const n=L(id)+1;setLv(id,n);changed(tx("boughtT",nm(u)+" · "+tx("level")+" "+n))}else render();return}
+    lastTap={id,t:now};sel=id;render();return}
   if(t.id==="sheetClose"){sel=null;render();return}
   if(d.max){const u=byId[d.max];undoSnap=snap();setLv(d.max,u.max[mi()]);changed(tx("maxT",nm(u)));return}
   if(d.inc||d.dec){const id=d.inc||d.dec,u=byId[id];setLv(id,L(id)+(d.inc?1:-1));changed();return}
