@@ -1,0 +1,14 @@
+# Idle Obelisk Miner – Christmas Event Planner
+
+An upgrade planner for the Idle Obelisk Miner Christmas event. Enter your in-game levels and it suggests the next purchase for each currency, estimates how far you can get in waves, and rates whether Twisted Tools pays back.
+
+- English by default, Turkish via the EN | TR toggle.
+- No sign-in. Each visitor gets a personal 12-character code; open "Copy my link" on another device to sync progress.
+
+## Setup
+
+1. Create a free Supabase project and run `supabase.sql` once in the SQL Editor.
+2. Put the project URL and the **publishable** key into `SUPA_URL` / `SUPA_KEY` near the top of the script in `index.html`. Leave them empty to run without sync (browser storage only).
+3. Serve `index.html` from any static host (GitHub Pages: Settings → Pages → Deploy from branch → `main` / root).
+
+Costs come from the Idle Obelisk Miner community wiki.

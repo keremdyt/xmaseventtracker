@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Event Planner</title>
+<meta name="description" content="Upgrade planner for the Idle Obelisk Miner Christmas event.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: in-game helper, brisk and clear
+   IDEA: the event's own upgrade menu - purple panels, red buy buttons, green Maxed
+   PICTURE: stat sheet + "Next purchases" board, one card per currency
+   COLOUR and TYPE: event purple, buy-red, maxed-green, gold; Pixelify Sans titles, Inter body
+   LAYOUT: setup strip, stats, board, tabs, one calm column */
+:root{color-scheme:dark;--bg:#2a1d4f;--panel:#3a2a6b;--panel2:#47357f;--ink:#f3eefe;--mute:#b9addb;--red:#b3263a;--green:#21b04f;--gold:#f2c14e;--line:#5a4799;--deep:#1d1438}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:700}
+.wrap{max-width:920px;margin:0 auto;padding:20px max(4vw,14px) 90px}
+.note{color:var(--mute);font-size:14px;margin:0 0 8px}
+button{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.price,.buy span,.done-tag,.total b,.qi b,.out b,.calc summary b,.card .cur span{font-family:Inter,system-ui,sans-serif!important;font-weight:700;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
+.seg{display:inline-flex;background:var(--deep);border:2px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{background:none;border:0;color:var(--mute);border-radius:7px;padding:6px 12px;min-height:40px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:10px;margin-bottom:14px}
+.box>summary{list-style:none;cursor:pointer;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;padding:10px 12px;min-height:48px;font-weight:600}
+.box>summary::-webkit-details-marker{display:none}
+.box>summary::after{content:"Open ▾";margin-left:auto;color:var(--mute);font-weight:400;font-size:13px}
+.box[open]>summary::after{content:"Close ▴"}
+:root[lang=tr] .box>summary::after{content:"Aç ▾"}:root[lang=tr] .box[open]>summary::after{content:"Kapat ▴"}
+.tops{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}.lang{display:inline-flex;background:var(--deep);border:2px solid var(--line);border-radius:10px;padding:3px;gap:3px}.lang button{background:none;border:0;color:var(--mute);border-radius:7px;padding:6px 10px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}.lang button[aria-pressed=true]{background:var(--gold);color:#2a1d4f}
+.box .body{padding:0 12px 14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fields label{display:block;font-size:12px;color:var(--mute)}
+.fields input{width:100%;min-height:44px;font:16px Inter;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.warn{background:#5a2a3a;border-radius:8px;padding:8px 10px;font-size:14px;margin:10px 0 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.red{background:var(--red)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--mute);font-weight:400}
+</style>
+<div class="wrap">
+<header class="top">
+  <div><h1 data-i18n="title">Christmas Event Planner</h1><div class="sub"><span data-i18n="sub">Everyone's progress is saved separately</span> · <span id="save">Saving…</span></div></div>
+  <div class="tops"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div><div class="seg" role="group" aria-label="Run type"><button type="button" data-mode="normal" data-i18n="firstRun">First run</button><button type="button" data-mode="corr">Corrupted</button></div></div>
+</header>
+
+<details class="box" id="setup">
+  <summary><span data-i18n="mySetup">My status</span><span class="note" style="margin:0;font-weight:400" id="setsum"></span></summary>
+  <div class="body">
+    <p class="note" data-i18n="setupNote"></p>
+    <div class="fields" id="fEvent"></div>
+    <h3 style="font-size:16px;color:var(--gold);margin:16px 0 4px" data-i18n="measureH"></h3>
+    <p class="note" data-i18n="measureNote"></p>
+    <div class="fields" id="fMeas"></div>
+    <p class="note" id="measOut" style="margin-top:8px"></p>
+    <div id="corrBox"></div>
+    <h3 style="font-size:16px;color:var(--gold);margin:16px 0 4px" data-i18n="syncH"></h3>
+    <div id="syncBox"></div>
+    <div class="btnrow"><button class="btn ghost" id="preset" type="button" data-i18n="preset"></button><button class="btn ghost" id="export" type="button" data-i18n="export"></button></div>
+    <div id="exportWrap" hidden style="margin-top:10px;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:10px">
+      <p class="note" style="margin:0 0 6px" data-i18n="copyFail"></p>
+      <textarea id="exportBox" readonly rows="3" style="width:100%;font:12px ui-monospace,monospace;background:var(--panel);color:var(--mute);border:0;border-radius:6px;padding:8px;resize:none"></textarea>
+      <div class="btnrow" style="margin-top:6px"><button class="btn ghost" id="exportClose" type="button" data-i18n="close"></button></div>
+    </div>
+  </div>
+</details>
+
+<style>
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.sg{background:var(--deep);border-radius:8px;padding:10px 12px}
+.sg h3{font-size:16px;color:var(--gold);margin:0 0 6px}
+.sr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ffffff10;font-size:14px}
+.sr:last-child{border:0}.sr span{color:var(--mute)}.sr b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.sr.key b{color:var(--gold)}
+.cal{margin-top:12px}
+.cal summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
+</style>
+<style>
+.banner{background:var(--gold);color:#2a1d4f;border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.banner .btn{background:#2a1d4f}
+.banner[hidden]{display:none}
+#exportWrap[hidden]{display:none}
+.bulk h3{font-size:16px;color:var(--gold);margin:14px 0 6px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) 64px 38px;gap:8px;align-items:center;background:var(--deep);border-radius:6px;padding:4px 8px;font-size:14px}
+.bi input{height:40px;width:100%;text-align:center;font:16px Inter;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.bi span:last-child{color:var(--mute);font-size:12px}
+.bi.max{background:#1d3f33;box-shadow:inset 3px 0 0 var(--green)}
+.bi.max span:last-child{color:#7ee2a0;font-weight:700}
+</style>
+<div class="banner" id="banner" hidden><span style="flex:1" data-i18n="banner"></span><button class="btn" type="button" id="openBulk" data-i18n="openBulk"></button></div>
+<details class="box bulk" id="bulk">
+  <summary><span data-i18n="bulkTitle"></span><span class="note" style="margin:0;font-weight:400" id="bulksum"></span></summary>
+  <div class="body">
+    <p class="note" data-i18n="bulkNote"></p>
+    <div id="bulkBody"></div>
+  </div>
+</details>
+
+<details class="box" id="statbox" open>
+  <summary><span data-i18n="statsTitle"></span><span class="note" style="margin:0;font-weight:400" id="statsum"></span></summary>
+  <div class="body">
+    <div class="statgrid" id="stats"></div>
+    <details class="cal"><summary data-i18n="calSum"></summary>
+      <p class="note" data-i18n="calNote"></p>
+      <div class="fields" id="fCal"></div>
+      <div class="btnrow"><button class="btn ghost" id="calReset" type="button" data-i18n="calReset"></button></div>
+    </details>
+  </div>
+</details>
+
+<style>
+h2{font-size:22px;margin:14px 0 6px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:8px 0 26px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .cur{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.card .cur b{font-family:"Pixelify Sans";font-size:17px;color:var(--ink)}
+.card .nm{font-weight:600;line-height:1.3}
+.why{font-size:12px;color:var(--gold)}
+.card .act{display:flex;gap:8px;align-items:center}
+.buy{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:8px;padding:8px 12px;min-height:46px;cursor:pointer;box-shadow:inset 0 -3px 0 #0003;font-weight:600}
+.buy span{font-family:"Pixelify Sans";font-size:18px;white-space:nowrap}
+.skip{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:46px;padding:0 10px;cursor:pointer}
+.locked{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#14102a;border:2px solid var(--gold);border-radius:10px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:9;width:min(94vw,460px);box-shadow:0 8px 24px #0008}
+.toast[hidden]{display:none}.toast span{flex:1;font-size:14px}
+.toast button{background:none;border:1px solid var(--line);color:var(--gold);border-radius:8px;min-height:40px;padding:0 12px;font-weight:600;cursor:pointer}
+</style>
+<h2 data-i18n="nextBuys"></h2>
+<p class="note" data-i18n="nextNote"></p>
+<div class="board" id="board"></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="undo" type="button" data-i18n="undo"></button></div>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x mandatory}
+.tab{flex:none;scroll-snap-align:start;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--red);border-color:#e0566a}
+h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
+.q{display:flex;flex-direction:column;gap:6px}
+.qi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:8px;padding:8px 10px}
+.qi b{font-family:"Pixelify Sans";color:var(--gold);font-size:18px;text-align:center}
+.qi em{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.price{background:var(--red);border-radius:6px;padding:2px 9px;font-family:"Pixelify Sans";font-size:16px;white-space:nowrap}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.up .t{line-height:1.3}.up .t em{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.up.zero .t{color:var(--mute)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-size:20px;cursor:pointer}
+.step input{width:52px;height:40px;text-align:center;font:16px Inter;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.step span{font-size:13px;color:var(--mute);min-width:34px}
+.up.max{background:#1d3f33;box-shadow:inset 3px 0 0 var(--green)}
+.gr{display:grid;grid-template-columns:48px minmax(0,1fr) 70px;grid-template-areas:"ic nm lv" "ic ct st";gap:6px 8px;align-items:center;background:var(--panel2);border:2px solid #2a1f4f;border-radius:8px;padding:6px;margin-bottom:6px;box-shadow:inset 0 -3px 0 #0003}
+.gr .ic{grid-area:ic;width:48px;height:48px;background:#2a1f4f;border-radius:6px;display:grid;place-items:center}
+.gr .ic svg{width:34px;height:34px;image-rendering:pixelated}
+.gr .nm{grid-area:nm;background:#14102a;border-radius:6px;padding:6px 10px;font-weight:600;line-height:1.25;min-height:36px;display:flex;align-items:center}
+.gr .lv{grid-area:lv;background:#14102a;border-radius:6px;text-align:center;padding:3px 4px;line-height:1.2}
+.gr .lv b{display:block;font:700 15px Inter;font-variant-numeric:tabular-nums}
+.gr .lv span{font-size:12px;color:var(--mute)}
+.gr .ct{grid-area:ct;font-size:12px;color:var(--mute);padding-left:2px}
+.gr .st{grid-area:st;display:flex;gap:4px;justify-content:flex-end}
+.gr .st button{width:32px;height:32px;border-radius:6px;border:0;background:var(--red);color:#fff;font:700 18px Inter;cursor:pointer;box-shadow:inset 0 -2px 0 #0004}
+.gr .st button[data-dec]{background:#2a1f4f;color:var(--mute)}
+.gr.max{border-color:var(--green)}
+.gr.max .lv{background:var(--green)}.gr.max .lv span{color:#e6ffe9}
+.gr.max .st button[data-inc]{background:#2a1f4f;color:#5f5590}
+.gr.zero .nm{color:var(--mute)}
+@media(min-width:560px){.gr{grid-template-columns:48px minmax(0,1fr) 84px 76px;grid-template-areas:"ic nm lv st" "ic ct lv st"}}
+
+.up.max .t{color:#d6f5e0}
+.mx{display:inline-block;background:var(--green);color:#fff;border-radius:5px;padding:0 7px;font:700 12px Inter;letter-spacing:.04em;margin-top:2px}
+.up.max .step span{color:#7ee2a0;font-weight:700}
+.sec-max{font-size:14px;color:var(--mute);margin:14px 0 6px}
+</style>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panel"></div>
+
+<section style="margin-top:28px">
+  <p class="note" data-i18n="foot"></p>
+  <div class="btnrow"><button class="btn ghost" id="resetAll" type="button" data-i18n="resetAll"></button></div>
+</section>
+</div>
+
+<script>
+{
+let LANG="en";try{const q=localStorage.getItem("xmas-lang");if(q==="tr"||q==="en")LANG=q}catch(e){}
+const I={
+title:["Christmas Event Planner","Christmas Event Planlayıcı"],
+sub:["Everyone's progress is saved separately","Herkesin ilerlemesi kendine ayrı kaydedilir"],
+saving:["Saving…","Kaydediliyor…"],firstRun:["First run","İlk run"],
+mySetup:["My status","Durumum"],
+setupNote:["Stats are calculated from your levels. If you're new, first fill in \"Enter all my levels\" below with your in-game levels (including Boons, Gem Bar and Buddies).","İstatistikler aşağıdaki seviyelerden hesaplanır. Yeni başlıyorsan önce aşağıdaki \"Seviyelerimi toplu gir\" bölümüne oyundaki seviyelerini yaz (Boon, Gem Bar ve Buddy dahil)."],
+measureH:["Measure coin income","Coin geliri ölç"],
+measureNote:["Write down your coins and the time twice, without spending coins in between. The result fills in Coins / hour. Income grows with waves, so measure again now and then.","Coin miktarını ve saati iki kez yaz; arada coin harcama. Sonuç Coin / saat alanına kendiliğinden yazılır. Dalga ilerledikçe gelir arttığı için ara ara tekrarla."],
+preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, dalga 145)"],
+export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
+copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
+banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
+openBulk:["Enter my levels","Seviyelerimi gir"],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
+statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
+calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
+calReset:["Reset base values","Taban değerleri varsayılana döndür"],
+nextBuys:["Next purchases","Sıradaki alımlar"],
+nextNote:["\"Bought\" raises the level by one, and stats and suggestions update by themselves. \"Skip\" passes on a suggestion for now; use it if it's locked or you don't want it.","\"Aldım\" seviyeyi bir artırır; istatistikler ve öneriler kendiliğinden güncellenir. \"Atla\" o öneriyi şimdilik geçer; kilitliyse ya da almak istemiyorsan kullan."],
+foot:["Costs come from the Idle Obelisk Miner wiki tables. The game's base stats were worked out from a real player's screen; if a stat is a few points off from the game, use \"Fix it\". Combat upgrades are rated with a simulation built from the enemies' health, attack and armor formulas per wave: how many waves a purchase adds to your estimated max wave, divided by its cost. Income upgrades are rated by how much they pay back in the time left. Tap Damage and Refining Speed are only suggested where level 1 is required. Gem Bar and Boon levels are only used for stats; Gem Bar purchases are never suggested.","Maliyetler Idle Obelisk Miner wiki tablolarından alındı. Oyunun taban istatistikleri gerçek bir oyuncunun ekranından çözüldü; hesap oyundakinden birkaç birim saparsa \"Düzelt\" ile ayarla. Savaş yükseltmeleri, oyundaki düşmanların dalgaya göre can, saldırı ve zırh formüllerinden kurulan bir simülasyonla değerlendirilir: her alımın tahmini ölüm dalgasını kaç dalga ileri taşıdığı maliyete bölünür; gelir yükseltmeleri kalan sürede kendini ne kadar geri ödeyeceğine göre değerlendirilir. Tap Damage ve Refining Speed, gereken ilk seviye dışında önerilmez. Gem Bar ve Boon seviyeleri yalnızca istatistik hesabı içindir; Gem Bar için öneri yapılmaz."],
+resetAll:["Reset everything","Her şeyi sıfırla"],undo:["Undo","Geri al"],sure:["Sure? Tap again","Emin misin? Tekrar dokun"],
+bestWave:["Best wave this run","Bu run'daki en iyi dalga"],coinRateL:["Coins / hour (if measured)","Coin / saat (ölçtüysen)"],
+corrDays:["Days until Corruption?","Corruption'a kaç gün var?"],endL:["Event end","Etkinlik bitişi"],
+corrWarn:["Once you pass wave 100 and start Corruption, press this button: every level except Snowflake Auto Catch and Gem Bar (buddies included) resets and the mode switches to Corrupted. Enter the 5 boons Corruption gives you in the Boon tab.","Dalga 100'ü geçip Corruption'a başladığında bu düğmeye bas: Snowflake Auto Catch ve Gem Bar dışındaki bütün seviyeler (buddy'ler dahil) sıfırlanır, mod Corrupted'a geçer. Corruption'la gelen 5 boon'u Boon sekmesine gir."],
+corrBtn:["I started Corruption","Corruption'a başladım"],
+m_t1:["Time 1","1. saat"],m_c1:["Coins 1","1. coin"],m_t2:["Time 2","2. saat"],m_c2:["Coins 2","2. coin"],
+needSecond:["Calculated once you enter the second reading.","İkinci ölçümü girince hesaplanır."],
+decreased:["Coins seem to have gone down; measure again without spending in between.","Coin azalmış görünüyor; arada harcama yapmadan tekrar ölç."],
+measured:[(r,d,v)=>"Measured income: "+r+" coins / hour ("+d+" minute reading). Twisted Tools: "+v+".",(r,d,v)=>"Ölçülen gelir: "+r+" coin / saat ("+d+" dakikalık ölçüm). Twisted Tools: "+v+"."],
+calPh:["in-game value","oyundaki değer"],
+wWave:[n=>"Unlocks at wave "+n,n=>"Dalga "+n+"'te açılır"],wReq:[l=>"Requires "+l.join(" or "),l=>"Önce "+l.join(" veya ")],wExcl:["Other option taken","Diğer seçenek alındı"],
+kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
+kCoin:["Coin income","Coin geliri"],kBar:["Bar income","Bar geliri"],kSnow:["Snowflake income","Kar tanesi geliri"],kNow:["Coin income · buy now","Coin geliri · hemen al"],kLater:["Coin income · after defence","Coin geliri · savunmadan sonra"],
+tNa:["Corrupted mode only","Yalnızca Corrupted modda var"],tDone:["All levels bought","Bütün seviyeler alındı"],tLock:["Locked: ","Kilitli: "],tNeed:["Measure coin income first","Önce coin gelirini ölç"],
+tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back before the event ends","Alma: etkinlik bitmeden kendini ödemez"],
+tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini öder"],tLater:[d=>"Buy after defence upgrades: pays back in "+d+" days",d=>"Savunma alımlarından sonra al: "+d+" günde öder"],
+tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
+gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
+chance:["chance","şans"],cap:[" (cap)"," (sınır)"],eAtk:["Enemy attack","Düşman saldırısı"],eCd:["Enemy crit damage","Düşman kritik hasarı"],eArm:["Enemy armor","Düşman zırhı"],eAt:["Enemy attack time","Düşman saldırı süresi"],
+dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],maxWave:["Estimated max wave","Tahmini ulaşılabilecek dalga"],
+perOre:["Average bars per ore","Cevher başına ortalama bar"],pool:["Coin Income pool","Coin Income havuzu"],cph:["Coins / hour","Coin / saat"],notMeasured:["not measured","ölçülmedi"],
+falls:["Falls","Düşme"],perHour:[" / hour"," / saat"],catchL:["Catch","Yakalama"],auto:["auto","otomatik"],eff:["effective","efektif"],avgFlake:["Average per flake","Tane başına ortalama"],hourly:["Per hour","Saatlik"],daily:["Per day","Günlük"],
+statSum:[(a,h,s)=>"Attack "+a+" · HP "+h+" · "+s+" snowflakes/hour",(a,h,s)=>"Attack "+a+" · HP "+h+" · "+s+" kar tanesi/saat"],
+bulkSum:[n=>n+" upgrades entered",n=>n+" yükseltme girildi"],bulkNone:["nothing entered yet","henüz giriş yok"],wave:["wave","dalga"],
+options:[n=>n+" options",n=>n+" seçenek"],bought:["Bought","Aldım"],skip:["Skip","Atla"],
+locked:["This bar isn't unlocked yet (needs a higher wave).","Bu bar henüz açılmadı (dalga gerekli)."],empty:["Nothing left to suggest, or everything was skipped.","Önerilecek bir şey kalmadı ya da hepsi atlandı."],unskip:["Bring back skipped","Atlananları geri getir"],
+level:["level","seviye"],prio:["Priority order","Öncelik sırası"],noneNow:["Nothing to suggest right now.","Şu an önerilecek bir şey yok."],
+hBoon:["My boon levels","Boon seviyelerim"],hExtra:["My Gem Bar and Buddy levels","Gem Bar ve Buddy seviyelerim"],hLv:["My levels","Seviyelerim"],
+nBoon:["Levels from the Your Boons list on the Training screen. In Corrupted every boss gives two rewards; once boons are maxed, add +1 to the last row for each reward.","Training ekranındaki Your Boons listesindeki seviyeler. Corrupted'da her boss iki ödül verir; boon'lar dolduysa son satıra her ödül için +1 ekle."],
+nExtra:["Gem Bar levels from the Refinery and buddy levels from the Snowflakes screen. Buddies level up on their own, so update them now and then.","Refinery'deki Gem Bar seviyeleri ve Snowflakes ekranındaki buddy seviyeleri. Buddy'ler kendiliğinden seviye atlar; ara ara güncelle."],
+nLv:["Enter your in-game levels here; stats update right away.","Oyundaki seviyeleri buraya gir; istatistikler hemen güncellenir."],
+maxed:["Maxed","Maksimum"],next:["Next: ","Sonraki: "],notRec:[" · not recommended"," · önerilmez"],dec:["decrease","azalt"],inc:["increase","artır"],maxedOut:[n=>"Maxed out ("+n+")",n=>"Maksimuma ulaşanlar ("+n+")"],
+sSaved:["Saved to your account","Hesabına kaydedildi"],sLocal:["Saved on this device only","Yalnızca bu cihazda kaydedildi"],sDevice:["Saving on this device","Bu cihazda kaydediliyor"],sAccount:["Saving to your account","Hesabına kaydediliyor"],
+modeCorr:["Mode: Corrupted","Mod: Corrupted"],modeNormal:["Mode: First run","Mod: İlk run"],boughtT:[n=>n+" bought",n=>n+" alındı"],skippedT:[n=>n+" skipped",n=>n+" atlandı"],unskipped:["Skipped items restored","Atlananlar geri geldi"],
+corrStarted:["Corrupted run started","Corrupted run başladı"],presetT:["Example loaded","Örnek durum yüklendi"],baseT:["Base values reset","Taban değerler varsayılana döndü"],allT:["Everything reset","Her şey sıfırlandı"],fixedT:[n=>n+" fixed",n=>n+" düzeltildi"],
+tabExtra:["Gem Bar & Buddies","Gem Bar ve Buddy"],
+syncH:["Sync across devices","Cihazlar arası senkron"],
+syncNote:["This is your personal code. Open the page on your phone with \"Copy my link\", or type the code there, and your progress follows you. Anyone with the code can see and change your progress, so don't post it in the channel.","Bu senin kişisel kodun. \"Linkimi kopyala\" ile telefonda aç ya da kodu orada yaz; ilerlemen seninle gelir. Kodu bilen herkes ilerlemeni görüp değiştirebilir, o yüzden kanala yazma."],
+syncOff:["Progress is saved in this browser only.","İlerleme yalnızca bu tarayıcıda saklanır."],
+copyLink:["Copy my link","Linkimi kopyala"],otherCode:["Code from another device","Başka cihazdaki kod"],useCode:["Use this code","Bu kodu kullan"],
+badCode:["That doesn't look like a code (12 letters and digits).","Bu bir kod gibi görünmüyor (12 harf ve rakam)."],sameCode:["That's already your code.","Bu zaten senin kodun."],loading:["Loading…","Yükleniyor…"],
+noCode:["No saved progress found for that code.","Bu koda ait kayıt bulunamadı."],netErr:["Couldn't reach the server; try again.","Sunucuya ulaşılamadı; tekrar dene."],codeLoaded:["Progress loaded from the code","Koddaki ilerleme yüklendi"],
+sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","Bu cihaza kaydedildi (çevrimdışı)"]};
+const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
+const NM_TR={sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
+const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
+let stKey="saving";
+function applyStatic(){document.documentElement.lang=LANG;document.title=tx("title");
+  document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=tx(e.dataset.i18n)});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)))}
+
+/* ---------- data ---------- */
+const G=(b,r,n)=>Array.from({length:n},(_,i)=>Math.round(b*r**i));
+const T=(id,name,eff,max,cost,wave,req,extra)=>Object.assign({id,cur:"coin",name,eff,max,cost:typeof cost==="number"?[cost]:cost,wave,req},extra||{});
+const B=(cur,id,name,eff,max,cost,extra)=>Object.assign({id,cur,name,eff,max,cost,wave:0},extra||{});
+const X=(cur,id,name,eff,max)=>({id,cur,name,eff,max:[max,max],cost:[0],wave:0,flag:"info"});
+const U=[
+B("sf","sf_atk","Attack Damage +2",[["atk","+",2]],[20,30],[600,840,1176,1646,2305,3227,4518,6325,8855,12397,17355,24297,34016,47623,66672,93341,131e3,183e3,256e3,359e3,502e3,703e3,984e3,138e4,193e4,27e5,378e4,529e4,741e4,104e5]),
+B("sf","sf_tap","Resource Tap Damage +1",[["tap","+",1]],[10,30],G(100,1.4,30),{flag:"zero"}),
+B("sf","sf_hp","Max Health +6",[["hp","+",6]],[25,35],[150,210,294,412,576,807,1129,1581,2214,3099,4339,6074,8504,11906,16668,23335,32669,45737,64032,89645,126e3,176e3,246e3,344e3,482e3,675e3,945e3,132e4,185e4,259e4,363e4,508e4,712e4,996e4,139e5]),
+B("sf","sf_cd","Crit Damage +0.02x",[["cd","+",.02]],[20,20],[800,1120,1568,2195,3073,4303,6024,8433,11806,16529,23140,32397,45355,63497,88896,124e3,174e3,244e3,342e3,478e3]),
+B("sf","sf_hpm","Max Health 1.02x",[["hp","*",1.02]],[0,15],[5e3,7e3,9800,13720,19208,26891,37648,52707,73789,103e3,145e3,202e3,283e3,397e3,556e3]),
+B("sf","sf_atkm","Attack Damage 1.02x",[["atk","*",1.02]],[0,15],[8e3,11200,15680,21952,30733,43026,60236,84331,118e3,165e3,231e3,324e3,454e3,635e3,889e3]),
+B("sf","sf_grm","Golden Resource Multi +4%",[["gmul","*",1.04]],[0,10],[7e3,9800,13720,19208,26891,37648,52707,73789,103e3,145e3]),
+B("sf","sf_coin","Coin Income 1.03x",[["coinX","+",.03]],[0,10],[6e3,8400,11760,16464,23050,32269,45177,63248,88547,124e3]),
+B("sf","sf_ac","Snowflake Auto Catch +4%",[["s_ac","+",1]],[25,25],[10,14,20,27,38,54,75,105,148,207,289,405,567,794,1111,1556,2178,3049,4269,5976,8367,11714,16399,22959,32142],{keep:1}),
+B("sf","sf_rate","Snowfall Rate +5%",[["s_rate","+",1]],[20,20],[10,13,16,20,24,31,38,48,60,75,93,116,146,182,227,284,355,444,555,694]),
+B("sf","sf_gc","Golden Snowflakes +2%",[["s_gc","+",1]],[15,25],[100,140,196,274,384,538,753,1054,1476,2066,2893,4050,5669,7937,11112,15557,21780,30491,42688,59763,83668,117e3,164e3,230e3,321e3]),
+B("sf","sf_gm","Golden Snowflake Multiplier +1x",[["s_gm","+",1]],[10,20],[250,350,490,686,960,1345,1882,2635,3689,5165,7231,10124,14173,19843,27780,38892,54449,76228,107e3,149e3]),
+B("sf","sf_rc","Rainbow Snowflakes +1%",[["s_rc","+",1]],[10,20],[500,700,980,1372,1921,2689,3765,5271,7379,10331,14463,20248,28347,39686,55560,77784,109e3,152e3,213e3,299e3]),
+B("sf","sf_rm","Rainbow Snowflake Multiplier +1x",[["s_rm","+",1]],[15,20],[1e3,1400,1960,2744,3842,5378,7530,10541,14758,20661,28925,40496,56694,79371,111e3,156e3,218e3,305e3,427e3,598e3]),
+B("sf","sf_ball","Snowball: 2x damage every 10 flakes",[["ball","+",2]],[1,1],[100]),
+B("sf","sf_bliz","Blizzard: 0.5% chance, 10 flakes fall",[["s_bliz","+",1]],[1,1],[2500]),
+B("bauble","b_tap","Resource Tap Damage +2",[["tap","+",2]],[10,10],[2,3,4,5,8,11,15,21,30,41],{flag:"req1"}),
+B("bauble","b_am","Resource Auto Mine +1%",[["am","+",1]],[12,18],[4,6,8,11,15,22,30,42,59,83,116,162,227,317,444,622,871,1220]),
+B("bauble","b_atk","Attack Damage +1",[["atk","+",1]],[15,20],[3,4,6,8,12,16,23,32,44,62,87,121,170,238,333,467,653,915,1281,1793]),
+B("bauble","b_hp","Max Health +4",[["hp","+",4]],[15,20],[2,3,4,5,8,11,15,21,30,41,58,81,113,159,222,311,436,610,854,1195]),
+B("bauble","b_auto","Auto Bauble Bar Refining",[],[1,1],[10],{flag:"auto"}),
+B("bauble","b_arm","Armor +1",[["armor","+",1]],[0,15],[10,14,20,27,38,54,75,105,148,207,289,405,567,794,1111],{req:[["b_auto",1]]}),
+B("cookie","c_atk","Attack Damage +2",[["atk","+",2]],[10,15],[2,3,4,5,8,11,15,21,30,41,58,81,113,159,222],{wave:6}),
+B("cookie","c_ref","Refining Speed +10%",[["ref","+",10]],[10,10],[3,4,6,8,12,16,23,32,44,62],{wave:6,flag:"req1"}),
+B("cookie","c_cc","Crit Chance +1%",[["cc","+",1]],[15,15],[3,4,6,8,12,16,23,32,44,62,87,121,170,238,333],{wave:6}),
+B("cookie","c_coin","Coin Income +7%",[["coinB","+",7]],[5,15],[5,7,10,14,19,27,38,53,74,103,145,202,283,397,556],{wave:6}),
+B("cookie","c_auto","Auto Cookie Bar Refining",[],[1,1],[10],{wave:6,flag:"auto"}),
+B("cookie","c_hp","Max Health +6",[["hp","+",6]],[0,8],[12,17,24,33,46,65,90,126],{wave:6,req:[["c_auto",1]]}),
+B("ging","g_res","Max Resources on Field +1",[["field","+",1]],[6,6],[3,4,6,8,12,16],{wave:11,flag:"req1"}),
+B("ging","g_gch","Golden Resource Chance +0.5%",[["gch","+",.5]],[10,10],[3,4,6,8,12,16,23,32,44,62],{wave:11}),
+B("ging","g_cd","Crit Damage +0.05x",[["cd","+",.05]],[15,20],[4,6,8,11,15,22,30,42,59,83,116,162,227,317,444,622,871,1220,1708,2391],{wave:11}),
+B("ging","g_sp","Resource Spawn Time -0.4s",[["spawn","+",-.4]],[5,5],[7,10,14,19,27],{wave:11}),
+B("ging","g_auto","Auto Gingerbread Bar Refining",[],[1,1],[10],{wave:11,flag:"auto"}),
+B("ging","g_ea","Enemy Attack Damage -1",[["eatk","+",1]],[0,10],[15,21,29,41,58,81,113,158,221,310],{wave:11,req:[["g_auto",1]]}),
+B("sleigh","s_coin","Coin Income +10%",[["coinB","+",10]],[10,10],[3,4,6,8,12,16,23,32,44,62],{wave:16}),
+B("sleigh","s_arm","Armor +1",[["armor","+",1]],[10,15],[4,6,8,11,15,22,30,42,59,83,116,162,227,317,444],{wave:16}),
+B("sleigh","s_reg","Health Regen +0.4/s",[["regen","+",.4]],[5,15],[8,11,16,22,31,43,60,84,118,165,231,324,454,635,889],{wave:16}),
+B("sleigh","s_at","Attack Time -0.02s",[["at","+",-.02]],[8,8],[6,8,12,16,23,32,45,63],{wave:16}),
+B("sleigh","s_auto","Auto Sleigh Bell Bar Refining",[],[1,1],[10],{wave:16,flag:"auto"}),
+B("sleigh","s_dod","Dodge Chance +0.5%",[["dodge","+",.5]],[0,15],[8,11,16,22,31,43,60,84,118,165,231,324,454,635,889],{wave:16,req:[["s_auto",1]]}),
+B("holly","h_atk","Attack Damage +3",[["atk","+",3]],[0,15],[5,7,10,14,19,27,38,53,74,103,145,202,283,397,556],{wave:51}),
+B("holly","h_hp","Max Health +8",[["hp","+",8]],[0,12],[6,8,12,16,23,32,45,63,89,124,174,243],{wave:51}),
+B("holly","h_tap","Resource Tap Damage +4",[["tap","+",4]],[0,10],[4,6,8,11,15,22,30,42,59,83],{wave:51,flag:"zero"}),
+B("holly","h_coin","Coin Income x1.05",[["coinX","+",.05]],[0,10],[10,14,20,27,38,54,75,105,148,207],{wave:51}),
+B("holly","h_hpm","Max Health x1.05",[["hp","*",1.05]],[0,5],[15,21,29,41,58],{wave:51}),
+B("holly","h_auto","Auto Holly Bar Refining",[],[0,1],[10],{wave:51,flag:"auto"}),
+T("t_vit","Vitality",[["hp","+",4]],[30,99],G(40,1.15,99),0),
+T("t_str","Strength",[["atk","+",1]],[20,20],G(80,1.15,20),0),
+T("t_swi","Swiftness",[["at","+",-.02]],[20,20],G(110,1.2,20),0),
+T("t_tou","Toughness",[["armor","+",1]],[15,15],G(300,1.2,15),0),
+T("t_pro","Prospector",[["coinB","+",3]],[25,25],G(220,1.2,25),0),
+T("t_kee","Keen Eye",[["acc","+",1]],[15,15],G(240,1.2,15),0),
+T("t_pre","Precision",[["cc","+",1]],[25,25],G(200,1.2,25),0),
+T("t_elf","Elf Employees",[["am","+",.5]],[15,15],G(700,1.2,15),6),
+T("t_shi","Shiny Decorations",[["gch","+",.5]],[10,10],G(500,1.25,10),6),
+T("t_shr","Armor Shred",[["earm","+",1]],[10,10],G(650,1.25,10),6),
+T("t_fer","Ferocity",[["cd","+",.05]],[25,25],G(800,1.2,25),6),
+T("t_foo","Footwork",[["dodge","+",1]],[20,20],G(1100,1.2,20),9),
+T("t_gri","Miner's Grit",[["tap","+",1]],[15,15],G(1e3,1.25,15),9,null,{flag:"zero"}),
+T("t_blo","Bloodlust",[["lsc","+",.3]],[15,15],G(900,1.25,15),9),
+T("t_wea","Weary Enemies",[["eatk","+",1]],[15,15],G(1100,1.25,15),9),
+T("t_jug","Juggernaut",[["hp","+",80]],[1,1],8e3,13,[["t_foo",10],["t_gri",10]],{excl:"t_gol"}),
+T("t_gol","Golden Touch",[["coinM","*",1.2]],[1,1],1e4,13,[["t_foo",10],["t_gri",10]],{excl:"t_jug"}),
+T("t_ber","Berserker",[["at","+",-.25]],[1,1],5e3,13,[["t_blo",10],["t_wea",10]],{excl:"t_exe"}),
+T("t_exe","Executioner",[["cd","+",.5]],[1,1],7e3,13,[["t_blo",10],["t_wea",10]],{excl:"t_ber"}),
+T("t_gar","Gingerbread Armor",[["hp","+",3],["armor","+",1]],[15,15],G(4e3,1.2,15),15),
+T("t_dow","Dowsing Bells",[["coinB","+",5],["spawn","+",-.2]],[10,10],G(6e3,1.25,10),15),
+T("t_rec","Recovery",[["regen","+",.2]],[20,20],G(1800,1.2,20),15),
+T("t_ice","Ice Plating",[["ecd","+",.05]],[10,10],G(3e3,1.25,10),15),
+T("t_qs","Quick Step",[["dodge","+",.5],["acc","+",.5]],[20,20],G(11e3,1.2,20),18,[["t_gar",5],["t_dow",5]]),
+T("t_fb","Family Business",[["am","+",.5],["ref","+",2]],[20,20],G(9e3,1.2,20),18,[["t_gar",5],["t_dow",5]]),
+T("t_lb","Lighter Blade",[["at","+",-.03],["atk","+",1]],[15,15],G(17e3,1.2,15),18,[["t_rec",5],["t_ice",5]]),
+T("t_eoc","Enemy of Christmas",[["atk","+",2],["cc","+",1]],[20,20],G(15e3,1.2,20),18,[["t_rec",5],["t_ice",5]]),
+T("t_bb","Bigger Body",[["hp","+",8]],[20,20],G(35e3,1.2,20),22,[["t_qs",5]]),
+T("t_bk","Bauble Knuckles",[["tap","+",1],["spawn","+",-.1]],[20,20],G(4e4,1.2,20),22,[["t_fb",5]]),
+T("t_ps","Power Sap",[["eatk","+",1],["ecd","+",.02]],[20,20],G(44e3,1.2,20),22,[["t_lb",5]]),
+T("t_lee","Gingerbread Leech",[["lsa","+",.5],["eat","+",.02]],[20,20],G(48e3,1.2,20),22,[["t_eoc",5]]),
+T("t_kra","Krampus Armor",[["hp","*",1.05],["armor","+",2]],[0,15],G(15e4,1.2,15),26,[["t_bb",5]]),
+T("t_twi","Twisted Tools",[["coinX","+",.03],["tap","*",1.05]],[0,15],G(12e4,1.2,15),26,[["t_bk",5]]),
+T("t_son","Songbird's Melody",[["atk","+",4],["eatk","+",2]],[0,20],G(16e4,1.2,20),26,[["t_ps",5]]),
+T("t_yul","Yule Power",[["atk","*",1.03],["regen","+",.5]],[0,20],G(14e4,1.2,20),26,[["t_lee",5]]),
+T("t_mag","Magic Hat",[["hp","*",1.1],["dodge","+",.5]],[0,10],G(6e5,1.2,10),30,[["t_kra",5]]),
+T("t_sno","Snowy Warehouse",[["gmul","*",1.05]],[0,15],G(5e5,1.2,15),30,[["t_twi",5]]),
+T("t_enc","Enchanted Coal",[["atk","+",5],["cd","+",.1]],[0,15],G(575e3,1.2,15),30,[["t_son",5]]),
+T("t_hea","Healing Cookies",[["regen","+",1],["lsc","+",.1]],[0,20],G(525e3,1.2,20),30,[["t_yul",5]]),
+/* boons (info only) */
+X("boon","bo_gri","Miner's Grit · Tap Damage +3",[["tap","+",3]],8),X("boon","bo_emb","Ember Heart · Max Health +15",[["hp","+",15]],8),
+X("boon","bo_bel","Bellows Charm · Refine Speed +15%",[["ref","+",15]],5),X("boon","bo_luc","Lucky Coin · Coin Income +15%",[["coinB","+",15]],5),
+X("boon","bo_whe","Whetstone Blessing · Attack +4",[["atk","+",4]],5),X("boon","bo_iro","Iron Hide · Armor +2",[["armor","+",2]],5),
+X("boon","bo_haw","Hawk Eye · Crit Chance +3%",[["cc","+",3]],5),X("boon","bo_fro","Frost Ward · Dodge +4%",[["dodge","+",4]],3),
+X("boon","bo_qui","Quickstep Wraps · Attack Time -0.1s",[["at","+",-.1]],3),X("boon","bo_hel","Helpful Wildlife · Auto Mine +3%",[["am","+",3]],3),
+X("boon","bo_dee","Deep Veins · Max Resources +2",[["field","+",2]],3),X("boon","bo_exe","Executioner's Edge · Crit Damage +0.5x",[["cd","+",.5]],3),
+X("boon","bo_eve","Evergreen Dew · Health Regen +1/s",[["regen","+",1]],3),X("boon","bo_gia","Giant's Might · Attack +5, Health +25",[["atk","+",5],["hp","+",25]],3),
+X("boon","bo_frb","Frostbite Rune · Enemy Armor -2, Enemy Attack -1",[["earm","+",2],["eatk","+",1]],3),X("boon","bo_tit","Titan's Grip · Tap +8, Auto Mine +2%",[["tap","+",8],["am","+",2]],2),
+X("boon","bo_dra","Dragon Heart · Health +60, Regen +1/s",[["hp","+",60],["regen","+",1]],2),X("boon","bo_sno","Snow King's Crown · Attack +15, Armor +4, Crit +5%",[["atk","+",15],["armor","+",4],["cc","+",5]],1),
+X("boon","bo_sto","Storm Blade · Attack Time -0.3s",[["at","+",-.3]],1),X("boon","bo_kin","King's Ransom · Coin 1.20x, Refine +25%",[["coinM","*",1.2],["ref","+",25]],1),
+X("boon","boss","Boss reward after boons are maxed (+2 Attack, +5 Health)",[["atk","+",2],["hp","+",5]],400),
+/* gem bar + buddies (info only) */
+X("extra","ge_atk","Gem Bar · Attack Damage +5",[["atk","+",5]],15),X("extra","ge_hp","Gem Bar · Max Health +15",[["hp","+",15]],15),
+X("extra","ge_coin","Gem Bar · Coin Income +20%",[["coinB","+",20]],15),X("extra","ge_hpm","Gem Bar · Max Health x1.1",[["hp","*",1.1]],10),
+X("extra","ge_coinm","Gem Bar · Coin Income x1.05",[["coinX","+",.05]],10),
+X("extra","bu_jin","Jingle Bug · Coin Income +5% per level",[["coinB","+",5]],20),X("extra","bu_coa","Coal Sprite · Golden Resource Chance +0.5% per level",[["gch","+",.5]],20)
+];
+const CUR=[["sf","Snowflake"],["coin","Coin"],["bauble","Bauble"],["cookie","Cookie"],["ging","Gingerbread"],["sleigh","Sleigh Bell"],["holly","Holly"]];
+const TABS=[...CUR,["boon","Boon"],["extra","tabExtra"]];
+const byId=Object.fromEntries(U.map(u=>[u.id,u]));
+const BASE0={atk:7,hp:59,armor:2,acc:0,dodge:5,cc:10,cd:2,lsc:0,lsa:10,regen:0,at:2,spawn:10,field:8,tap:1,am:10,gch:0,gmul:5,coinB:0,ref:0,eatk:0,ecd:0,earm:0,eat:0,ball:0,coinM:1,coinX:0};
+const CAL=[["atk","Attack Damage"],["hp","Max Health"],["armor","Armor"],["acc","Accuracy %"],["dodge","Dodge %"],["cc","Crit Chance %"],["cd","Crit Damage x"],["lsc","Lifesteal Ch. %"],["lsa","Lifesteal Amt. %"],["regen","Health Regen /s"],["at","Attack Time s"],["spawn","Spawn Time s"],["field","Max On Field"],["tap","Tap Damage"],["am","Auto Mine %"],["gch","Golden Chance %"],["gmul","Golden Multi x"],["coin","Coin Bonus %"]];
+const PRESET={mode:"corr",wave:145,lv:{sf_atk:7,sf_hp:9,sf_cd:3,sf_hpm:1,sf_atkm:2,sf_coin:5,sf_ac:25,sf_rate:20,sf_gc:17,sf_gm:14,sf_rc:11,sf_rm:9,sf_ball:1,sf_bliz:1,
+b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coin:12,c_auto:1,c_hp:3,g_res:6,g_gch:10,g_cd:10,g_sp:5,g_auto:1,g_ea:10,s_coin:10,s_arm:5,s_reg:6,s_at:8,s_auto:1,s_dod:10,h_atk:7,h_hp:6,h_tap:1,h_coin:9,h_hpm:5,h_auto:1,
+t_vit:49,t_str:20,t_swi:20,t_tou:15,t_pro:25,t_kee:15,t_pre:25,t_elf:15,t_shi:10,t_shr:10,t_fer:25,t_foo:20,t_blo:15,t_wea:15,t_gol:1,t_exe:1,t_gar:15,t_dow:10,t_rec:20,t_ice:10,t_qs:15,t_fb:5,t_lb:13,t_eoc:14,t_bb:5,t_bk:6,t_ps:5,t_lee:5,t_kra:4,t_twi:9,t_yul:4,
+bo_gri:4,bo_emb:8,bo_bel:3,bo_luc:5,bo_whe:5,bo_iro:5,bo_haw:5,bo_fro:3,bo_qui:3,bo_hel:3,bo_dee:3,bo_exe:3,bo_eve:3,bo_gia:3,bo_frb:3,bo_tit:2,bo_dra:2,bo_sno:1,bo_sto:1,bo_kin:1,ge_atk:5,bu_jin:18,bu_coa:17}};
+const MDEF={t1:"",c1:"",t2:"",c2:""};
+const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF}});
+/* ---------- state ---------- */
+const LS="xmas-planner-v1";
+/* ---------- sync config: fill these two to enable cross-device sync (Supabase) ---------- */
+const SUPA_URL="https://yxvdnyqeskjrdndrsxjf.supabase.co";
+const SUPA_KEY="sb_publishable_bqqafgqoi2qQa659mQDwWQ_ypvveRki";
+const SYNC=!!(SUPA_URL&&SUPA_KEY),LSC="xmas-sync-code",LSA="xmas-planner-at",ALPH="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const okCode=c=>new RegExp("^["+ALPH+"]{12}$").test(c);
+const normCode=c=>String(c||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
+const newCode=()=>{const a=new Uint32Array(12);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%ALPH.length]).join("")};
+const showCode=c=>c.replace(/(.{4})(?=.)/g,"$1-");
+let code=null,localAt=0;try{code=localStorage.getItem(LSC);localAt=+localStorage.getItem(LSA)||0}catch(e){}
+{const h=normCode((location.hash.match(/c=([^&]+)/)||[])[1]);if(okCode(h)&&h!==code){code=h;localAt=0}}
+if(SYNC&&!okCode(code||""))code=newCode();
+try{if(code)localStorage.setItem(LSC,code)}catch(e){}
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=(x,d)=>{const n=parseFloat(String(x).replace(",","."));return isFinite(n)?n:d};
+function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
+  if(o.mode==="corr")s.mode="corr";
+  if(o.lv&&typeof o.lv==="object")for(const k in o.lv)if(byId[k])s.lv[k]=Math.max(0,Math.min(byId[k].max[1],Math.round(num(o.lv[k],0))));
+  if(o.base&&typeof o.base==="object")for(const k in BASE0)s.base[k]=num(o.base[k],BASE0[k]);
+  if([-87,61.8,23.2,69.9].some(x=>Math.abs(s.base.coinB-x)<.5))s.base.coinB=0;
+  if(s.base.tap===13)s.base.tap=1;
+  if(s.base.atk===6)s.base.atk=7;if(s.base.hp===33)s.base.hp=59;
+  if(o.skip&&typeof o.skip==="object")for(const k in o.skip)if(byId[k])s.skip[k]=Math.round(num(o.skip[k],0));
+  s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
+  if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
+  if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);return s}
+let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
+let cur="sf",writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
+const L=id=>S.lv[id]||0;
+const mi=()=>S.mode==="corr"?1:0;
+/* ---------- model ---------- */
+function compute(lv){
+  const add={},mul={};
+  for(const u of U){const n=lv[u.id]||0;if(!n)continue;for(const [k,op,v] of u.eff){if(op==="*")mul[k]=(mul[k]||1)*(1+(v-1)*n);else add[k]=(add[k]||0)+v*n}}
+  if(S.mode==="corr")add.am=(add.am||0)+20;
+  const st={};for(const k in BASE0)st[k]=(S.base[k]+(add[k]||0))*(mul[k]||1);
+  st.coinM=mul.coinM||1;st.pool=1+(add.coinX||0);st.coinPct=(1+st.coinB/100)*st.coinM*st.pool*100;st._add=add;st._mul=mul;return st}
+function combat(s){const cc=Math.min(Math.max(s.cc,0),100)/100,at=Math.max(s.at,.4),eoff=.4*s.earm+s.ball,edef=.5*s.eatk+20*s.ecd+100*s.eat;
+  const dps=Math.max(s.atk,1)*(1+cc*(Math.max(s.cd,1)-1))*(1+s.acc*.005)*(1+eoff/100)/at;
+  const heal=s.lsc/100*s.lsa/100*dps,d=Math.min(Math.max(s.dodge,0),90)/100;
+  const ehp=(Math.max(s.hp,1)+8*(s.regen+heal))/(1-d)*(1+.004*Math.max(s.armor,0))*(1+edef/100);
+  return {dps,heal,ehp,P:Math.log(dps)+Math.log(ehp)}}
+const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
+/* enemy model fitted from in-game screenshots: raw attack = s*wave+c, health = h*(wave+1) */
+const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
+const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
+function fight(s,e,w){const [sl,c,h,ce,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,.4*w+2-s.earm);
+  const hit=1-Math.max(0,de-s.acc)/100,cc=Math.min(Math.max(s.cc,0),100)/100;
+  const dps=Math.max(1,s.atk-armE)*(1+cc*(Math.max(s.cd,1)-1))*hit*(1+s.ball/100)/Math.max(s.at,.4);
+  const reg=tree?.04*hp:0;if(dps<=reg+1)return [1e7,0,1e4];
+  const T=hp/(dps-reg),ea=Math.max(0,sl*w+c-s.eatk),hd=Math.max(1,ea-s.armor)*(1+ce*(Math.max(1,cdb-s.ecd)-1));
+  const pe=1-Math.min(90,Math.max(0,s.dodge-ae))/100;
+  return [T/(atb+s.eat)*pe*hd,(s.regen+s.lsc/100*s.lsa/100*dps)*T,T]}
+function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*.9}const b=fight(s,BOSS,w);return n+(b[0]-b[1])/5}
+function deathWave(s){const H=Math.max(s.hp,1);if(netw(s,800)<=0)return 800;
+  let lo=1,hi=800;if(netw(s,1)>0)hi=1;else{for(let i=0;i<24;i++){const m=(lo+hi)/2;if(netw(s,m)>0)hi=m;else lo=m}}
+  let hp=H,w=hi;const st=.2;
+  while(w<800){const n=Math.max(0,netw(s,w))*st;if(n>=hp)return w+st*hp/n;hp-=n;w+=st}return 800}
+const barMult=s=>{const g=Math.min(Math.max(s.gch,0),100)/100;return 1-g+g*s.gmul};
+const barV=s=>Math.log(Math.max(s.am,1))-Math.log(Math.max(s.spawn,.5))+Math.log(barMult(s));
+function snowInfo(lv){const gc=Math.min(.02*(lv.sf_gc||0),1),rc=Math.min(.01*(lv.sf_rc||0),1),Gm=5+(lv.sf_gm||0),R=5+(lv.sf_rm||0);
+  const ev=(1-gc)+gc*(1-rc)*Gm+gc*rc*Gm*R,ac=Math.min(.04*(lv.sf_ac||0),1),catchR=ac+.15*(1-ac);
+  const falls=225*(1+.05*(lv.sf_rate||0))*(1+.045*(lv.sf_bliz||0));
+  return {gc,rc,Gm,R,ev,ac,catchR,falls,perH:falls*catchR*ev}}
+const snow=lv=>snowInfo(lv).perH;
+function hoursLeft(){const e=new Date(S.end);return Math.max(1,(e-new Date())/36e5)}
+function avail(u){const m=mi(),lvl=L(u.id);
+  if(u.flag==="info")return {ok:false,why:"info"};
+  if(!u.max[m]||lvl>=u.max[m])return {ok:false,why:lvl>=u.max[m]&&u.max[m]?"max":"mode"};
+  if(u.wave&&S.wave<u.wave)return {ok:false,why:tx("wWave",u.wave),wave:1};
+  if(u.req&&!u.req.some(([id,n])=>L(id)>=n))return {ok:false,why:tx("wReq",u.req.map(([id,n])=>byId[id].name+" "+n))};
+  if(u.excl&&L(u.excl)>0)return {ok:false,why:tx("wExcl")};
+  return {ok:true}}
+const costOf=u=>u.cost[Math.min(L(u.id),u.cost.length-1)];
+function rank(st0){
+  const H=hoursLeft(),run=S.mode==="corr"?H:Math.min(H,Math.max(S.corrDays,.5)*24);
+  const p0=deathWave(st0),k0=coinV(st0),b0=barV(st0),sn0=snow(S.lv);
+  const out={};CUR.forEach(([c])=>out[c]=[]);const rho={};
+  for(const u of U){if(u.flag==="info")continue;const a=avail(u);if(!a.ok)continue;const c=costOf(u);
+    const lv2={...S.lv,[u.id]:L(u.id)+1},s2=compute(lv2),dP=deathWave(s2)-p0;
+    const r={u,c,dP,dC:coinV(s2)-k0,dB:barV(s2)-b0,dS:u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(lv2)/sn0):0};
+    out[u.cur].push(r);if(dP>1e-9)rho[u.cur]=Math.max(rho[u.cur]||0,dP/c)}
+  const rate=num(S.coinRate,0);
+  for(const c in out)out[c]=out[c].map(r=>{const u=r.u;let v=Math.max(r.dP,0),kind=r.dP>1e-9?tx("kCombat",f1(r.dP,2)):"";
+      if(u.flag==="req1"){v=L(u.id)<1?1:0;kind=tx("kReq")}
+      else if(u.flag==="zero"){v=0}
+      else if(u.flag==="auto"){v=U.some(x=>x.cur===u.cur&&x.req&&x.req.some(q=>q[0]===u.id)&&x.max[mi()])?1:0;kind=tx("kUnlock")}
+      else{
+        if(r.dC>0){const vc=rate>0&&rho.coin?r.dC*rate*run*rho.coin*.25:r.dC*6*run/720;v+=vc;if(vc>r.dP)kind=tx("kCoin")}
+        if(r.dB>0){const vb=r.dB*6*run/720;v+=vb;if(vb>r.dP&&kind!==tx("kCoin"))kind=tx("kBar")}
+        if(r.dS>0){const vs=r.dS*sn0*(u.keep?H:run)*(rho.sf||1e-6)*.5;v+=vs;if(vs>r.dP)kind=tx("kSnow")}}
+      let score=v/Math.max(r.c,1);
+      if(u.id==="t_twi"){const tv=ttVerdict();if(tv.k==="now"){score=Infinity;kind=tx("kNow")}else if(tv.k==="skip"){v=0}else if(tv.k==="later")kind=tx("kLater")}
+      return {...r,v,kind,score}}).filter(r=>r.v>1e-12).sort((a,b)=>b.score-a.score);
+  const q=out.coin,i=q.findIndex(r=>r.u.id==="t_twi");
+  if(i>=0&&ttVerdict().k==="later"){const [t]=q.splice(i,1);q.splice(Math.min(3,q.length),0,t)}
+  return out}
+/* ---------- rendering ---------- */
+const fmt=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString(LANG==="tr"?"tr-TR":"en-US",{maximumFractionDigits:2})+" M":Math.round(n).toLocaleString(LANG==="tr"?"tr-TR":"en-US");
+const f1=(n,d=1)=>(+n).toLocaleString(LANG==="tr"?"tr-TR":"en-US",{maximumFractionDigits:d});
+const lbl=r=>nm(r.u)+" · "+tx("level")+" "+(L(r.u.id)+1);
+const list=(c,R)=>R[c].filter(r=>S.skip[r.u.id]!==L(r.u.id));
+function renderFields(){
+  $("fEvent").innerHTML=`<div><label for="f_wave">${tx("bestWave")}</label><input id="f_wave" data-cfg="wave" type="number" inputmode="numeric" value="${S.wave}"></div>`+
+    `<div><label for="f_rate">${tx("coinRateL")}</label><input id="f_rate" data-cfg="coinRate" type="number" inputmode="numeric" value="${esc(S.coinRate)}"></div>`+
+    (S.mode==="normal"?`<div><label for="f_cd">${tx("corrDays")}</label><input id="f_cd" data-cfg="corrDays" type="number" step="any" inputmode="decimal" value="${S.corrDays}"></div>`:"")+
+    `<div><label for="f_end">${tx("endL")}</label><input id="f_end" data-cfg="end" type="datetime-local" value="${esc(S.end)}"></div>`;
+  $("corrBox").innerHTML=S.mode==="normal"?`<div class="warn">${tx("corrWarn")}</div><div class="btnrow"><button class="btn red" id="doCorr" type="button">${tx("corrBtn")}</button></div>`:"";
+  const mf=(k,l,tp)=>`<div><label for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" type="${tp}"${tp==="number"?' inputmode="numeric"':""} value="${esc(S.m[k])}"></div>`;
+  $("fMeas").innerHTML=mf("t1",tx("m_t1"),"time")+mf("c1",tx("m_c1"),"number")+mf("t2",tx("m_t2"),"time")+mf("c2",tx("m_c2"),"number");
+  measure();
+  renderBulk();
+  $("fCal").innerHTML=CAL.map(([k,l])=>`<div><label for="c_${k}">${esc(l)}</label><input id="c_${k}" data-cal="${k}" type="number" step="any" inputmode="decimal" placeholder="${tx("calPh")}"></div>`).join("");
+}
+function mins(t){const r=/^(\d{1,2}):(\d{2})/.exec(t||"");return r?(+r[1])*60+(+r[2]):null}
+function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num(S.m.c2,NaN),o=$("measOut");
+  if(a==null||b==null||!isFinite(c1)||!isFinite(c2)){o.textContent=S.m.t1?tx("needSecond"):"";return null}
+  let d=b-a;if(d<=0)d+=1440;const r=(c2-c1)/(d/60);
+  if(r<=0){o.textContent=tx("decreased");return null}
+  o.textContent=tx("measured",fmt(r),d,ttVerdict().t);return r}
+function renderBulk(){
+  const g=TABS.map(([c,n])=>{const ups=U.filter(u=>u.cur===c&&u.max[mi()]);if(!ups.length)return "";
+    return `<h3>${esc(I[n]?tx(n):n)}</h3><div class="bgrid">${ups.map(u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<label class="bi${m?" max":""}"><span>${esc(nm(u))}</span><input type="number" inputmode="numeric" min="0" max="${mx}" data-lv="${u.id}" data-bulk="1" value="${L(u.id)}"><span>${m?"MAX":"/ "+mx}</span></label>`}).join("")}</div>`}).join("");
+  $("bulkBody").innerHTML=g}
+function ttVerdict(){const u=byId.t_twi;if(!mi())return {k:"na",t:tx("tNa")};
+  if(L("t_twi")>=u.max[1])return {k:"done",t:tx("tDone")};
+  const a=avail(u);if(!a.ok)return {k:"lock",t:tx("tLock")+a.why};
+  const rate=num(S.coinRate,0);if(!rate)return {k:"need",t:tx("tNeed")};
+  const c=costOf(u),h=c/(rate*.03/compute(S.lv).pool),d=h/24,lvl=tx("tLvl",L("t_twi")+1,fmt(c));
+  if(h>=hoursLeft())return {k:"skip",d,t:tx("tEnd")+lvl};
+  if(d<4)return {k:"now",d,t:tx("tNow",f1(d))+lvl};
+  if(d<8)return {k:"later",d,t:tx("tLater",f1(d))+lvl};
+  return {k:"skip",d,t:tx("tSkip",f1(d))+lvl}}
+
+const PX={sword:["......XX",".....XX.","....XX..","...XX...","X.XX....",".XX.....",".XX.....","X..X...."],
+heart:[".XX..XX.","XXXXXXXX","XXXXXXXX","XXXXXXXX",".XXXXXX.","..XXXX..","...XX...","........"],
+shield:["XXXXXXXX","XXXXXXXX","XXXXXXXX","XXXXXXXX",".XXXXXX.",".XXXXXX.","..XXXX..","...XX..."],
+boot:["..XXX...","..XXX...","..XXX...","..XXX...","..XXXXX.","XXXXXXXX","XXXXXXXX","........"],
+star:["...XX...","...XX...","XXXXXXXX",".XXXXXX.","..XXXX..",".XX..XX.","XX....XX","........"],
+coin:["..XXXX..",".XXXXXX.","XXX..XXX","XX.XX.XX","XX.XX.XX","XXX..XXX",".XXXXXX.","..XXXX.."],
+plus:["...XX...","...XX...","...XX...","XXXXXXXX","XXXXXXXX","...XX...","...XX...","...XX..."],
+glass:["XXXXXXXX",".X....X.","..X..X..","...XX...","...XX...","..X..X..",".X....X.","XXXXXXXX"],
+pick:[".XXXXX..","X....XX.",".....XX.","....X.X.","...X....","..X.....",".X......","X......."],
+flake:["X..X..X.",".X.X.X..","..XXX...","XXXXXXX.","..XXX...",".X.X.X..","X..X..X.","........"],
+nugget:["........","..XXX...",".XXXXX..","XXXXXXX.","XXXXXXXX",".XXXXXX.","........","........"],
+gem:["..XXXX..",".XXXXXX.","XXXXXXXX",".XXXXXX.","..XXXX..","...XX...","........","........"],
+skull:[".XXXXXX.","XXXXXXXX","X..XX..X","XXXXXXXX",".XXXXXX.",".X.XX.X.","........","........"],
+drop:["...X....","..XXX...","..XXX...",".XXXXX..",".XXXXX..","..XXX...","........","........"],
+target:["..XXXX..",".X....X.","X..XX..X","X.X..X.X","X.X..X.X","X..XX..X",".X....X.","..XXXX.."],
+bar:["........","........","..XXXXXX",".XXXXXX.","XXXXXX..","........","........","........"],
+ball:["..XXXX..",".XXXXXX.","XXXXXXXX","XXXXXXXX","XXXXXXXX","XXXXXXXX",".XXXXXX.","..XXXX.."]};
+const ICON={atk:["sword","#9ad0ff"],hp:["heart","#f3eefe"],armor:["shield","#40c4e0"],dodge:["boot","#e0485a"],cc:["star","#7fe08a"],cd:["star","#b7f07a"],
+coinB:["coin","#b58bf0"],coinX:["coin","#b58bf0"],coinM:["coin","#d6b4ff"],regen:["plus","#6ee58f"],at:["glass","#9ad0ff"],tap:["pick","#c9a36b"],
+s_ac:["flake","#e7dcff"],s_rate:["flake","#e7dcff"],s_bliz:["flake","#9ad0ff"],s_gc:["flake","#f2c14e"],s_gm:["flake","#f2c14e"],s_rc:["flake","#ff8fd0"],s_rm:["flake","#ff8fd0"],
+gch:["nugget","#f2c14e"],gmul:["nugget","#ffd86b"],am:["gem","#4fa3ff"],spawn:["gem","#4fa3ff"],field:["gem","#7fb8ff"],eatk:["skull","#c9c0e6"],ecd:["skull","#c9c0e6"],earm:["skull","#c9c0e6"],eat:["skull","#c9c0e6"],
+lsc:["drop","#e0405a"],lsa:["drop","#e0405a"],acc:["target","#f2c14e"],ref:["bar","#c9a36b"],ball:["ball","#f3eefe"]};
+const icoCache={};
+function icon(u){const k=(u.eff[0]||[u.flag==="auto"?"ref":"bar"])[0];const [n,c]=ICON[k]||ICON.ref;const key=n+c;if(icoCache[key])return icoCache[key];
+  let r="";PX[n].forEach((row,y)=>{for(let x=0;x<8;x++)if(row[x]==="X")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`});
+  return icoCache[key]=`<svg viewBox="-.5 -.5 9 9" aria-hidden="true" fill="${c}" shape-rendering="crispEdges"><g transform="translate(.5 .5)">${r}</g></svg>`}
+function total(u,lv){const e=u.eff[0];if(!e||!lv)return lv?"":"—";const [k,op,v]=e;
+  if(op==="*")return f1(1+(v-1)*lv,2)+"x";const t=v*lv;const pct=/^(cc|dodge|am|gch|acc|lsc|lsa|coinB|ref)$/.test(k)?"%":k==="coinX"?"x":k==="at"||k==="spawn"||k==="eat"?" s":k==="cd"||k==="ecd"?"x":"";
+  if(k==="coinX")return f1(1+t,2)+"x";return (t>0?"+":"")+f1(t,2)+pct}
+function row(l,v,key){return `<div class="sr${key?" key":""}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`}
+function renderStats(st){
+  const cb=combat(st),sn=snowInfo(S.lv),rate=num(S.coinRate,0),tt=byId.t_twi,ttNext=mi()&&L("t_twi")<tt.max[1]?costOf(tt):0;
+  const pb=rate>0&&ttNext?ttNext/(rate*(Math.log(1.03)))/24:0;
+  const g=[
+   [tx("gCombat"),[["Attack Damage",fmt(st.atk)],["Max Health",fmt(st.hp)],["Armor",fmt(st.armor)],["Accuracy",f1(st.acc)+"%"],["Dodge",f1(st.dodge)+"%"],["Crit Chance",f1(Math.min(st.cc,100))+"%"],["Crit Damage",f1(st.cd,2)+"x"],["Lifesteal",f1(st.lsc)+"% "+tx("chance")+" · "+f1(st.lsa)+"%"],["Health Regen",f1(st.regen)+"/s"],["Attack Time",f1(Math.max(st.at,.4),2)+" s"+(st.at<=.4?tx("cap"):"")],[tx("eAtk"),(st.eatk?"−":"")+fmt(st.eatk)],[tx("eCd"),(st.ecd?"−":"")+f1(st.ecd,2)+"x"],[tx("eArm"),(st.earm?"−":"")+fmt(st.earm)],[tx("eAt"),"+"+f1(st.eat,2)+" s"],[tx("dps"),fmt(cb.dps),1],[tx("heal"),f1(st.regen+cb.heal)+"/s",1],[tx("maxWave"),(()=>{const d=deathWave(st);return d>=800?"800+":f1(d,1)})(),1]]],
+   [tx("gRes"),[["Spawn Time",f1(Math.max(st.spawn,0),2)+" s"],["Max On Field",fmt(st.field)],["Tap Damage",fmt(st.tap)],["Auto Mine",f1(st.am)+"%"],["Golden Chance",f1(st.gch)+"%"],["Golden Multi",f1(st.gmul,2)+"x"],["Refine Speed",(st.ref>0?"+":"")+fmt(st.ref)+"%"],[tx("perOre"),f1(barMult(st),2)+"x",1]]],
+   [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],["Twisted Tools",ttVerdict().t,1]]],
+   [tx("gSnow"),[[tx("falls"),fmt(sn.falls)+tx("perHour")],[tx("catchL"),f1(sn.catchR*100)+"%"+(sn.ac<1?" ("+tx("auto")+" "+f1(sn.ac*100)+"%)":"")],["Normal",f1((1-sn.gc)*100,2)+"%"],["Golden",f1(sn.gc*(1-sn.rc)*100,2)+"% · "+sn.Gm+"x"],["Rainbow",f1(sn.rc*100)+"% ("+tx("eff")+" "+f1(sn.gc*sn.rc*100,2)+"%) · "+(sn.Gm*sn.R)+"x"],[tx("avgFlake"),f1(sn.ev,2)],[tx("hourly"),fmt(sn.perH),1],[tx("daily"),fmt(sn.perH*24),1]]]];
+  $("stats").innerHTML=g.map(([t,rs])=>`<div class="sg"><h3>${esc(t)}</h3>${rs.map(r=>row(r[0],r[1],r[2])).join("")}</div>`).join("");
+  $("statsum").textContent=tx("statSum",fmt(st.atk),fmt(st.hp),fmt(sn.perH));
+}
+function render(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
+  const nLv=Object.values(S.lv).filter(x=>x>0).length;
+  $("banner").hidden=nLv>0;$("bulksum").textContent=nLv?tx("bulkSum",nLv):tx("bulkNone");
+  $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
+  const st=compute(S.lv);renderStats(st);
+  const R=rank(st);
+  const curs=CUR.filter(([c])=>U.some(u=>u.cur===c&&u.max[mi()]));
+  $("board").innerHTML=curs.map(([c,n])=>{const q=list(c,R),r=q[0];
+    const ups=U.filter(u=>u.cur===c&&u.max[mi()]),wl=ups.length&&ups.every(u=>avail(u).wave);
+    return `<div class="card"><div class="cur"><b>${esc(n)}</b><span>${q.length?tx("options",q.length):""}</span></div>${r?
+      `<div class="nm">${esc(lbl(r))}</div><div class="why">${esc(r.kind)}</div><div class="act"><button class="buy" type="button" data-buy="${r.u.id}">${tx("bought")} <span>${fmt(r.c)}</span></button><button class="skip" type="button" data-skip="${r.u.id}">${tx("skip")}</button></div>`:
+      `<div class="locked">${wl?tx("locked"):tx("empty")}</div>${Object.keys(S.skip).some(k=>byId[k].cur===c)?`<button class="skip" type="button" data-unskip="${c}">${tx("unskip")}</button>`:""}`}</div>`}).join("");
+  const tabs=TABS.filter(([c])=>U.some(u=>u.cur===c&&u.max[mi()]));
+  if(!tabs.some(([c])=>c===cur))cur="sf";
+  $("tabs").innerHTML=tabs.map(([c,n])=>`<button class="tab" role="tab" type="button" aria-selected="${c===cur}" data-tab="${c}">${esc(I[n]?tx(n):n)}</button>`).join("");
+  const isCur=CUR.some(([c])=>c===cur),q=isCur?list(cur,R).slice(0,8):[];
+  const ups=U.filter(u=>u.cur===cur&&u.max[mi()]);
+  $("panel").innerHTML=(isCur?`<h3 class="sec">${tx("prio")}</h3><div class="q">${q.length?q.map((r,i)=>`<div class="qi"><b>${i+1}</b><span>${esc(lbl(r))}<em>${esc(r.kind)}</em></span><span class="price">${fmt(r.c)}</span></div>`).join(""):`<p class="note">${tx("noneNow")}</p>`}</div>`:"")+
+  `<h3 class="sec">${cur==="boon"?tx("hBoon"):cur==="extra"?tx("hExtra"):tx("hLv")}</h3><p class="note">${cur==="boon"?tx("nBoon"):cur==="extra"?tx("nExtra"):tx("nLv")}</p>
+  ${(()=>{const open=ups.filter(u=>L(u.id)<u.max[mi()]),done=ups.filter(u=>L(u.id)>=u.max[mi()]);const one=u=>{const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
+    return `<div class="gr${z?" zero":""}${m?" max":""}"><div class="ic">${icon(u)}</div><div class="nm">${esc(nm(u))}</div><div class="lv"><b>${m?"MAX":lv+"/"+mx}</b><span>${esc(total(u,lv))}</span></div><div class="ct">${info?"":m?tx("maxed"):tx("next")+fmt(costOf(u))+(a.ok?"":" · "+esc(a.why))}${z?tx("notRec"):""}</div><div class="st"><button type="button" data-dec="${u.id}" aria-label="${esc(nm(u))} ${tx("dec")}">−</button><button type="button" data-inc="${u.id}" aria-label="${esc(nm(u))} ${tx("inc")}">+</button></div></div>`};return open.map(one).join("")+(done.length?`<p class="sec-max">${tx("maxedOut",done.length)}</p>`+done.map(one).join(""):"")})()}`;
+}
+function status(k){stKey=k;$("save").textContent=tx(k)}
+function rpc(fn,body){return fetch(SUPA_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:SUPA_KEY},SUPA_KEY.startsWith("eyJ")?{Authorization:"Bearer "+SUPA_KEY}:{}),body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>t?JSON.parse(t):null)}
+function persist(){
+  localAt=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}
+  if(!SYNC)return;
+  clearTimeout(saveT);pending=true;status("saving");saveT=setTimeout(push,1200);
+}
+function push(){
+  pending=false;if(writing){again=true;return}
+  writing=true;
+  rpc("save_plan",{p_code:code,p_data:{s:S,at:localAt}}).then(()=>{online=true;status("sSynced")}).catch(()=>{online=false;status("sOffline")}).finally(()=>{writing=false;if(again){again=false;push()}});
+}
+function pull(first){
+  if(!SYNC||writing||pending)return Promise.resolve();
+  return rpc("get_plan",{p_code:code}).then(r=>{online=true;
+    if(r&&r.s&&(+r.at||0)>localAt){S=clean(r.s);localAt=+r.at;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}renderFields();renderBulk();render()}
+    else if(first&&(!r||(+r.at||0)<localAt)&&Object.values(S.lv).some(x=>x>0)){push();return}
+    status("sSynced")}).catch(()=>{online=false;status("sOffline")});
+}
+function renderSync(){const b=$("syncBox");if(!b)return;
+  if(!SYNC){b.innerHTML=`<p class="note">${tx("syncOff")}</p>`;return}
+  b.innerHTML=`<p class="note">${tx("syncNote")}</p>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0"><span style="font:700 20px/1.2 ui-monospace,monospace;letter-spacing:.06em;color:var(--gold)">${showCode(code)}</span><button class="btn ghost" id="copyLink" type="button">${tx("copyLink")}</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-label="${tx("otherCode")}" style="flex:1;min-width:150px;font:16px ui-monospace,monospace;background:var(--deep);color:inherit;border:2px solid var(--line);border-radius:8px;padding:10px"><button class="btn" id="useCode" type="button">${tx("useCode")}</button></div>
+  <p class="note" id="codeMsg" style="margin-top:6px"></p>`}
+const snap=()=>JSON.stringify(S);
+function changed(msg){if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.bulk))renderBulk();render();persist();if(msg){$("toastmsg").textContent=msg;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},5000)}}
+function arm(t,label,fn){if(t.dataset.armed){delete t.dataset.armed;t.textContent=label;fn()}else{t.dataset.armed="1";t.textContent=tx("sure");setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent=label}},4000)}}
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.lang){if(d.lang!==LANG){LANG=d.lang;try{localStorage.setItem("xmas-lang",LANG)}catch(e){}applyStatic();status(stKey);renderSync();renderFields();renderBulk();render()}return}
+  if(d.mode&&d.mode!==S.mode){undoSnap=snap();S.mode=d.mode;renderFields();changed(d.mode==="corr"?tx("modeCorr"):tx("modeNormal"));return}
+  if(d.buy){const u=byId[d.buy];undoSnap=snap();const nmx=nm(u)+" · "+tx("level")+" "+(L(u.id)+1);S.lv[u.id]=L(u.id)+1;delete S.skip[u.id];changed(tx("boughtT",nmx));return}
+  if(d.skip){undoSnap=snap();S.skip[d.skip]=L(d.skip);changed(tx("skippedT",nm(byId[d.skip])));return}
+  if(d.unskip){undoSnap=snap();for(const k in S.skip)if(byId[k].cur===d.unskip)delete S.skip[k];changed(tx("unskipped"));return}
+  if(d.tab){cur=d.tab;render();return}
+  if(d.inc||d.dec){const id=d.inc||d.dec,u=byId[id];S.lv[id]=Math.max(0,Math.min(u.max[mi()],L(id)+(d.inc?1:-1)));changed();return}
+  if(t.id==="copyLink"){const link=location.origin+location.pathname+"#c="+code;const done=()=>{t.textContent=tx("copied");setTimeout(()=>{t.textContent=tx("copyLink")},2500)};
+    if(navigator.clipboard)navigator.clipboard.writeText(link).then(done,()=>{$("codeMsg").textContent=link});else $("codeMsg").textContent=link;return}
+  if(t.id==="useCode"){const c=normCode($("codeIn").value),m=$("codeMsg");if(!okCode(c)){m.textContent=tx("badCode");return}
+    if(c===code){m.textContent=tx("sameCode");return}
+    m.textContent=tx("loading");rpc("get_plan",{p_code:c}).then(r=>{if(!r||!r.s){m.textContent=tx("noCode");return}
+      undoSnap=snap();code=c;try{localStorage.setItem(LSC,code)}catch(e){}S=clean(r.s);localAt=+r.at||0;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}
+      renderSync();renderFields();renderBulk();render();status("sSynced");$("toastmsg").textContent=tx("codeLoaded");$("toast").hidden=false}).catch(()=>{m.textContent=tx("netErr")});return}
+  if(t.id==="undo"){if(undoSnap){S=clean(JSON.parse(undoSnap));undoSnap=null;renderFields();render();persist()}$("toast").hidden=true;return}
+  if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;renderFields();changed(tx("corrStarted"))});
+  if(t.id==="preset")return arm(t,tx("preset"),()=>{undoSnap=snap();const p=clean({...PRESET,base:{...S.base,coinB:0},end:S.end,coinRate:S.coinRate,m:S.m});S=p;renderFields();changed(tx("presetT"))});
+  if(t.id==="openBulk"){$("bulk").open=true;$("bulk").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.id==="export"){const txt=JSON.stringify({mode:S.mode,wave:S.wave,lv:S.lv,base:S.base}),box=$("exportBox"),wrap=$("exportWrap");
+    const ok=()=>{wrap.hidden=true;t.textContent=tx("copied");setTimeout(()=>{t.textContent=tx("export")},2500)};
+    const fail=()=>{box.value=txt;wrap.hidden=false;box.focus();box.select()};
+    try{navigator.clipboard.writeText(txt).then(ok).catch(fail)}catch(_){fail()}return}
+  if(t.id==="exportClose"){$("exportWrap").hidden=true;return}
+  if(t.id==="calReset"){undoSnap=snap();S.base={...BASE0};changed(tx("baseT"));return}
+  if(t.id==="resetAll")return arm(t,tx("resetAll"),()=>{undoSnap=snap();S=fresh();renderFields();$("setup").open=true;changed(tx("allT"))});
+});
+document.addEventListener("change",e=>{
+  const t=e.target,d=t.dataset;
+  if(d.cfg){const k=d.cfg;if(k==="end"){if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.value))S.end=t.value}else if(k==="coinRate"){S.coinRate=t.value===""?"":String(Math.max(0,num(t.value,0)))}else S[k]=Math.max(0,num(t.value,0));if(k==="wave")S.wave=Math.round(S.wave);changed();return}
+  if(d.lv){const u=byId[d.lv];S.lv[d.lv]=Math.max(0,Math.min(u.max[mi()],Math.round(num(t.value,0))));if(d.bulk){t.value=S.lv[d.lv];const lab=t.closest(".bi"),mx=u.max[mi()],m=S.lv[d.lv]>=mx;if(lab){lab.classList.toggle("max",m);lab.lastElementChild.textContent=m?"MAX":"/ "+mx}render();persist()}else{renderBulk();changed()}return}
+  if(d.m){S.m[d.m]=String(t.value).slice(0,12);const r=measure();if(r){S.coinRate=String(Math.round(r));const f=$("f_rate");if(f)f.value=S.coinRate;measure()}changed();return}
+  if(d.cal){const k=d.cal,v=num(t.value,null);if(v==null)return;const st=compute(S.lv);undoSnap=snap();
+    if(k==="coin"){S.base.coinB=((v/100)/(st.coinM*st.pool)-1)*100-(st._add.coinB||0)}
+    else{S.base[k]=v/(st._mul[k]||1)-(st._add[k]||0)}
+    t.value="";changed(tx("fixedT",CAL.find(c=>c[0]===k)[1]))}
+});
+applyStatic();renderFields();render();
+if(!Object.values(S.lv).some(x=>x>0))$("setup").open=true;
+renderSync();
+if(SYNC){status("saving");pull(true);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull(false)})}else status("sDevice");
+}
+</script>
+</body>
+</html>
