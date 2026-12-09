@@ -179,6 +179,15 @@ h3.sec{font-size:18px;color:var(--gold);margin:18px 0 6px}
 .gr .st button.mx{width:auto;padding:0 6px;font:700 11px Inter;background:#c98a1b}
 .gr.max .st button.mx{background:#2a1f4f;color:#5f5590}
 .mxd>summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;margin-top:6px}
+.bh{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c);margin:14px 0 6px;font-size:15px}.bh span{width:14px;height:14px;border-radius:3px;background:var(--c);box-shadow:inset 0 -3px 0 #0004}.bh em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);font-weight:600}
+.bgd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.bc{display:flex;gap:6px;align-items:flex-start;text-align:left;background:#14102a;border:3px solid var(--c);border-radius:8px;padding:5px;color:var(--ink);cursor:pointer;font:inherit;min-height:64px}
+.bc .ti{flex:none;width:36px;height:36px;background:#2a1f4f;border:2px solid var(--c);border-radius:5px;display:grid;place-items:center}.bc .ti svg{width:24px;height:24px;image-rendering:pixelated}
+.bt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.bn{display:flex;gap:4px;align-items:baseline;justify-content:space-between;font-size:12px;font-weight:700;color:var(--c);line-height:1.15}.bn b{flex:none;font:700 12px Inter;font-variant-numeric:tabular-nums;color:var(--ink)}
+.be{background:#1f8a3c;border-radius:4px;padding:2px 5px;font-size:11px;line-height:1.2;color:#eafff0}
+.bc:not(.max){opacity:.8}.bc:not(.max) .bn b{color:var(--gold)}
+.bc.sel{box-shadow:0 0 0 2px var(--gold)}
 .tree{display:flex;flex-direction:column;gap:10px}
 .th{font-size:12px;color:var(--gold);font-weight:700;margin:0 0 4px;letter-spacing:.02em}.tier.lk .th{color:#8a7fb3}
 .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -262,7 +271,7 @@ options:[n=>n+" options",n=>n+" seçenek"],bought:["Bought","Aldım"],skip:["Ski
 locked:["This bar isn't unlocked yet (needs a higher wave).","Bu bar henüz açılmadı (dalga gerekli)."],empty:["Nothing left to suggest, or everything was skipped.","Önerilecek bir şey kalmadı ya da hepsi atlandı."],unskip:["Bring back skipped","Atlananları geri getir"],
 level:["level","seviye"],prio:["Priority order","Öncelik sırası"],noneNow:["Nothing to suggest right now.","Şu an önerilecek bir şey yok."],
 hBoon:["My boon levels","Boon seviyelerim"],hExtra:["My Gem Bar and Buddy levels","Gem Bar ve Buddy seviyelerim"],hLv:["My levels","Seviyelerim"],
-nBoon:["Levels from the Your Boons list on the Training screen. In Corrupted every boss gives two rewards; once boons are maxed, add +1 to the last row for each reward.","Training ekranındaki Your Boons listesindeki seviyeler. Corrupted'da her boss iki ödül verir; boon'lar dolduysa son satıra her ödül için +1 ekle."],
+nBoon:["Grouped by color like the Your Boons list on the Training screen; tap one to change its level. In Corrupted every boss gives two rewards; once boons are maxed, add +1 to the last row for each reward.","Training ekranındaki Your Boons listesi gibi renklere göre gruplu; seviyesini değiştirmek için dokun. Corrupted'da her boss iki ödül verir; boon'lar dolduysa son satıra her ödül için +1 ekle."],
 nExtra:["Gem Bar levels from the Refinery and buddy levels from the Snowflakes screen. Buddies level up on their own, so update them now and then.","Refinery'deki Gem Bar seviyeleri ve Snowflakes ekranındaki buddy seviyeleri. Buddy'ler kendiliğinden seviye atlar; ara ara güncelle."],
 nLv:["Enter your in-game levels here; stats update right away.","Oyundaki seviyeleri buraya gir; istatistikler hemen güncellenir."],
 maxed:["Maxed","Maksimum"],next:["Next: ","Sonraki: "],notRec:[" · not recommended"," · önerilmez"],dec:["decrease","azalt"],inc:["increase","artır"],maxedOut:[n=>"Maxed out ("+n+")",n=>"Maksimuma ulaşanlar ("+n+")"],
@@ -277,6 +286,7 @@ copyLink:["Copy my link","Linkimi kopyala"],otherCode:["Code from another device
 badCode:["That doesn't look like a code (12 letters and digits).","Bu bir kod gibi görünmüyor (12 harf ve rakam)."],sameCode:["That's already your code.","Bu zaten senin kodun."],loading:["Loading…","Yükleniyor…"],
 noCode:["No saved progress found for that code.","Bu koda ait kayıt bulunamadı."],netErr:["Couldn't reach the server; try again.","Sunucuya ulaşılamadı; tekrar dene."],codeLoaded:["Progress loaded from the code","Koddaki ilerleme yüklendi"],
 sSynced:["Synced","Senkronlandı"],sOffline:["Saved on this device (offline)","Bu cihaza kaydedildi (çevrimdışı)"],
+c_gray:["Gray","Gri"],c_green:["Green","Yeşil"],c_purple:["Purple","Mor"],c_orange:["Orange","Turuncu"],
 wPick:[n=>"Fixed pick is "+n,n=>"Kesin seçim: "+n],kPick:["Fixed pick · buy it","Kesin seçim · al"],toMax:["set to max","maksimuma çek"],maxT:[n=>n+" set to max",n=>n+" maksimuma çekildi"],
 start:["Start","Başlangıç"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
 treeNote:["Tap an upgrade to change its level. Numbers show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Seviyesini değiştirmek için bir yükseltmeye dokun. Rakamlar sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
@@ -613,7 +623,7 @@ function render(){
   const ups=U.filter(u=>u.cur===cur&&u.max[mi()]);
   $("panel").innerHTML=(isCur?`<h3 class="sec">${tx("prio")}</h3><div class="q">${q.length?q.map((r,i)=>`<div class="qi"><b>${i+1}</b><span>${esc(lbl(r))}<em>${esc(r.kind)}</em></span><span class="price">${fmt(r.c)}</span></div>`).join(""):`<p class="note">${tx("noneNow")}</p>`}</div>`:"")+
   `<h3 class="sec">${cur==="boon"?tx("hBoon"):cur==="extra"?tx("hExtra"):tx("hLv")}</h3><p class="note">${cur==="boon"?tx("nBoon"):cur==="extra"?tx("nExtra"):tx("nLv")}</p>
-  ${cur==="coin"?tree(ups,q):rows(ups)}`;
+  ${cur==="coin"?tree(ups,q):cur==="boon"?boons(ups):rows(ups)}`;
   renderSheet();
 }
 function grRow(u,extra){const lv=L(u.id),mx=u.max[mi()],a=avail(u),info=u.flag==="info",z=u.flag==="zero",m=lv>=mx;
@@ -625,8 +635,15 @@ function tree(ups,q){const rk={};q.slice(0,3).forEach((r,i)=>rk[r.u.id]=i+1);
   return `<p class="note">${tx("treeNote")}</p><div class="tree">`+tiers.map(w=>{const us=ups.filter(u=>(u.wave||0)===w),lk=S.wave<w,pr=us.some(u=>u.excl);
     return `<div class="tier${lk?" lk":""}"><div class="th">${w?tx("waveN",w):tx("start")}${lk?" · "+tx("lockedT"):""}${pr?" · "+tx("pairNote"):""}</div><div class="tg">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,a=avail(u),off=!lv&&(offPick(u)||(u.excl&&L(u.excl)>0));
       return `<button type="button" class="tn${m?" max":""}${!a.ok&&!m&&!off?" na":""}${off?" off":""}${picked(u.id)?" pk":""}${sel===u.id?" sel":""}" data-sel="${u.id}" aria-pressed="${sel===u.id}" aria-label="${esc(nm(u))}, ${lv}/${mx}">${rk[u.id]?`<i>${rk[u.id]}</i>`:""}<span class="ti">${icon(u)}</span><span class="tl">${esc(nm(u))}</span><b>${m?"MAX":lv+"/"+mx}</b></button>`}).join("")}</div></div>`}).join("")+`</div>`}
+const BCOL=[["gray","#a7a9b4",["bo_emb","bo_whe","bo_iro","bo_gri","bo_luc","bo_bel"]],["green","#2fc35a",["bo_qui","bo_haw","bo_fro","bo_hel","bo_dee"]],["purple","#9b5cff",["bo_frb","bo_gia","bo_exe","bo_eve","bo_tit"]],["orange","#f2a23a",["bo_dra","bo_sto","bo_kin","bo_sno"]]];
+function boons(ups){const has=new Set(ups.map(u=>u.id)),used=new Set();
+  const g=BCOL.map(([k,c,ids])=>{const us=ids.filter(i=>has.has(i)).map(i=>byId[i]);us.forEach(u=>used.add(u.id));if(!us.length)return "";
+    const full=us.filter(u=>L(u.id)>=u.max[mi()]).length;
+    return `<div class="bh" style="--c:${c}"><span></span>${tx("c_"+k)}<em>${full}/${us.length} MAX</em></div><div class="bgd">${us.map(u=>{const lv=L(u.id),mx=u.max[mi()],m=lv>=mx,[n,e]=u.name.split(" · ");
+      return `<button type="button" class="bc${m?" max":""}${sel===u.id?" sel":""}" style="--c:${c}" data-sel="${u.id}" aria-pressed="${sel===u.id}" aria-label="${esc(n)}, ${lv}/${mx}"><span class="ti">${icon(u)}</span><span class="bt"><span class="bn"><span>${esc(n)}</span><b>${lv}/${mx}</b></span><span class="be">${esc(e||"")}</span></span></button>`}).join("")}</div>`}).join("");
+  return g+ups.filter(u=>!used.has(u.id)).map(u=>grRow(u)).join("")}
 function renderSheet(){const sh=$("sheet");if(!sh)return;
-  if(!sel||cur!=="coin"||!byId[sel]){sh.hidden=true;document.body.classList.remove("so");return}
+  if(!sel||!byId[sel]||byId[sel].cur!==cur||(cur!=="coin"&&cur!=="boon")){sh.hidden=true;document.body.classList.remove("so");return}
   sh.hidden=false;document.body.classList.add("so");
   sh.innerHTML=grRow(byId[sel],`<button type="button" class="shx" id="sheetClose" aria-label="${tx("close")}">✕</button>`)}
 function status(k){stKey=k;$("save").textContent=tx(k)}
