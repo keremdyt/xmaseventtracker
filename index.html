@@ -43,6 +43,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .box .body{padding:0 12px 14px}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .fields label{display:block;font-size:12px;color:var(--mute)}
+.fields .full{grid-column:1/-1}.fields label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--ink);cursor:pointer}.fields .chk input{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
 .fields input{width:100%;min-height:44px;font:16px Inter;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .warn{background:#5a2a3a;border-radius:8px;padding:8px 10px;font-size:14px;margin:10px 0 0}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -255,7 +256,10 @@ preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, d
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
 banner:["Enter your current in-game levels first; suggestions are based on them.","Önce oyundaki mevcut seviyelerini gir; öneriler ona göre çıkar."],
-openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],wpdL:["Waves per day (optional)","Günde kaç dalga (isteğe bağlı)"],goalL:["Plan until I reach wave 500","Dalga 500'e ulaşana kadar planla"],
+paceNeed:["Update your best wave whenever it goes up. After a few hours the page works out your pace, or type your waves per day above.","En iyi dalgan arttıkça güncelle. Birkaç saat sonra sayfa hızını kendisi hesaplar; istersen yukarıya günde kaç dalga ilerlediğini yaz."],
+paceTxt:[(d,dt,n)=>"Pace: about "+d+" waves a day. Wave 500 around "+dt+" ("+n+" days).",(d,dt,n)=>"Hız: günde yaklaşık "+d+" dalga. Dalga 500'e "+dt+" civarı ("+n+" gün)."],
+paceOn:["Income upgrades are rated until then.","Gelir yükseltmeleri o tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -277,7 +281,7 @@ wWave:[n=>"Unlocks at wave "+n,n=>"Dalga "+n+"'te açılır"],wReq:[l=>"Requires
 kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
 kCoin:["Coin income","Coin geliri"],kBar:["Bar income","Bar geliri"],kSnow:["Snowflake income","Kar tanesi geliri"],kNow:["Coin income · buy now","Coin geliri · hemen al"],kLater:["Coin income · after defence","Coin geliri · savunmadan sonra"],
 tNa:["Corrupted mode only","Yalnızca Corrupted modda var"],tDone:["All levels bought","Bütün seviyeler alındı"],tLock:["Locked: ","Kilitli: "],tNeed:["Measure coin income first","Önce coin gelirini ölç"],
-tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back before the event ends","Alma: etkinlik bitmeden kendini ödemez"],
+tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back in the time left","Alma: kalan sürede kendini ödemez"],
 tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini öder"],tLater:[d=>"Buy after defence upgrades: pays back in "+d+" days",d=>"Savunma alımlarından sonra al: "+d+" günde öder"],
 tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
 gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
@@ -438,7 +442,7 @@ b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coi
 t_vit:49,t_str:20,t_swi:20,t_tou:15,t_pro:25,t_kee:15,t_pre:25,t_elf:15,t_shi:10,t_shr:10,t_fer:25,t_foo:20,t_blo:15,t_wea:15,t_gol:1,t_exe:1,t_gar:15,t_dow:10,t_rec:20,t_ice:10,t_qs:15,t_fb:5,t_lb:13,t_eoc:14,t_bb:5,t_bk:6,t_ps:5,t_lee:5,t_kra:4,t_twi:9,t_yul:4,
 bo_gri:4,bo_emb:8,bo_bel:3,bo_luc:5,bo_whe:5,bo_iro:5,bo_haw:5,bo_fro:3,bo_qui:3,bo_hel:3,bo_dee:3,bo_exe:3,bo_eve:3,bo_gia:3,bo_frb:3,bo_tit:2,bo_dra:2,bo_sno:1,bo_sto:1,bo_kin:1,ge_atk:5,bu_jin:18,bu_coa:17}};
 const MDEF={t1:"",c1:"",t2:"",c2:""};
-const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF}});
+const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:""});
 /* ---------- state ---------- */
 const LS="xmas-planner-v1";
 /* ---------- sync config: fill these two to enable cross-device sync (Supabase) ---------- */
@@ -467,8 +471,10 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   if(o.skip&&typeof o.skip==="object")for(const k in o.skip)if(byId[k])s.skip[k]=Math.round(num(o.skip[k],0));
   s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
-  if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);return s}
+  if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);
+  s.wh=Array.isArray(o.wh)?o.wh.filter(x=>Array.isArray(x)&&x.length===2&&isFinite(x[0])&&isFinite(x[1])).map(([a,b])=>[+a,Math.round(+b)]).slice(-40):[];s.goal=o.goal!==false;s.wpd=o.wpd===""||o.wpd==null?"":String(Math.max(0,num(o.wpd,0)));return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
+if(S.mode==="corr"&&S.wave>0&&!S.wh.length)S.wh.push([Date.now(),S.wave]);
 let lastTap={id:null,t:0},hideMax=false;try{hideMax=localStorage.getItem("xmas-hide-max")==="1"}catch(e){}
 let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
 const L=id=>S.lv[id]||0;
@@ -508,7 +514,13 @@ function snowInfo(lv){const gc=Math.min(.02*(lv.sf_gc||0),1),rc=Math.min(.01*(lv
   const falls=225*(1+.05*(lv.sf_rate||0))*(1+.045*(lv.sf_bliz||0));
   return {gc,rc,Gm,R,ev,ac,catchR,falls,perH:falls*catchR*ev}}
 const snow=lv=>snowInfo(lv).perH;
-function hoursLeft(){const e=new Date(S.end);return Math.max(1,(e-new Date())/36e5)}
+function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.filter(x=>x[0]>now-4*864e5);
+  if(w.length>=2){const a=w[0],b=w[w.length-1],h=(b[0]-a[0])/36e5;if(h>=2&&b[1]>a[1]){rate=(b[1]-a[1])/h;src="m"}}
+  if(user&&S.wpd!==""&&+S.wpd>0){rate=+S.wpd/24;src="u"}
+  if(!rate)return null;const last=S.wh.length?S.wh[S.wh.length-1]:[now,S.wave],cur=Math.max(S.wave,last[1]),t0=src==="u"?now:last[0];
+  return {rate,perDay:rate*24,eta:t0+Math.max(0,500-cur)/rate*36e5,src}}
+function hoursLeft(){const e=+new Date(S.end),now=Date.now();let t=e;if(S.mode==="corr"&&S.goal){if(S.wave>=500)t=now;else{const p=pace();if(p)t=Math.min(e,p.eta)}}return Math.max(1,(t-now)/36e5)}
+function logWave(){if(S.mode!=="corr"||!S.wave)return;const now=Date.now(),l=S.wh[S.wh.length-1];if(l&&now-l[0]<18e5&&S.wh.length>1){l[0]=now;l[1]=S.wave}else if(!l||l[1]!==S.wave)S.wh.push([now,S.wave]);S.wh=S.wh.slice(-40)}
 const PICK={normal:["t_gol","t_ber"],corr:["t_gol","t_exe"]};
 const picked=id=>PICK[S.mode==="corr"?"corr":"normal"].includes(id);
 const offPick=u=>!!(u.excl&&picked(u.excl)&&!picked(u.id));
@@ -556,7 +568,8 @@ function renderFields(){
   $("fEvent").innerHTML=`<div><label for="f_wave">${tx("bestWave")}</label><input id="f_wave" data-cfg="wave" type="number" inputmode="numeric" value="${S.wave}"></div>`+
     `<div><label for="f_rate">${tx("coinRateL")}</label><input id="f_rate" data-cfg="coinRate" type="number" inputmode="numeric" value="${esc(S.coinRate)}"></div>`+
     (S.mode==="normal"?`<div><label for="f_cd">${tx("corrDays")}</label><input id="f_cd" data-cfg="corrDays" type="number" step="any" inputmode="decimal" value="${S.corrDays}"></div>`:"")+
-    `<div><label for="f_end">${tx("endL")}</label><input id="f_end" data-cfg="end" type="datetime-local" value="${esc(S.end)}"></div>`;
+    `<div><label for="f_end">${tx("endL")}</label><input id="f_end" data-cfg="end" type="datetime-local" value="${esc(S.end)}"></div>`+
+    (S.mode==="corr"?(()=>{const m=pace(false);return `<div><label for="f_wpd">${tx("wpdL")}</label><input id="f_wpd" data-cfg="wpd" type="number" step="any" inputmode="decimal" placeholder="${m?f1(m.perDay,0):""}" value="${esc(S.wpd)}"></div><div class="full"><label class="chk"><input type="checkbox" id="f_goal"${S.goal?" checked":""}> ${tx("goalL")}</label><p class="note" id="paceOut" style="margin:2px 0 0"></p></div>`})():"");
   $("corrBox").innerHTML=S.mode==="normal"?`<div class="warn">${tx("corrWarn")}</div><div class="btnrow"><button class="btn red" id="doCorr" type="button">${tx("corrBtn")}</button></div>`:"";
   const mf=(k,l,tp)=>`<div><label for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" type="${tp}"${tp==="number"?' inputmode="numeric"':""} value="${esc(S.m[k])}"></div>`;
   $("fMeas").innerHTML=mf("t1",tx("m_t1"),"time")+mf("c1",tx("m_c1"),"number")+mf("t2",tx("m_t2"),"time")+mf("c2",tx("m_c2"),"number");
@@ -629,7 +642,7 @@ function renderStats(st){
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
-  {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
+  {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}{const o=$("paceOut");if(o){const p=pace();o.textContent=S.wave>=500?tx("paceDone"):!p?tx("paceNeed"):tx("paceTxt",f1(p.perDay,0),new Date(p.eta).toLocaleDateString(LANG==="tr"?"tr-TR":"en-US",{day:"numeric",month:"long"}),f1(Math.max(0,(p.eta-Date.now())/864e5),1))+" "+tx(S.goal&&p.eta<+new Date(S.end)?"paceOn":"paceOff")}}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
@@ -734,7 +747,7 @@ document.addEventListener("click",e=>{
       undoSnap=snap();code=c;try{localStorage.setItem(LSC,code)}catch(e){}S=clean(r.s);localAt=+r.at||0;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}
       renderSync();renderFields();renderBulk();render();status("sSynced");$("toastmsg").textContent=tx("codeLoaded");$("toast").hidden=false}).catch(()=>{m.textContent=tx("netErr")});return}
   if(t.id==="undo"){if(undoSnap){S=clean(JSON.parse(undoSnap));undoSnap=null;renderFields();render();persist()}$("toast").hidden=true;return}
-  if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;renderFields();changed(tx("corrStarted"))});
+  if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;S.wh=[];renderFields();changed(tx("corrStarted"))});
   if(t.id==="preset")return arm(t,tx("preset"),()=>{undoSnap=snap();const p=clean({...PRESET,base:{...S.base,coinB:0},end:S.end,coinRate:S.coinRate,m:S.m});S=p;renderFields();changed(tx("presetT"))});
   if(t.id==="toggleMax"){hideMax=!hideMax;try{localStorage.setItem("xmas-hide-max",hideMax?"1":"0")}catch(e){}render();return}
   if(t.id==="openBulk"){$("levels").scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -748,7 +761,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
-  if(d.cfg){const k=d.cfg;if(k==="end"){if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.value))S.end=t.value}else if(k==="coinRate"){S.coinRate=t.value===""?"":String(Math.max(0,num(t.value,0)))}else S[k]=Math.max(0,num(t.value,0));if(k==="wave")S.wave=Math.round(S.wave);changed();return}
+  if(t.id==="f_goal"){S.goal=t.checked;changed();return}
+  if(d.cfg){const k=d.cfg;if(k==="end"){if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.value))S.end=t.value}else if(k==="coinRate"){S.coinRate=t.value===""?"":String(Math.max(0,num(t.value,0)))}else if(k==="wpd"){S.wpd=t.value===""?"":String(Math.max(0,num(t.value,0)))}else S[k]=Math.max(0,num(t.value,0));if(k==="wave"){S.wave=Math.round(S.wave);logWave();renderFields()}changed();return}
   if(d.lv){const u=byId[d.lv],x=setLv(d.lv,t.value);if(d.bulk){t.value=S.lv[d.lv];const lab=t.closest(".bi"),mx=u.max[mi()],m=S.lv[d.lv]>=mx;if(lab){lab.classList.toggle("max",m);lab.lastElementChild.outerHTML=bmax(u)}if(x)renderBulk();render();persist()}else{renderBulk();changed()}return}
   if(d.m){S.m[d.m]=String(t.value).slice(0,12);const r=measure();if(r){S.coinRate=String(Math.round(r));const f=$("f_rate");if(f)f.value=S.coinRate;measure()}changed();return}
   if(d.cal){const k=d.cal,v=num(t.value,null);if(v==null)return;const st=compute(S.lv);undoSnap=snap();
