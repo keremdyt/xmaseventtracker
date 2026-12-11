@@ -495,14 +495,15 @@ const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
 /* enemy model fitted from in-game screenshots: raw attack = s*wave+c, health = h*(wave+1) */
 const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
 const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
-const LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
+const LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
 function fight(s,e,w){const [sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,.4*w+2+(e===BOSS?4:0)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
   const hit=lu(s,1-Math.max(0,de-s.acc)/100),cc=lu(s,Math.min(Math.max(s.cc,0),100)/100);
   const dps=Math.max(1,s.atk-armE)*(1+cc*(Math.max(s.cd,1)-1))*hit*(1+s.ball/100)/Math.max(s.at,.4);
   const reg=tree?.04*hp:0;if(dps<=reg+1)return [1e7,0,1e4];
   const T=hp/(dps-reg),ea=Math.max(0,sl*w+c-s.eatk),hd=Math.max(1,ea-s.armor)*(1+ce*(Math.max(1,cdb-s.ecd)-1));
   const pe=1-lu(s,Math.min(90,Math.max(0,s.dodge-ae))/100);
-  return [T/(atb+s.eat)*pe*hd,(s.regen+lu(s,Math.min(100,Math.max(0,s.lsc))/100)*s.lsa/100*dps)*T,T]}
+  const pl=lu(s,Math.min(100,Math.max(0,s.lsc))/100),nh=LSW*hit/Math.max(s.at,.4)*T/(T+.9),rel=pl>0?Math.max(0,1-LSK*Math.sqrt((1-pl)/(pl*Math.max(nh,1e-6)))):0;
+  return [T/(atb+s.eat)*pe*hd,(s.regen+pl*rel*s.lsa/100*dps)*T,T]}
 function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*.9}const b=fight(s,BOSS,w);return n+(b[0]-b[1])/5}
 const BURST=.683,critHit=(s,e,w)=>Math.max(1,Math.max(0,e[0]*w+e[1]-s.eatk)-s.armor)*Math.max(1,e[4]-s.ecd);
 function bigHit(s,w){let h=0;for(const e of [...EN,BOSS])h=Math.max(h,critHit(s,e,w));return h}
