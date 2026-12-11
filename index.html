@@ -496,7 +496,7 @@ const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
 const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
 const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
 const LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
-function fight(s,e,w){const [sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,.4*w+2-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
+function fight(s,e,w){const [sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,.4*w+2+(e===BOSS?4:0)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
   const hit=lu(s,1-Math.max(0,de-s.acc)/100),cc=lu(s,Math.min(Math.max(s.cc,0),100)/100);
   const dps=Math.max(1,s.atk-armE)*(1+cc*(Math.max(s.cd,1)-1))*hit*(1+s.ball/100)/Math.max(s.at,.4);
   const reg=tree?.04*hp:0;if(dps<=reg+1)return [1e7,0,1e4];
