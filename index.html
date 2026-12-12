@@ -510,8 +510,8 @@ function fight(s,e,w){const [sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Ma
   const pe=1-lu(s,Math.min(90,Math.max(0,s.dodge-ae))/100);
   const pl=lu(s,Math.min(100,Math.max(0,s.lsc))/100),nh=LSW*hit/Math.max(s.at,.4)*T/(T+.9),rel=pl>0?Math.max(0,1-LSK*Math.sqrt((1-pl)/(pl*Math.max(nh,1e-6)))):0;
   return [T/(atb+s.eat)*pe*hd,(s.regen+pl*rel*s.lsa/100*dps)*T,T]}
-/* a wave = 3 random regular enemies; a boss every 5 waves */
-function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*.9}const b=fight(s,BOSS,w);return n*3/EN.length+(b[0]-b[1])/5}
+/* a wave = 3 enemies; every 5th wave is a boss + 2 regular enemies, so 2.8 regular enemies per wave on average */
+function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*.9}const b=fight(s,BOSS,w);return n*2.8/EN.length+(b[0]-b[1]-s.regen*.9)/5}
 const bossHits=(s,w)=>Math.floor(fight(s,BOSS,w)[2]/Math.max(.05,BOSS[5]+s.eat))+1;
 function bossNext(s,w){const n=bossHits(s,w);for(let x=Math.ceil(w);x<=800;x++)if(bossHits(s,x)>n)return [n,x];return [n,null]}
 const BURST=.683,critHit=(s,e,w)=>Math.max(1,Math.max(0,e[0]*w+e[1]-s.eatk)-s.armor)*Math.max(1,e[4]-s.ecd);
