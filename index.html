@@ -512,9 +512,9 @@ const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
 const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
 const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
 /* DMGF: incoming damage fitted to real results (your waves and two 500+ players); the enemy mix may favour weaker enemies */
-const DMGF=.5,LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
+const MIMW=.1,DMGF=1,LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
 /* first-run enemies are weaker than Corrupted ones: scale attack and health */
-const NF=.6,EA=e=>S.mode==="corr"?e:[e[0]*NF,e[1]*NF,e[2]*NF,...e.slice(3)];
+const NF=.62,EA=e=>S.mode==="corr"?e:[e[0]*NF,e[1]*NF,e[2]*NF,...e.slice(3)];
 function fight(s,e0,w){const e=EA(e0),[sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,Math.floor(.4*w)+(e0===BOSS?3:-1)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
   const hit=lu(s,1-Math.max(0,de-s.acc)/100),cc=lu(s,Math.min(Math.max(s.cc,0),100)/100);
   const d=Math.max(1,s.atk-armE)*(1+s.ball/100),D=d*Math.max(s.cd,1),avg=d*(1+cc*(Math.max(s.cd,1)-1)),sw=Math.max(s.at,.4)/Math.max(hit,.01),dps=avg/sw;
@@ -532,7 +532,9 @@ function fight(s,e0,w){const e=EA(e0),[sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+
   return [nA*pe*hd*DMGF,s.regen*T+pl*rel*s.lsa/100*Ek*avg,T]}
 /* a wave = 3 enemies; every 5th wave is a boss + 2 regular enemies, so 2.8 regular enemies per wave on average */
 const WALK=1.4;
-function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*WALK}const b=fight(s,BOSS,w);return n*2.8/EN.length+(b[0]-b[1]-s.regen*WALK)/5}
+/* spawn weights: Mimic is much rarer than the others */
+const ENW=[MIMW,1,1,1,1,1],ENWS=ENW.reduce((a,b)=>a+b,0);
+function netw(s,w){let n=0;EN.forEach((e,i)=>{const r=fight(s,e,w);n+=ENW[i]*(r[0]-r[1]-s.regen*WALK)});const b=fight(s,BOSS,w);return n*2.8/ENWS+(b[0]-b[1]-s.regen*WALK)/5}
 const bossHits=(s,w)=>Math.floor(fight(s,BOSS,w)[2]/Math.max(.05,BOSS[5]+s.eat))+1;
 function bossNext(s,w){const n=bossHits(s,w);for(let x=Math.ceil(w);x<=800;x++)if(bossHits(s,x)>n)return [n,x];return [n,null]}
 const BURST=.683,critHit=(s,e0,w)=>{const e=EA(e0);return Math.max(1,Math.max(0,e[0]*w+e[1]-s.eatk)-s.armor)*Math.max(1,e[4]-s.ecd)};
