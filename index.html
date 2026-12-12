@@ -717,13 +717,15 @@ function rank(st0){
     const r={u,c,dP,dC:coinV(s2)-k0,dB:barV(s2)-b0,dS:u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(lv2)/sn0):0};
     out[u.cur].push(r);if(dP>1e-9)rho[u.cur]=Math.max(rho[u.cur]||0,dP/c)}
   const rate=coinRateNow(st0),brN=barRatesNow(st0);
+  /* extra bars only help while there is still something to buy with them before the goal */
+  const bsat={};for(const k of BARS){let rem=0;for(const u of U){if(u.cur!==k||u.flag==="info")continue;const m=u.max[mi()];for(let i=L(u.id);i<m;i++)rem+=u.cost[Math.min(i,u.cost.length-1)]}bsat[k]=rem>=brN[k]*run?1:.15}
   for(const c in out)out[c]=out[c].map(r=>{const u=r.u;let v=Math.max(r.dP,0),kind=r.dP>1e-9?tx("kCombat",f1(r.dP,2)):"";
       if(u.flag==="req1"){v=L(u.id)<1?1:0;kind=tx("kReq")}
       else if(u.flag==="zero"){v=0}
       else if(u.flag==="auto"){v=U.some(x=>x.cur===u.cur&&x.req&&x.req.some(q=>q[0]===u.id)&&x.max[mi()])?1:0;kind=tx("kUnlock")}
       else{
         if(r.dC>0){const vc=rate>0&&rho.coin?r.dC*rate*run*rho.coin*.25:r.dC*6*run/720;v+=vc;if(vc>r.dP)kind=tx("kCoin")}
-        if(r.dB>0){const br=brN;const vb=br?BARS.reduce((a,k)=>a+(br[k]&&rho[k]?r.dB*br[k]*run*rho[k]*.5:0),0):r.dB*6*run/720;v+=vb;if(vb>r.dP&&kind!==tx("kCoin"))kind=tx("kBar")}
+        if(r.dB>0){const br=brN;const vb=br?BARS.reduce((a,k)=>a+(br[k]&&rho[k]?r.dB*br[k]*run*rho[k]*.5*bsat[k]:0),0):r.dB*6*run/720;v+=vb;if(vb>r.dP&&kind!==tx("kCoin"))kind=tx("kBar")}
         if(r.dS>0){const vs=r.dS*sn0*(u.keep?H:run)*(rho.sf||1e-6)*.5;v+=vs;if(vs>r.dP)kind=tx("kSnow")}}
       let score=v/Math.max(r.c,1);
       if(u.id==="t_twi"){const tv=ttVerdict();if(tv.k==="now"){score=Infinity;kind=tx("kNow")}else if(tv.k==="skip"){v=0}else if(tv.k==="later")kind=tx("kLater")}
