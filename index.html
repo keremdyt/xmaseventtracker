@@ -68,7 +68,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 .ovt{background:var(--deep);border-radius:10px;padding:10px 12px}
 .ovt span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.ovt b{display:block;font:700 26px/1.15 "Pixelify Sans",Inter,sans-serif;color:var(--gold);margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.ovt b{display:block;font:800 26px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--gold);margin:4px 0 0;font-variant-numeric:tabular-nums lining-nums}
 .ovt em{display:block;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--mute)}
 .ovt .chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;text-transform:none;letter-spacing:0}
 .ovt b{white-space:nowrap;font-size:clamp(21px,6.2vw,26px)}
@@ -326,7 +326,7 @@ dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing
 ovRange:[(a,b)=>"8 in 10 runs end at "+a+"–"+b,(a,b)=>"10 run'dan 8'i "+a+"–"+b+" arası biter"],ovLuckySub:["1 run in 10 gets past this","10 run'dan 1'i bunu geçer"],
 ovFinish:[t=>"Wave "+t+" estimate",t=>"Dalga "+t+" tahmini"],ovBetween:[(a,b)=>"between "+a+" and "+b,(a,b)=>a+" ile "+b+" arası"],ovInTime:["before the event ends","etkinlik bitmeden"],ovLate:["after the event ends","etkinlik bittikten sonra"],
 ovDone:["Reached!","Ulaşıldı!"],ovNone:["not reached in the simulation","simülasyonda ulaşılamıyor"],ovLeft:["Event time left","Etkinliğe kalan"],ovEnds:[d=>"ends "+d,d=>"bitiş: "+d],
-ovDays:[(d,h)=>d+"d "+h+"h",(d,h)=>d+" gün "+h+" sa"],ovPace:["Pace","Hız"],ovPerDay:["waves a day","dalga / gün"],ovPaceM:["measured","ölçülen"],ovPaceU:["entered by you","senin girdiğin"],
+ovDays:[(d,h)=>d+"d "+h+"h",(d,h)=>d+" gün "+h+" sa"],ovPace:["Pace (waves a day)","Hız (dalga / gün)"],ovPerDay:["waves a day","dalga / gün"],ovPaceM:["measured","ölçülen"],ovPaceU:["entered by you","senin girdiğin"],
 ovPaceEta:[(t,d)=>"wave "+t+" at this pace: "+d,(t,d)=>"bu hızla dalga "+t+": "+d],ovPaceNeed:["measured as you update your best wave","en iyi dalganı güncelledikçe ölçülür"],ovBest:[(b,t)=>"best wave "+b+" / "+t,(b,t)=>"en iyi dalga "+b+" / "+t],
 maxWave:["Estimated max wave (average run)","Tahmini ulaşılabilecek dalga (ortalama run)"],mcBusy:["calculating…","hesaplanıyor…"],mcRange:["Typical death wave (80% of runs)","Tipik ölüm dalgası (runların %80'i)"],
 perOre:["Average bars per ore","Cevher başına ortalama bar"],pool:["Coin Income pool","Coin Income havuzu"],cph:["Coins / hour","Coin / saat"],notMeasured:["not measured","ölçülmedi"],
@@ -811,7 +811,7 @@ function renderOverview(st){const o=$("overview");if(!o)return;
   const m=mcGet(st),r=simGet(),T=TGT(),best=S.wave,p=pace(),end=+new Date(S.end),now=Date.now(),loc=LANG==="tr"?"tr-TR":"en-US";
   const df=t=>new Date(t).toLocaleDateString(loc,{day:"numeric",month:"short"}),dt=t=>new Date(t).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
   const pc=v=>Math.max(0,Math.min(100,v/T*100)).toFixed(1)+"%",left=Math.max(0,end-now);
-  const tile=(l,b,e,c="",w="")=>`<div class="ovt${w}"><span>${esc(l)}</span><b>${esc(b)}</b><em>${esc(e)}</em>${c}</div>`;
+  const tile=(l,b,e,c="",w="")=>`<div class="ovt${w}"><span>${esc(l)}</span><b>${esc(b)}</b>${c}</div>`;
   let fin;if(best>=T)fin=tile(tx("ovFinish",T),tx("ovDone"),"");
   else if(r===undefined||!m)fin=tile(tx("ovFinish",T),"…",tx("simBusy"));
   else if(r&&r.eta)fin=tile(tx("ovFinish",T),df(r.eta),tx("ovBetween",df(r.lo),r.hi?df(r.hi):"?"),`<span class="chip ${r.eta<=end?"ok":"bad"}">${esc(tx(r.eta<=end?"ovInTime":"ovLate"))}</span>`);
