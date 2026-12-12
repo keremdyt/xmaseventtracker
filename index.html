@@ -511,17 +511,25 @@ const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
 /* enemy model fitted from in-game screenshots: raw attack = s*wave+c, health = h*(wave+1) */
 const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
 const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
-const LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
+/* DMGF: incoming damage fitted to real results (your waves and two 500+ players); the enemy mix may favour weaker enemies */
+const DMGF=.5,LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
 /* first-run enemies are weaker than Corrupted ones: scale attack and health */
 const NF=.6,EA=e=>S.mode==="corr"?e:[e[0]*NF,e[1]*NF,e[2]*NF,...e.slice(3)];
 function fight(s,e0,w){const e=EA(e0),[sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,Math.floor(.4*w)+(e0===BOSS?3:-1)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
   const hit=lu(s,1-Math.max(0,de-s.acc)/100),cc=lu(s,Math.min(Math.max(s.cc,0),100)/100);
-  const dps=Math.max(1,s.atk-armE)*(1+cc*(Math.max(s.cd,1)-1))*hit*(1+s.ball/100)/Math.max(s.at,.4);
+  const d=Math.max(1,s.atk-armE)*(1+s.ball/100),D=d*Math.max(s.cd,1),avg=d*(1+cc*(Math.max(s.cd,1)-1)),sw=Math.max(s.at,.4)/Math.max(hit,.01),dps=avg/sw;
   const reg=tree?.04*hp:0;if(dps<=reg+1)return [1e7,0,1e4];
-  const T=hp/(dps-reg),ea=Math.max(0,sl*w+c-s.eatk),hd=Math.max(1,ea-s.armor)*(1+ce*(Math.max(1,cdb-s.ecd)-1));
+  const ea=Math.max(0,sl*w+c-s.eatk),hd=Math.max(1,ea-s.armor)*(1+ce*(Math.max(1,cdb-s.ecd)-1)),eat=Math.max(.05,atb+s.eat),hpE=hp*(1+(tree?.04*hp/(dps-reg):0));
+  /* the enemy strikes as the fight starts and every eat seconds; we need k hits (crits vary) */
+  let T=0,nA=0,Ek=0,left=1,pm=[1];
+  for(let j=1;j<=120&&left>1e-6;j++){const q=new Array(j+1).fill(0);for(let i=0;i<j;i++){q[i]+=pm[i]*(1-cc);q[i+1]+=pm[i]*cc}pm=q;
+    const m=D>d?Math.ceil((hpE-j*d)/(D-d)-1e-9):(j*d>=hpE?0:j+1);let tail=0;for(let i=Math.max(0,m);i<=j;i++)tail+=pm[i];
+    const pk=Math.max(0,Math.min(left,tail-(1-left)));if(pk>0){const t=j*sw;T+=pk*t;nA+=pk*(Math.floor(t/eat-1e-9)+1);Ek+=pk*j;left-=pk}}
+  if(left>1e-6){const t=hpE/dps;T+=left*t;nA+=left*(t/eat+1);Ek+=left*t/sw}
   const pe=1-lu(s,Math.min(90,Math.max(0,s.dodge-ae))/100);
+  /* lifesteal heals a share of the full hit, overkill included */
   const pl=lu(s,Math.min(100,Math.max(0,s.lsc))/100),nh=LSW*hit/Math.max(s.at,.4)*T/(T+WALK),rel=pl>0?Math.max(0,1-LSK*Math.sqrt((1-pl)/(pl*Math.max(nh,1e-6)))):0;
-  return [T/(atb+s.eat)*pe*hd,(s.regen+pl*rel*s.lsa/100*dps)*T,T]}
+  return [nA*pe*hd*DMGF,s.regen*T+pl*rel*s.lsa/100*Ek*avg,T]}
 /* a wave = 3 enemies; every 5th wave is a boss + 2 regular enemies, so 2.8 regular enemies per wave on average */
 const WALK=1.4;
 function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*WALK}const b=fight(s,BOSS,w);return n*2.8/EN.length+(b[0]-b[1]-s.regen*WALK)/5}
