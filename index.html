@@ -276,8 +276,8 @@ sub:["Everyone's progress is saved separately","Herkesin ilerlemesi kendine ayr�
 saving:["Saving…","Kaydediliyor…"],firstRun:["First run","İlk run"],
 mySetup:["My status","Durumum"],
 setupNote:["Stats are calculated from your levels. If you're new, first enter your in-game levels under Upgrades below, one screen at a time (including Boons, Gem Bar and Buddies).","İstatistikler seviyelerinden hesaplanır. Yeni başlıyorsan önce aşağıdaki Yükseltmeler bölümünde oyundaki seviyelerini ekran ekran gir (Boon, Gem Bar ve Buddy dahil)."],
-measureH:["Measure coin income","Coin geliri ölç"],
-measureNote:["Write down your coins and the time twice, without spending coins in between. The result fills in Coins / hour. Income grows with waves, so measure again now and then.","Coin miktarını ve saati iki kez yaz; arada coin harcama. Sonuç Coin / saat alanına kendiliğinden yazılır. Dalga ilerledikçe gelir arttığı için ara ara tekrarla."],
+measureH:["Measure coin and snowflake income","Coin ve kar tanesi gelirini ölç"],
+measureNote:["Write down your coins (and, if you like, snowflakes) and the time twice, without spending in between. The game's \"While you were away\" screen works too: the first reading is the current amount minus what it says you gained. The result fills in Coins / hour. Income grows with waves, so measure again now and then.","Coin miktarını (istersen kar tanesini de) ve saati iki kez yaz; arada harcama yapma. Oyundaki \"While you were away\" ekranı da olur: ilk ölçüm, şu anki miktardan kazanılanı çıkarınca bulunur. Sonuç Coin / saat alanına kendiliğinden yazılır. Dalga ilerledikçe gelir arttığı için ara ara tekrarla."],
 preset:["Load example (Corrupted, wave 145)","Örnek durumu yükle (Corrupted, dalga 145)"],
 export:["Copy my data","Durumumu kopyala"],copied:["Copied","Kopyalandı"],
 copyFail:["Couldn't copy automatically. Select the text below and copy it.","Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala."],close:["Close","Kapat"],
@@ -308,7 +308,7 @@ bestWave:["Best wave this run","Bu run'daki en iyi dalga"],coinRateL:["Coins / h
 corrDays:["Days until Corruption? (until your pace is known)","Corruption'a kaç gün var? (hızın ölçülene kadar)"],endL:["Event end","Etkinlik bitişi"],
 corrWarn:["Once you pass wave 100 and start Corruption, press this button: every level except Snowflake Auto Catch and Gem Bar (buddies included) resets and the mode switches to Corrupted. Enter the 5 boons Corruption gives you in the Boon tab.","Dalga 100'ü geçip Corruption'a başladığında bu düğmeye bas: Snowflake Auto Catch ve Gem Bar dışındaki bütün seviyeler (buddy'ler dahil) sıfırlanır, mod Corrupted'a geçer. Corruption'la gelen 5 boon'u Boon sekmesine gir."],
 corrBtn:["I started Corruption","Corruption'a başladım"],
-m_t1:["Time 1","1. saat"],m_c1:["Coins 1","1. coin"],m_t2:["Time 2","2. saat"],m_c2:["Coins 2","2. coin"],
+m_t1:["Time 1","1. saat"],m_c1:["Coins 1","1. coin"],m_t2:["Time 2","2. saat"],m_c2:["Coins 2","2. coin"],m_s1:["Snowflakes 1 (optional)","1. kar tanesi (isteğe bağlı)"],m_s2:["Snowflakes 2 (optional)","2. kar tanesi (isteğe bağlı)"],sfMeasTag:["measured","ölçülen"],sfMeasured:[(r,d)=>"Snowflakes: "+r+" / hour ("+d+" minute reading).",(r,d)=>"Kar tanesi: saatte "+r+" ("+d+" dakikalık ölçüm)."],
 needSecond:["Calculated once you enter the second reading.","İkinci ölçümü girince hesaplanır."],
 decreased:["Coins seem to have gone down; measure again without spending in between.","Coin azalmış görünüyor; arada harcama yapmadan tekrar ölç."],
 measured:[(r,d,v)=>"Measured income: "+r+" coins / hour ("+d+" minute reading). Twisted Tools: "+v+".",(r,d,v)=>"Ölçülen gelir: "+r+" coin / saat ("+d+" dakikalık ölçüm). Twisted Tools: "+v+"."],
@@ -483,7 +483,7 @@ const PRESET={mode:"corr",wave:145,lv:{sf_atk:7,sf_hp:9,sf_cd:3,sf_hpm:1,sf_atkm
 b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coin:12,c_auto:1,c_hp:3,g_res:6,g_gch:10,g_cd:10,g_sp:5,g_auto:1,g_ea:10,s_coin:10,s_arm:5,s_reg:6,s_at:8,s_auto:1,s_dod:10,h_atk:7,h_hp:6,h_tap:1,h_coin:9,h_hpm:5,h_auto:1,
 t_vit:49,t_str:20,t_swi:20,t_tou:15,t_pro:25,t_kee:15,t_pre:25,t_elf:15,t_shi:10,t_shr:10,t_fer:25,t_foo:20,t_blo:15,t_wea:15,t_gol:1,t_exe:1,t_gar:15,t_dow:10,t_rec:20,t_ice:10,t_qs:15,t_fb:5,t_lb:13,t_eoc:14,t_bb:5,t_bk:6,t_ps:5,t_lee:5,t_kra:4,t_twi:9,t_yul:4,
 bo_gri:4,bo_emb:8,bo_bel:3,bo_luc:5,bo_whe:5,bo_iro:5,bo_haw:5,bo_fro:3,bo_qui:3,bo_hel:3,bo_dee:3,bo_exe:3,bo_eve:3,bo_gia:3,bo_frb:3,bo_tit:2,bo_dra:2,bo_sno:1,bo_sto:1,bo_kin:1,ge_atk:5,bu_jin:18,bu_coa:17}};
-const MDEF={t1:"",c1:"",t2:"",c2:""},BARS=["bauble","cookie","ging","sleigh","holly"];
+const MDEF={t1:"",c1:"",t2:"",c2:"",s1:"",s2:""},BARS=["bauble","cookie","ging","sleigh","holly"];
 const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:"",snaps:[],bm:{t1:"",t2:"",a:{},b:{}}});
 /* ---------- state ---------- */
 const LS="xmas-planner-v1";
@@ -626,9 +626,11 @@ const barMult=s=>{const g=Math.min(Math.max(s.gch,0),100)/100;return 1-g+g*s.gmu
 const barV=s=>Math.log(Math.max(s.am,1))-Math.log(Math.max(s.spawn,.5))+Math.log(barMult(s));
 function snowInfo(lv){const gc=Math.min(.02*(lv.sf_gc||0),1),rc=Math.min(.01*(lv.sf_rc||0),1),Gm=5+(lv.sf_gm||0),R=5+(lv.sf_rm||0);
   const ev=(1-gc)+gc*(1-rc)*Gm+gc*rc*Gm*R,ac=Math.min(.04*(lv.sf_ac||0),1),catchR=ac+.15*(1-ac);
-  const falls=225*(1+.05*(lv.sf_rate||0))*(1+.045*(lv.sf_bliz||0));
+  const falls=312*(1+.05*(lv.sf_rate||0))*(1+.045*(lv.sf_bliz||0));
   return {gc,rc,Gm,R,ev,ac,catchR,falls,perH:falls*catchR*ev}}
-const snow=lv=>snowInfo(lv).perH;
+let SFK=1;/* measured snowflakes / model, set from the user's reading */
+function sfMeas(){const a=mins(S.m.t1),b=mins(S.m.t2),x=num(S.m.s1,NaN),y=num(S.m.s2,NaN);if(a==null||b==null||!isFinite(x)||!isFinite(y))return null;let d=b-a;if(d<=0)d+=1440;const r=(y-x)/(d/60);return r>0?{r,d}:null}
+const snow=lv=>snowInfo(lv).perH*SFK;
 const TGT=()=>S.mode==="corr"?500:100;
 function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.filter(x=>x[0]>now-36*36e5);
   if(w.length>=2){const a=w[0],b=w[w.length-1],h=(b[0]-a[0])/36e5;if(h>=2&&b[1]>a[1]){rate=(b[1]-a[1])/h;src="m"}}
@@ -666,7 +668,7 @@ function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
     return null}
   finally{S.lv=lv0;S.wave=w0s}}
 let simC={key:"",res:null,busy:false};
-function simKey(){return JSON.stringify([S.mode,S.wave,S.lv,S.coinRate,S.base,S.snaps.map(x=>x.t),S.bm,!!mcReady(compute(S.lv))])}
+function simKey(){return JSON.stringify([SFK,S.mode,S.wave,S.lv,S.coinRate,S.base,S.snaps.map(x=>x.t),S.bm,!!mcReady(compute(S.lv))])}
 function simCalib(){const now=Date.now(),sn=S.snaps.filter(x=>x.w<S.wave&&now-x.t>=6*36e5)[0];if(!sn)return null;
   const h=simFinish(1,1,{lv:sn.lv,wave:sn.w,tgt:S.wave,maxH:24*20});if(!h)return null;
   return {f:Math.min(4,Math.max(.5,(now-sn.t)/36e5/h)),since:sn.t}}
@@ -733,7 +735,7 @@ function renderFields(){
     ((()=>{const m=pace(false);return `<div><label for="f_wpd">${tx("wpdL")}</label><input id="f_wpd" data-cfg="wpd" type="number" step="any" inputmode="decimal" placeholder="${m?f1(m.perDay,0):""}" value="${esc(S.wpd)}"></div><div class="full"><label class="chk"><input type="checkbox" id="f_goal"${S.goal?" checked":""}> ${tx("goalL",TGT())}</label><p class="note" id="paceOut" style="margin:2px 0 0"></p></div>`})());
   $("corrBox").innerHTML=S.mode==="normal"?`<div class="warn">${tx("corrWarn")}</div><div class="btnrow"><button class="btn red" id="doCorr" type="button">${tx("corrBtn")}</button></div>`:"";
   const mf=(k,l,tp)=>`<div><label for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" type="${tp}"${tp==="number"?' inputmode="numeric"':""} value="${esc(S.m[k])}"></div>`;
-  $("fMeas").innerHTML=mf("t1",tx("m_t1"),"time")+mf("c1",tx("m_c1"),"number")+mf("t2",tx("m_t2"),"time")+mf("c2",tx("m_c2"),"number");
+  $("fMeas").innerHTML=mf("t1",tx("m_t1"),"time")+mf("c1",tx("m_c1"),"number")+mf("t2",tx("m_t2"),"time")+mf("c2",tx("m_c2"),"number")+mf("s1",tx("m_s1"),"number")+mf("s2",tx("m_s2"),"number");
   measure();
   {const unl=BARS.filter(k=>U.some(u=>u.cur===k&&u.max[mi()]&&(!u.wave||effW()>=u.wave)));const lab=k=>esc((CUR.find(c=>c[0]===k)||[k,k])[1]);
    $("fBar").innerHTML=`<div class="fields">${["t1","t2"].map((t,i)=>`<div><label for="bm_${t}">${tx(i?"m_t2":"m_t1")}</label><input id="bm_${t}" data-bmt="${t}" type="time" value="${esc(S.bm[t])}"></div>`).join("")}</div>
@@ -746,11 +748,11 @@ function barRates(){const a=mins(S.bm.t1),b=mins(S.bm.t2);if(a==null||b==null)re
   for(const k of BARS){const x=num(S.bm.a[k],NaN),y=num(S.bm.b[k],NaN);if(isFinite(x)&&isFinite(y)&&y>=x){r[k]=(y-x)/(d/60);any=true}}return any?r:null}
 function barMeasure(){const o=$("barOut");if(!o)return;const r=barRates();o.textContent=r?tx("barMeasured",Object.entries(r).map(([k,v])=>(CUR.find(c=>c[0]===k)||[k,k])[1]+" "+f1(v,1)).join(" · ")):""}
 function mins(t){const r=/^(\d{1,2}):(\d{2})/.exec(t||"");return r?(+r[1])*60+(+r[2]):null}
-function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num(S.m.c2,NaN),o=$("measOut");
-  if(a==null||b==null||!isFinite(c1)||!isFinite(c2)){o.textContent=S.m.t1?tx("needSecond"):"";return null}
+function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num(S.m.c2,NaN),o=$("measOut"),sm=sfMeas(),sx=sm?" "+tx("sfMeasured",fmt(sm.r),sm.d):"";
+  if(a==null||b==null||!isFinite(c1)||!isFinite(c2)){o.textContent=(sm?"":S.m.t1?tx("needSecond"):"")+sx;return null}
   let d=b-a;if(d<=0)d+=1440;const r=(c2-c1)/(d/60);
-  if(r<=0){o.textContent=tx("decreased");return null}
-  o.textContent=tx("measured",fmt(r),d,ttVerdict().t);return r}
+  if(r<=0){o.textContent=tx("decreased")+sx;return null}
+  o.textContent=tx("measured",fmt(r),d,ttVerdict().t)+sx;return r}
 const bmax=u=>{const mx=u.max[mi()],m=L(u.id)>=mx;return `<button type="button" class="bmax" data-max="${u.id}" aria-label="${esc(nm(u))} ${tx("toMax")}">${m?"MAX ✓":"<small>MAX</small>"+mx}</button>`};
 function renderBulk(){if(!$("bulkBody"))return;
   const g=TABS.map(([c,n])=>{const ups=U.filter(u=>u.cur===c&&u.max[mi()]);if(!ups.length)return "";
@@ -803,9 +805,9 @@ function renderStats(st){
    [tx("gCombat"),[["Attack Damage",fmt(st.atk)],["Max Health",fmt(st.hp)],["Armor",fmt(st.armor)],["Accuracy",f1(st.acc)+"%"],["Dodge",f1(st.dodge)+"%"],["Crit Chance",f1(Math.min(st.cc,100))+"%"],["Crit Damage",f1(st.cd,2)+"x"],["Lifesteal",f1(st.lsc)+"% "+tx("chance")+" · "+f1(st.lsa)+"%"],["Health Regen",f1(st.regen)+"/s"],["Attack Time",f1(Math.max(st.at,.4),2)+" s"+(st.at<=.4?tx("cap"):"")],[tx("eAtk"),(st.eatk?"−":"")+fmt(st.eatk)],[tx("eCd"),(st.ecd?"−":"")+f1(st.ecd,2)+"x"],[tx("eArm"),(st.earm?"−":"")+fmt(st.earm)],[tx("eAt"),"+"+f1(st.eat,2)+" s"],[tx("dps"),fmt(cb.dps),1],[tx("heal"),f1(st.regen+cb.heal)+"/s",1],...([...(()=>{const m=mcGet(st),fx=d=>d>=800?"800+":f1(d,1);if(!m)return [[tx(S.mode==="corr"?"maxWave":"maxWaveLucky"),tx("mcBusy"),1]];return S.mode==="corr"?[[tx("maxWave"),fx(m.mean),1],[tx("mcRange"),m.p10+"–"+m.p90]]:[[tx("maxWaveLucky"),fx(m.lucky),1],[tx("maxWaveAvg"),fx(m.mean)],[tx("mcRange"),m.p10+"–"+m.p90]]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),r=h/Math.max(st.hp,1);return [tx("bigHitL",w),fmt(h)+" · "+f1(r*100,0)+"% HP",r>=.5?1:0]})(),[tx("oneShotL"),f1(burstWave(st,1),0)],(()=>{const w=Math.max(1,effW()),[n,x]=bossNext(st,w);return [tx("bossHitsL"),tx("bossHitsV",n,n+1,x)]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),need=2*h-st.hp;return [tx("halfL"),need>0?tx("halfNeed",fmt(Math.ceil(need))):tx("halfOk",f1(Math.max(0,burstWave(st,.5)-w),0)),need>0?1:0]})()])]],
    [tx("gRes"),[["Spawn Time",f1(Math.max(st.spawn,0),2)+" s"],["Max On Field",fmt(st.field)],["Tap Damage",fmt(st.tap)],["Auto Mine",f1(st.am)+"%"],["Golden Chance",f1(st.gch)+"%"],["Golden Multi",f1(st.gmul,2)+"x"],["Refine Speed",(st.ref>0?"+":"")+fmt(st.ref)+"%"],[tx("perOre"),f1(barMult(st),2)+"x",1]]],
    [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],[tx("cphEst"),fmt(estRunCoin(st,typDeath(st)))],["Twisted Tools",ttVerdict().t,1]]],
-   [tx("gSnow"),[[tx("falls"),fmt(sn.falls)+tx("perHour")],[tx("catchL"),f1(sn.catchR*100)+"%"+(sn.ac<1?" ("+tx("auto")+" "+f1(sn.ac*100)+"%)":"")],["Normal",f1((1-sn.gc)*100,2)+"%"],["Golden",f1(sn.gc*(1-sn.rc)*100,2)+"% · "+sn.Gm+"x"],["Rainbow",f1(sn.rc*100)+"% ("+tx("eff")+" "+f1(sn.gc*sn.rc*100,2)+"%) · "+(sn.Gm*sn.R)+"x"],[tx("avgFlake"),f1(sn.ev,2)],[tx("hourly"),fmt(sn.perH),1],[tx("daily"),fmt(sn.perH*24),1]]]];
+   [tx("gSnow"),[[tx("falls"),fmt(sn.falls)+tx("perHour")],[tx("catchL"),f1(sn.catchR*100)+"%"+(sn.ac<1?" ("+tx("auto")+" "+f1(sn.ac*100)+"%)":"")],["Normal",f1((1-sn.gc)*100,2)+"%"],["Golden",f1(sn.gc*(1-sn.rc)*100,2)+"% · "+sn.Gm+"x"],["Rainbow",f1(sn.rc*100)+"% ("+tx("eff")+" "+f1(sn.gc*sn.rc*100,2)+"%) · "+(sn.Gm*sn.R)+"x"],[tx("avgFlake"),f1(sn.ev,2)],[tx("hourly"),fmt(sn.perH*SFK)+(SFK!==1?" · "+tx("sfMeasTag"):""),1],[tx("daily"),fmt(sn.perH*SFK*24),1]]]];
   $("stats").innerHTML=g.map(([t,rs])=>`<div class="sg"><h3>${esc(t)}</h3>${rs.map(r=>row(r[0],r[1],r[2])).join("")}</div>`).join("");
-  $("statsum").textContent=tx("statSum",fmt(st.atk),fmt(st.hp),fmt(sn.perH));
+  $("statsum").textContent=tx("statSum",fmt(st.atk),fmt(st.hp),fmt(sn.perH*SFK));
 }
 function renderOverview(st){const o=$("overview");if(!o)return;
   const m=mcGet(st),r=simGet(),T=TGT(),best=S.wave,p=pace(),end=+new Date(S.end),now=Date.now(),loc=LANG==="tr"?"tr-TR":"en-US";
@@ -826,7 +828,8 @@ function renderOverview(st){const o=$("overview");if(!o)return;
   ${tile(tx("ovLeft"),tx("ovDays",Math.floor(left/864e5),Math.floor(left%864e5/36e5)),tx("ovEnds",dt(end)))}
   ${tile(tx("ovPace"),p?f1(p.perDay,0):"—",p?tx("ovPerDay")+" · "+tx(p.src==="u"?"ovPaceU":"ovPaceM")+(best<T?" · "+tx("ovPaceEta",T,df(p.eta)):""):tx("ovPaceNeed"),""," wide")}
   </div>`}
-function render(){
+function render(){{const m=sfMeas();SFK=m?Math.min(5,Math.max(.2,m.r/Math.max(1,snowInfo(S.lv).perH))):1}
+
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
   {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}{const o=$("paceOut");if(o){const p=pace(),r=simGet(),df=t=>new Date(t).toLocaleDateString(LANG==="tr"?"tr-TR":"en-US",{day:"numeric",month:"long"}),parts=[];
