@@ -56,6 +56,27 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
   <div class="tops"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div><div class="seg" role="group" aria-label="Run type"><button type="button" data-mode="normal" data-i18n="firstRun">First run</button><button type="button" data-mode="corr">Corrupted</button></div></div>
 </header>
 
+<style>
+.ov{background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.ov h2{font-size:22px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ov h2 small{font:600 13px Inter,system-ui,sans-serif;color:var(--mute)}
+.ovbar{position:relative;height:14px;background:var(--deep);border-radius:7px;margin:10px 0 8px}
+.ovbar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:7px}
+.ovbar .mk{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--deep)}
+.ovleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.ovleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.ovt{background:var(--deep);border-radius:10px;padding:10px 12px}
+.ovt span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ovt b{display:block;font:700 26px/1.15 "Pixelify Sans",Inter,sans-serif;color:var(--gold);margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.ovt em{display:block;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--mute)}
+.ovt .chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;text-transform:none;letter-spacing:0}
+.ovt b{white-space:nowrap;font-size:clamp(21px,6.2vw,26px)}
+@media (max-width:560px){.ovt.wide{grid-column:1/-1}}
+.ovt .chip.ok{background:#21b04f33;color:#7be29b}.ovt .chip.bad{background:#b3263a66;color:#ffc2ca}
+</style>
+<section class="ov" id="overview" aria-live="polite"></section>
+
 <details class="box" id="setup">
   <summary><span data-i18n="mySetup">My status</span><span class="note" style="margin:0;font-weight:400" id="setsum"></span></summary>
   <div class="body">
@@ -265,7 +286,7 @@ openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmel
 paceNeed:["Update your best wave whenever it goes up. After a few hours the page works out your pace, or type your waves per day above.","En iyi dalgan arttıkça güncelle. Birkaç saat sonra sayfa hızını kendisi hesaplar; istersen yukarıya günde kaç dalga ilerlediğini yaz."],
 paceTxt:[(t,d,dt,n)=>"Pace: about "+d+" waves a day. Wave "+t+" around "+dt+" ("+n+" days).",(t,d,dt,n)=>"Hız: günde yaklaşık "+d+" dalga. Dalga "+t+"'e "+dt+" civarı ("+n+" gün)."],
 paceOn:["Income upgrades are rated until the estimated date.","Gelir yükseltmeleri tahmini tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],firstRunNote:["First run: the goal is to reach wave 100 once and start Corruption, since only Snowflake Auto Catch and Gem Bar carry over. Combat suggestions aim for a lucky run, so dodge, lifesteal and crit chance count for more.","İlk run: amaç dalga 100'ü bir kez görüp Corruption'a geçmek; sonraya sadece Snowflake Auto Catch ve Gem Bar aktarılıyor. Savaş önerileri şanslı bir run'ı hedefliyor, bu yüzden dodge, lifesteal ve kritik şansı daha değerli."],barMeasH:["Measure bar income","Bar gelirini ölç"],barMeasNote:["Write the time and your bar counts twice, without spending bars in between. Use the refined bars (Bauble Bar, Cookie Bar…), not the ore: the Refinery turns ore into bars, so ore counts drop on their own. The first row is the first reading, the second row the later one.","Saati ve bar sayılarını iki kez yaz; arada bar harcama. Cevheri değil, rafineriden çıkan barları yaz (Bauble Bar, Cookie Bar…): rafineri cevheri bara çevirdiği için cevher sayısı kendiliğinden düşer. Üstteki satır ilk ölçüm, alttaki sonraki ölçüm."],
-barMeasured:[x=>"Bars per hour: "+x,x=>"Saatlik bar: "+x],cphEst:["Coins / hour (estimate, active play)","Coin / saat (tahmin, aktif oyun)"],
+barMeasured:[x=>"Bars per hour: "+x,x=>"Saatlik bar: "+x],cphEst:["Coins / hour (estimate, a whole run from wave 1)","Coin / saat (tahmin, 1. dalgadan başlayan bütün run)"],
 simCoinEst:["Coin income is estimated from enemy coin drops; measuring it makes this more accurate.","Coin geliri düşmanların düşürdüğü coin'den tahmin ediliyor; ölçersen daha doğru olur."],
 simBarNo:["Bar purchases are left out until you measure bar income.","Bar gelirini ölçene kadar bar alımları simülasyona katılmıyor."],
 simBusy:["Simulating your progress…","İlerlemen simüle ediliyor…"],
@@ -301,7 +322,13 @@ tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini �
 tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
 gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
 chance:["chance","şans"],cap:[" (cap)"," (sınır)"],eAtk:["Enemy attack","Düşman saldırısı"],eCd:["Enemy crit damage","Düşman kritik hasarı"],eArm:["Enemy armor","Düşman zırhı"],eAt:["Enemy attack time","Düşman saldırı süresi"],
-dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],maxWave:["Estimated max wave (average run)","Tahmini ulaşılabilecek dalga (ortalama run)"],mcBusy:["calculating…","hesaplanıyor…"],mcRange:["Typical death wave (80% of runs)","Tipik ölüm dalgası (runların %80'i)"],
+dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],ovH:["Overview","Özet"],ovAvg:["Average run","Ortalama run"],ovLucky:["Lucky run","Şanslı run"],ovLegBest:["Best wave","En iyi dalga"],
+ovRange:[(a,b)=>"8 in 10 runs end at "+a+"–"+b,(a,b)=>"10 run'dan 8'i "+a+"–"+b+" arası biter"],ovLuckySub:["1 run in 10 gets past this","10 run'dan 1'i bunu geçer"],
+ovFinish:[t=>"Wave "+t+" estimate",t=>"Dalga "+t+" tahmini"],ovBetween:[(a,b)=>"between "+a+" and "+b,(a,b)=>a+" ile "+b+" arası"],ovInTime:["before the event ends","etkinlik bitmeden"],ovLate:["after the event ends","etkinlik bittikten sonra"],
+ovDone:["Reached!","Ulaşıldı!"],ovNone:["not reached in the simulation","simülasyonda ulaşılamıyor"],ovLeft:["Event time left","Etkinliğe kalan"],ovEnds:[d=>"ends "+d,d=>"bitiş: "+d],
+ovDays:[(d,h)=>d+"d "+h+"h",(d,h)=>d+" gün "+h+" sa"],ovPace:["Pace","Hız"],ovPerDay:["waves a day","dalga / gün"],ovPaceM:["measured","ölçülen"],ovPaceU:["entered by you","senin girdiğin"],
+ovPaceEta:[(t,d)=>"wave "+t+" at this pace: "+d,(t,d)=>"bu hızla dalga "+t+": "+d],ovPaceNeed:["measured as you update your best wave","en iyi dalganı güncelledikçe ölçülür"],ovBest:[(b,t)=>"best wave "+b+" / "+t,(b,t)=>"en iyi dalga "+b+" / "+t],
+maxWave:["Estimated max wave (average run)","Tahmini ulaşılabilecek dalga (ortalama run)"],mcBusy:["calculating…","hesaplanıyor…"],mcRange:["Typical death wave (80% of runs)","Tipik ölüm dalgası (runların %80'i)"],
 perOre:["Average bars per ore","Cevher başına ortalama bar"],pool:["Coin Income pool","Coin Income havuzu"],cph:["Coins / hour","Coin / saat"],notMeasured:["not measured","ölçülmedi"],
 falls:["Falls","Düşme"],perHour:[" / hour"," / saat"],catchL:["Catch","Yakalama"],auto:["auto","otomatik"],eff:["effective","efektif"],avgFlake:["Average per flake","Tane başına ortalama"],hourly:["Per hour","Saatlik"],daily:["Per day","Günlük"],
 statSum:[(a,h,s)=>"Attack "+a+" · HP "+h+" · "+s+" snowflakes/hour",(a,h,s)=>"Attack "+a+" · HP "+h+" · "+s+" kar tanesi/saat"],
@@ -610,8 +637,12 @@ function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.
   return {rate,perDay:rate*24,eta:t0+Math.max(0,TGT()-cur)/rate*36e5,src}}
 
 /* coin income estimate from enemy coin drops (read from in-game screens at about 1,680% coin bonus) during active play */
-function estCoinRate(st,w){let tN=0;for(const e of EN)tN+=fight(st,e,w)[2];tN/=EN.length;const tB=fight(st,BOSS,w)[2],wt=2.8*(tN+WALK)+.2*(tB+WALK);
-  const k=st.coinPct/1680,perWave=(2.8*257*Math.pow(w/206,1.64)+.2*1209*Math.pow(w/200,1.64))*k;return perWave*3600*(S.mode==="corr"?1.3:1)/Math.max(wt,1)}
+function coinWave(st,w){let tN=0;for(const e of EN)tN+=fight(st,e,w)[2];tN/=EN.length;const tB=fight(st,BOSS,w)[2],wt=2.8*(tN+WALK)+.2*(tB+WALK);
+  const k=st.coinPct/1680;return [(2.8*257*Math.pow(w/206,1.64)+.2*1209*Math.pow(w/200,1.64))*k,Math.max(wt,1)]}
+function estCoinRate(st,w){const [c,t]=coinWave(st,w);return c*3600*(S.mode==="corr"?1.3:1)/t}
+/* a run starts again from wave 1, so the hourly average over a whole run is far below the rate at its last waves */
+function estRunCoin(st,D){let c=0,t=0;const n=Math.max(1,Math.ceil(D/5));for(let i=0;i<n;i++){const [a,b]=coinWave(st,Math.max(1,(i+.5)*D/n));c+=a;t+=b}return c*3600*(S.mode==="corr"?1.3:1)/Math.max(t,1)}
+const typDeath=st=>{const m=mcReady(st);return m?m.mean:deathWave(st)};
 /* ---------- forward simulation to the target wave ---------- */
 function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
   const tgt=o.tgt||TGT(),startW=o.wave??S.wave;if(startW>=tgt)return 0;
@@ -619,16 +650,16 @@ function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
   try{
     S.lv=lv;S.wave=Math.floor(best);
     const st0=compute(lv),D0=deathWave(st0),cal=best/Math.max(D0,1)*calMul,k0=coinV(st0),b0=barV(st0),meas=num(S.coinRate,0),w0=best,br=barRates()||{},H0=o.H0||24*7;
-    const cr0=(meas>0?meas:estCoinRate(st0,w0))*rateMul,curs=["coin","sf",...BARS.filter(k=>br[k]>0)],money={},rho={},nx={};curs.forEach(c=>money[c]=0);
+    const cr0=(meas>0?meas:estRunCoin(st0,Math.min(best,(M0?M0.mean:D0))))*rateMul,curs=["coin","sf",...BARS.filter(k=>br[k]>0)],money={},rho={},nx={};curs.forEach(c=>money[c]=0);
     const pick=(cur,t)=>{const s0=compute(lv),base=deathWave(s0),remH=Math.max(1,H0-t),kc=coinV(s0),kb=barV(s0),sn=snow(lv);let b=null,bc=0;
       for(const u of U){if(u.cur!==cur||(u.flag&&u.flag!=="keep"))continue;const m=u.max[mi()],l=lv[u.id]||0;if(!m||l>=m||!avail(u).ok)continue;
         const c=u.cost[Math.min(l,u.cost.length-1)],l2={...lv,[u.id]:l+1},s2=compute(l2),d=M0?mcLin(M0,s0,s2):deathWave(s2)-base;if(d/c>bc)bc=d/c;
         let v=Math.max(d,0);const dC=coinV(s2)-kc,dB=barV(s2)-kb,dS=u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(l2)/sn):0;
-        if(dC>0&&rho.coin)v+=dC*cr0*(best/w0)*remH*rho.coin*.25;if(dS>0&&rho.sf)v+=dS*sn*remH*rho.sf*.5;if(dB>0)for(const k of BARS)if(br[k]&&rho[k])v+=dB*br[k]*remH*rho[k]*.5;
+        if(dC>0&&rho.coin)v+=dC*cr0*Math.pow(best/w0,meas>0?1:1.64)*remH*rho.coin*.25;if(dS>0&&rho.sf)v+=dS*sn*remH*rho.sf*.5;if(dB>0)for(const k of BARS)if(br[k]&&rho[k])v+=dB*br[k]*remH*rho[k]*.5;
         if(v>1e-9&&(!b||v/c>b.sc))b={id:u.id,c,sc:v/c}}rho[cur]=bc;return b};
     curs.forEach(c=>nx[c]=pick(c,0));curs.forEach(c=>nx[c]=pick(c,0));
     for(let t=1;t<=maxH;t++){
-      const st=compute(lv);money.coin+=cr0*(best/w0)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
+      const st=compute(lv);money.coin+=cr0*Math.pow(best/w0,meas>0?1:1.64)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
       for(const cur of curs){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur,t)}}
       for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")lv.boss=(lv.boss||0)+2*Math.max(0,nb);best=D;S.wave=Math.floor(best)}
       if(best>=tgt)return t}
@@ -771,11 +802,30 @@ function renderStats(st){
   const g=[
    [tx("gCombat"),[["Attack Damage",fmt(st.atk)],["Max Health",fmt(st.hp)],["Armor",fmt(st.armor)],["Accuracy",f1(st.acc)+"%"],["Dodge",f1(st.dodge)+"%"],["Crit Chance",f1(Math.min(st.cc,100))+"%"],["Crit Damage",f1(st.cd,2)+"x"],["Lifesteal",f1(st.lsc)+"% "+tx("chance")+" · "+f1(st.lsa)+"%"],["Health Regen",f1(st.regen)+"/s"],["Attack Time",f1(Math.max(st.at,.4),2)+" s"+(st.at<=.4?tx("cap"):"")],[tx("eAtk"),(st.eatk?"−":"")+fmt(st.eatk)],[tx("eCd"),(st.ecd?"−":"")+f1(st.ecd,2)+"x"],[tx("eArm"),(st.earm?"−":"")+fmt(st.earm)],[tx("eAt"),"+"+f1(st.eat,2)+" s"],[tx("dps"),fmt(cb.dps),1],[tx("heal"),f1(st.regen+cb.heal)+"/s",1],...([...(()=>{const m=mcGet(st),fx=d=>d>=800?"800+":f1(d,1);if(!m)return [[tx(S.mode==="corr"?"maxWave":"maxWaveLucky"),tx("mcBusy"),1]];return S.mode==="corr"?[[tx("maxWave"),fx(m.mean),1],[tx("mcRange"),m.p10+"–"+m.p90]]:[[tx("maxWaveLucky"),fx(m.lucky),1],[tx("maxWaveAvg"),fx(m.mean)],[tx("mcRange"),m.p10+"–"+m.p90]]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),r=h/Math.max(st.hp,1);return [tx("bigHitL",w),fmt(h)+" · "+f1(r*100,0)+"% HP",r>=.5?1:0]})(),[tx("oneShotL"),f1(burstWave(st,1),0)],(()=>{const w=Math.max(1,effW()),[n,x]=bossNext(st,w);return [tx("bossHitsL"),tx("bossHitsV",n,n+1,x)]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),need=2*h-st.hp;return [tx("halfL"),need>0?tx("halfNeed",fmt(Math.ceil(need))):tx("halfOk",f1(Math.max(0,burstWave(st,.5)-w),0)),need>0?1:0]})()])]],
    [tx("gRes"),[["Spawn Time",f1(Math.max(st.spawn,0),2)+" s"],["Max On Field",fmt(st.field)],["Tap Damage",fmt(st.tap)],["Auto Mine",f1(st.am)+"%"],["Golden Chance",f1(st.gch)+"%"],["Golden Multi",f1(st.gmul,2)+"x"],["Refine Speed",(st.ref>0?"+":"")+fmt(st.ref)+"%"],[tx("perOre"),f1(barMult(st),2)+"x",1]]],
-   [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],[tx("cphEst"),fmt(estCoinRate(st,Math.max(1,effW())))],["Twisted Tools",ttVerdict().t,1]]],
+   [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],[tx("cphEst"),fmt(estRunCoin(st,typDeath(st)))],["Twisted Tools",ttVerdict().t,1]]],
    [tx("gSnow"),[[tx("falls"),fmt(sn.falls)+tx("perHour")],[tx("catchL"),f1(sn.catchR*100)+"%"+(sn.ac<1?" ("+tx("auto")+" "+f1(sn.ac*100)+"%)":"")],["Normal",f1((1-sn.gc)*100,2)+"%"],["Golden",f1(sn.gc*(1-sn.rc)*100,2)+"% · "+sn.Gm+"x"],["Rainbow",f1(sn.rc*100)+"% ("+tx("eff")+" "+f1(sn.gc*sn.rc*100,2)+"%) · "+(sn.Gm*sn.R)+"x"],[tx("avgFlake"),f1(sn.ev,2)],[tx("hourly"),fmt(sn.perH),1],[tx("daily"),fmt(sn.perH*24),1]]]];
   $("stats").innerHTML=g.map(([t,rs])=>`<div class="sg"><h3>${esc(t)}</h3>${rs.map(r=>row(r[0],r[1],r[2])).join("")}</div>`).join("");
   $("statsum").textContent=tx("statSum",fmt(st.atk),fmt(st.hp),fmt(sn.perH));
 }
+function renderOverview(st){const o=$("overview");if(!o)return;
+  const m=mcGet(st),r=simGet(),T=TGT(),best=S.wave,p=pace(),end=+new Date(S.end),now=Date.now(),loc=LANG==="tr"?"tr-TR":"en-US";
+  const df=t=>new Date(t).toLocaleDateString(loc,{day:"numeric",month:"short"}),dt=t=>new Date(t).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+  const pc=v=>Math.max(0,Math.min(100,v/T*100)).toFixed(1)+"%",left=Math.max(0,end-now);
+  const tile=(l,b,e,c="",w="")=>`<div class="ovt${w}"><span>${esc(l)}</span><b>${esc(b)}</b><em>${esc(e)}</em>${c}</div>`;
+  let fin;if(best>=T)fin=tile(tx("ovFinish",T),tx("ovDone"),"");
+  else if(r===undefined||!m)fin=tile(tx("ovFinish",T),"…",tx("simBusy"));
+  else if(r&&r.eta)fin=tile(tx("ovFinish",T),df(r.eta),tx("ovBetween",df(r.lo),r.hi?df(r.hi):"?"),`<span class="chip ${r.eta<=end?"ok":"bad"}">${esc(tx(r.eta<=end?"ovInTime":"ovLate"))}</span>`);
+  else fin=tile(tx("ovFinish",T),"—",tx("ovNone"));
+  o.innerHTML=`<h2><span>${esc(tx("ovH"))}</span><small>${esc((S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("ovBest",best,T))}</small></h2>
+  <div class="ovbar" role="img" aria-label="${esc(tx("ovBest",best,T))}"><div class="fill" style="width:${pc(best)}"></div>${m?`<div class="mk" style="left:${pc(m.mean)};background:var(--ink)"></div><div class="mk" style="left:${pc(m.p90)};background:var(--green)"></div>`:""}</div>
+  <div class="ovleg"><span><i style="background:var(--gold)"></i>${esc(tx("ovLegBest"))}</span>${m?`<span><i style="background:var(--ink)"></i>${esc(tx("ovAvg"))}</span><span><i style="background:var(--green)"></i>${esc(tx("ovLucky"))}</span>`:""}</div>
+  <div class="ovg">
+  ${tile(tx("ovAvg"),m?f1(m.mean,0):"…",m?tx("ovRange",m.p10,m.p90):tx("mcBusy"))}
+  ${tile(tx("ovLucky"),m?String(m.p90):"…",m?tx("ovLuckySub"):tx("mcBusy"))}
+  ${fin}
+  ${tile(tx("ovLeft"),tx("ovDays",Math.floor(left/864e5),Math.floor(left%864e5/36e5)),tx("ovEnds",dt(end)))}
+  ${tile(tx("ovPace"),p?f1(p.perDay,0):"—",p?tx("ovPerDay")+" · "+tx(p.src==="u"?"ovPaceU":"ovPaceM")+(best<T?" · "+tx("ovPaceEta",T,df(p.eta)):""):tx("ovPaceNeed"),""," wide")}
+  </div>`}
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
@@ -788,7 +838,7 @@ function render(){
       parts.push(tx(S.goal?"paceOn":"paceOff"))}
     o.textContent=parts.join(" ")}}if($("measOut"))measure();$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
-  const st=compute(S.lv);renderStats(st);
+  const st=compute(S.lv);renderStats(st);renderOverview(st);
   const R=rank(st);
   const curs=CUR.filter(([c])=>U.some(u=>u.cur===c&&u.max[mi()]));
   $("board").innerHTML=curs.map(([c,n])=>{const q=list(c,R),r=q[0];
