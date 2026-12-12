@@ -259,7 +259,13 @@ banner:["Enter your current in-game levels first; suggestions are based on them.
 openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],halfL:["Crit under 50% of HP","Kritik HP'nin %50'sinin altında"],halfNeed:[n=>"needs +"+n+" HP",n=>"+"+n+" HP gerekli"],halfOk:[n=>"yes · ~"+n+" waves of margin",n=>"evet · ~"+n+" dalga pay"],bigHitL:[w=>"Biggest enemy crit (wave "+w+")",w=>"En büyük düşman kritiği (dalga "+w+")"],oneShotL:["One crit kills you at wave","Tek kritiğin seni öldürdüğü dalga"],wpdL:["Waves per day (optional)","Günde kaç dalga (isteğe bağlı)"],goalL:[n=>"Plan until I reach wave "+n,n=>"Dalga "+n+"'e ulaşana kadar planla"],
 paceNeed:["Update your best wave whenever it goes up. After a few hours the page works out your pace, or type your waves per day above.","En iyi dalgan arttıkça güncelle. Birkaç saat sonra sayfa hızını kendisi hesaplar; istersen yukarıya günde kaç dalga ilerlediğini yaz."],
 paceTxt:[(t,d,dt,n)=>"Pace: about "+d+" waves a day. Wave "+t+" around "+dt+" ("+n+" days).",(t,d,dt,n)=>"Hız: günde yaklaşık "+d+" dalga. Dalga "+t+"'e "+dt+" civarı ("+n+" gün)."],
-paceOn:["Income upgrades are rated until then.","Gelir yükseltmeleri o tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],firstRunNote:["First run: the goal is to reach wave 100 once and start Corruption, since only Snowflake Auto Catch and Gem Bar carry over. Combat suggestions aim for a lucky run, so dodge, lifesteal and crit chance count for more.","İlk run: amaç dalga 100'ü bir kez görüp Corruption'a geçmek; sonraya sadece Snowflake Auto Catch ve Gem Bar aktarılıyor. Savaş önerileri şanslı bir run'ı hedefliyor, bu yüzden dodge, lifesteal ve kritik şansı daha değerli."],paceDone100:["You've reached wave 100: start Corruption!","Dalga 100'e ulaştın: Corruption'a başla!"],maxWaveLucky:["Estimated max wave (lucky run)","Tahmini dalga (şanslı run)"],maxWaveAvg:["Estimated max wave (average run)","Tahmini dalga (ortalama run)"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
+paceOn:["Income upgrades are rated until the estimated date.","Gelir yükseltmeleri tahmini tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],firstRunNote:["First run: the goal is to reach wave 100 once and start Corruption, since only Snowflake Auto Catch and Gem Bar carry over. Combat suggestions aim for a lucky run, so dodge, lifesteal and crit chance count for more.","İlk run: amaç dalga 100'ü bir kez görüp Corruption'a geçmek; sonraya sadece Snowflake Auto Catch ve Gem Bar aktarılıyor. Savaş önerileri şanslı bir run'ı hedefliyor, bu yüzden dodge, lifesteal ve kritik şansı daha değerli."],simBusy:["Simulating your progress…","İlerlemen simüle ediliyor…"],
+simTxt:[(t,d,a,b)=>"Simulation: wave "+t+" around "+d+" (between "+a+" and "+b+"), if you keep buying the suggested upgrades.",(t,d,a,b)=>"Simülasyon: önerilen alımları yapmaya devam edersen dalga "+t+"'e "+d+" civarı ("+a+" ile "+b+" arası)."],
+simCal:["Adjusted to your real progress.","Gerçek ilerlemene göre ayarlandı."],simNoCal:["It will be adjusted to your real progress once you update your best wave after 6+ hours.","6 saatten sonra en iyi dalganı güncellediğinde gerçek ilerlemene göre ayarlanacak."],
+simNone:[t=>"Simulation: wave "+t+" isn't reached within 40 days at this income.",t=>"Simülasyon: bu gelirle dalga "+t+"'e 40 gün içinde ulaşılmıyor."],
+simCoin:["Measure your coin income above to get a simulated finish date.","Simülasyonla bitiş tarihi görmek için yukarıdan coin gelirini ölç."],
+paceShort:[d=>"Recent pace: about "+d+" waves a day.",d=>"Son hız: günde yaklaşık "+d+" dalga."],
+paceDone100:["You've reached wave 100: start Corruption!","Dalga 100'e ulaştın: Corruption'a başla!"],maxWaveLucky:["Estimated max wave (lucky run)","Tahmini dalga (şanslı run)"],maxWaveAvg:["Estimated max wave (average run)","Tahmini dalga (ortalama run)"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
 bulkNote:["Type the current level of each upgrade (Snowflakes, Training and Refinery screens, plus Your Boons). Leave unknown ones at 0. Pick the run type at the top right; in First run only that mode's upgrades are shown.","Oyundaki her yükseltmenin şu anki seviyesini yaz (Snowflakes, Training, Refinery ekranları ve Your Boons). Bilmediklerini 0 bırak. Run türünü sağ üstten seç; İlk run'da yalnızca o modda olan yükseltmeler görünür."],
 statsTitle:["My stats","İstatistiklerim"],calSum:["Different from the game? Fix it","Oyundaki değer farklı mı? Düzelt"],
 calNote:["Type the value shown on the Fight screen; the page adjusts its base value and uses it from then on. Empty fields are left as they are.","Fight ekranındaki değeri yaz; sayfa taban değeri buna göre ayarlar ve sonraki hesapları bununla yapar. Boş bırakılan alanlar değişmez."],
@@ -442,7 +448,7 @@ b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coi
 t_vit:49,t_str:20,t_swi:20,t_tou:15,t_pro:25,t_kee:15,t_pre:25,t_elf:15,t_shi:10,t_shr:10,t_fer:25,t_foo:20,t_blo:15,t_wea:15,t_gol:1,t_exe:1,t_gar:15,t_dow:10,t_rec:20,t_ice:10,t_qs:15,t_fb:5,t_lb:13,t_eoc:14,t_bb:5,t_bk:6,t_ps:5,t_lee:5,t_kra:4,t_twi:9,t_yul:4,
 bo_gri:4,bo_emb:8,bo_bel:3,bo_luc:5,bo_whe:5,bo_iro:5,bo_haw:5,bo_fro:3,bo_qui:3,bo_hel:3,bo_dee:3,bo_exe:3,bo_eve:3,bo_gia:3,bo_frb:3,bo_tit:2,bo_dra:2,bo_sno:1,bo_sto:1,bo_kin:1,ge_atk:5,bu_jin:18,bu_coa:17}};
 const MDEF={t1:"",c1:"",t2:"",c2:""};
-const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:""});
+const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:"",snaps:[]});
 /* ---------- state ---------- */
 const LS="xmas-planner-v1";
 /* ---------- sync config: fill these two to enable cross-device sync (Supabase) ---------- */
@@ -472,9 +478,9 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
   if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);
-  s.wh=Array.isArray(o.wh)?o.wh.filter(x=>Array.isArray(x)&&x.length===2&&isFinite(x[0])&&isFinite(x[1])).map(([a,b])=>[+a,Math.round(+b)]).slice(-40):[];s.goal=o.goal!==false;s.wpd=o.wpd===""||o.wpd==null?"":String(Math.max(0,num(o.wpd,0)));return s}
+  s.wh=Array.isArray(o.wh)?o.wh.filter(x=>Array.isArray(x)&&x.length===2&&isFinite(x[0])&&isFinite(x[1])).map(([a,b])=>[+a,Math.round(+b)]).slice(-40):[];s.goal=o.goal!==false;s.snaps=Array.isArray(o.snaps)?o.snaps.filter(x=>x&&isFinite(x.t)&&isFinite(x.w)&&x.lv&&typeof x.lv==="object").map(x=>({t:+x.t,w:Math.round(+x.w),lv:Object.fromEntries(Object.entries(x.lv).filter(([k,v])=>byId[k]&&isFinite(v)).map(([k,v])=>[k,Math.max(0,Math.round(+v))]))})).slice(-2):[];s.wpd=o.wpd===""||o.wpd==null?"":String(Math.max(0,num(o.wpd,0)));return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
-if(S.wave>0&&!S.wh.length)S.wh.push([Date.now(),S.wave]);
+if(S.wave>0&&!S.wh.length)S.wh.push([Date.now(),S.wave]);if(S.wave>0&&!S.snaps.length)S.snaps.push({t:Date.now(),w:S.wave,lv:{...S.lv}});
 let lastTap={id:null,t:0},hideMax=false;try{hideMax=localStorage.getItem("xmas-hide-max")==="1"}catch(e){}
 let cur="sf",sel=null,writing=false,again=false,saveT=null,online=false,pending=false,undoSnap=null,toastT=null;
 const L=id=>S.lv[id]||0;
@@ -521,13 +527,46 @@ function snowInfo(lv){const gc=Math.min(.02*(lv.sf_gc||0),1),rc=Math.min(.01*(lv
   return {gc,rc,Gm,R,ev,ac,catchR,falls,perH:falls*catchR*ev}}
 const snow=lv=>snowInfo(lv).perH;
 const TGT=()=>S.mode==="corr"?500:100;
-function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.filter(x=>x[0]>now-4*864e5);
+function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.filter(x=>x[0]>now-36*36e5);
   if(w.length>=2){const a=w[0],b=w[w.length-1],h=(b[0]-a[0])/36e5;if(h>=2&&b[1]>a[1]){rate=(b[1]-a[1])/h;src="m"}}
   if(user&&S.wpd!==""&&+S.wpd>0){rate=+S.wpd/24;src="u"}
   if(!rate)return null;const last=S.wh.length?S.wh[S.wh.length-1]:[now,S.wave],cur=Math.max(S.wave,last[1]),t0=src==="u"?now:last[0];
   return {rate,perDay:rate*24,eta:t0+Math.max(0,TGT()-cur)/rate*36e5,src}}
-function hoursLeft(){const e=+new Date(S.end),now=Date.now();let t=e;if(S.mode==="corr"&&S.goal){if(S.wave>=500)t=now;else{const p=pace();if(p)t=Math.min(e,p.eta)}}return Math.max(1,(t-now)/36e5)}
-function logWave(){if(!S.wave)return;const now=Date.now(),l=S.wh[S.wh.length-1];if(l&&now-l[0]<18e5&&S.wh.length>1){l[0]=now;l[1]=S.wave}else if(!l||l[1]!==S.wave)S.wh.push([now,S.wave]);S.wh=S.wh.slice(-40)}
+
+/* ---------- forward simulation to the target wave ---------- */
+function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
+  const tgt=o.tgt||TGT(),startW=o.wave??S.wave;if(startW>=tgt)return 0;
+  const lv0=S.lv,w0s=S.wave,lv={...(o.lv||S.lv)};let best=Math.max(1,startW);
+  try{
+    S.lv=lv;S.wave=Math.floor(best);
+    const st0=compute(lv),D0=deathWave(st0),cal=best/Math.max(D0,1)*calMul,k0=coinV(st0),cr0=num(S.coinRate,0)*rateMul,w0=best;
+    const money={coin:0,sf:0},pick=cur=>{const base=deathWave(compute(lv));let b=null;
+      for(const u of U){if(u.cur!==cur||u.flag)continue;const m=u.max[mi()],l=lv[u.id]||0;if(!m||l>=m||!avail(u).ok)continue;
+        const c=u.cost[Math.min(l,u.cost.length-1)],d=deathWave(compute({...lv,[u.id]:l+1}))-base;if(d>1e-6&&(!b||d/c>b.sc))b={id:u.id,c,sc:d/c}}return b};
+    const nx={coin:cr0>0?pick("coin"):null,sf:pick("sf")};
+    for(let t=1;t<=maxH;t++){
+      const st=compute(lv);money.coin+=cr0*(best/w0)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);
+      for(const cur of ["coin","sf"]){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur)}}
+      for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")lv.boss=(lv.boss||0)+2*Math.max(0,nb);best=D;S.wave=Math.floor(best)}
+      if(best>=tgt)return t}
+    return null}
+  finally{S.lv=lv0;S.wave=w0s}}
+let simC={key:"",res:null,busy:false};
+function simKey(){return JSON.stringify([S.mode,S.wave,S.lv,S.coinRate,S.base,S.snaps.map(x=>x.t)])}
+function simCalib(){const now=Date.now(),sn=S.snaps.filter(x=>x.w<S.wave&&now-x.t>=6*36e5)[0];if(!sn)return null;
+  const h=simFinish(1,1,{lv:sn.lv,wave:sn.w,tgt:S.wave,maxH:24*20});if(!h)return null;
+  return {f:Math.min(4,Math.max(.5,(now-sn.t)/36e5/h)),since:sn.t}}
+function simGet(){const k=simKey();if(simC.key===k)return simC.res;if(!(num(S.coinRate,0)>0)){simC={key:k,res:{nocoin:true},busy:false};return simC.res}
+  if(!simC.busy){simC.busy=true;const steps=[()=>simFinish(1,1),()=>simCalib(),()=>simFinish(1.25,1.03),()=>simFinish(.75,.97)],out=[];
+    const go=i=>setTimeout(()=>{let v=null;try{v=steps[i]()}catch(e){}out.push(v);
+      if(i+1<steps.length&&out[0]!=null)return go(i+1);
+      const [mid,cal,lo,hi]=out,f=cal?cal.f:1,now=Date.now(),eta=h=>h==null?null:now+h*f*36e5;
+      simC={key:k,res:mid==null?{mid:null}:{eta:eta(mid),lo:eta(lo??mid),hi:eta(hi),cal},busy:false};render()},40);
+    go(0)}
+  return simC.key===k?simC.res:undefined}
+function goalEta(){const r=simC.key===simKey()?simC.res:null;if(r&&r.eta&&!(S.wpd!==""&&+S.wpd>0))return r.eta;const p=pace();return p?p.eta:null}
+function hoursLeft(){const e=+new Date(S.end),now=Date.now();let t=e;if(S.mode==="corr"&&S.goal){if(S.wave>=500)t=now;else{const g=goalEta();if(g)t=Math.min(e,g)}}return Math.max(1,(t-now)/36e5)}
+function logWave(){if(!S.wave)return;{const n=Date.now(),l=S.snaps[S.snaps.length-1];if(!l||n-l.t>=12*36e5){S.snaps.push({t:n,w:S.wave,lv:{...S.lv}});S.snaps=S.snaps.slice(-2)}}const now=Date.now(),l=S.wh[S.wh.length-1];if(l&&now-l[0]<18e5&&S.wh.length>1){l[0]=now;l[1]=S.wave}else if(!l||l[1]!==S.wave)S.wh.push([now,S.wave]);S.wh=S.wh.slice(-40)}
 const PICK={normal:["t_gol","t_ber"],corr:["t_gol","t_exe"]};
 const picked=id=>PICK[S.mode==="corr"?"corr":"normal"].includes(id);
 const offPick=u=>!!(u.excl&&picked(u.excl)&&!picked(u.id));
@@ -543,7 +582,7 @@ function avail(u){const m=mi(),lvl=L(u.id);
   return {ok:true}}
 const costOf=u=>u.cost[Math.min(L(u.id),u.cost.length-1)];
 function rank(st0){
-  const H=hoursLeft(),run=S.mode==="corr"?H:(()=>{if(S.wave>=100)return 1;const p=S.goal?pace():null;return Math.min(H,p?Math.max(1,(p.eta-Date.now())/36e5):Math.max(S.corrDays,.5)*24)})();
+  const H=hoursLeft(),run=S.mode==="corr"?H:(()=>{if(S.wave>=100)return 1;const g=S.goal?goalEta():null;return Math.min(H,g?Math.max(1,(g-Date.now())/36e5):Math.max(S.corrDays,.5)*24)})();
   const p0=deathWave(st0),k0=coinV(st0),b0=barV(st0),sn0=snow(S.lv);
   const out={};CUR.forEach(([c])=>out[c]=[]);const rho={};
   for(const u of U){if(u.flag==="info")continue;const a=avail(u);if(!a.ok)continue;const c=costOf(u);
@@ -650,7 +689,14 @@ function renderStats(st){
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
-  {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}{const o=$("paceOut");if(o){const p=pace();o.textContent=S.wave>=TGT()?tx(S.mode==="corr"?"paceDone":"paceDone100"):!p?tx("paceNeed"):tx("paceTxt",TGT(),f1(p.perDay,0),new Date(p.eta).toLocaleDateString(LANG==="tr"?"tr-TR":"en-US",{day:"numeric",month:"long"}),f1(Math.max(0,(p.eta-Date.now())/864e5),1))+" "+tx(S.goal&&(S.mode==="normal"||p.eta<+new Date(S.end))?"paceOn":"paceOff")}}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
+  {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}{const o=$("paceOut");if(o){const p=pace(),r=simGet(),df=t=>new Date(t).toLocaleDateString(LANG==="tr"?"tr-TR":"en-US",{day:"numeric",month:"long"}),parts=[];
+    if(S.wave>=TGT())parts.push(tx(S.mode==="corr"?"paceDone":"paceDone100"));
+    else{if(r===undefined)parts.push(tx("simBusy"));else if(r&&r.eta)parts.push(tx("simTxt",TGT(),df(r.eta),df(r.lo),r.hi?df(r.hi):"?")+" "+tx(r.cal?"simCal":"simNoCal"));
+      else if(r&&r.mid===null)parts.push(tx("simNone",TGT()));
+      if(r&&r.nocoin)parts.push(tx("simCoin"));
+      if(p)parts.push(tx("paceShort",f1(p.perDay,0)));else parts.push(tx("paceNeed"));
+      parts.push(tx(S.goal?"paceOn":"paceOff"))}
+    o.textContent=parts.join(" ")}}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
@@ -755,7 +801,7 @@ document.addEventListener("click",e=>{
       undoSnap=snap();code=c;try{localStorage.setItem(LSC,code)}catch(e){}S=clean(r.s);localAt=+r.at||0;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}
       renderSync();renderFields();renderBulk();render();status("sSynced");$("toastmsg").textContent=tx("codeLoaded");$("toast").hidden=false}).catch(()=>{m.textContent=tx("netErr")});return}
   if(t.id==="undo"){if(undoSnap){S=clean(JSON.parse(undoSnap));undoSnap=null;renderFields();render();persist()}$("toast").hidden=true;return}
-  if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;S.wh=[];renderFields();changed(tx("corrStarted"))});
+  if(t.id==="doCorr")return arm(t,tx("corrBtn"),()=>{undoSnap=snap();const keep={};for(const k in S.lv){const u=byId[k];if(u.keep||k.startsWith("ge_"))keep[k]=S.lv[k]}S.lv=keep;S.skip={};S.mode="corr";S.wave=0;S.wh=[];S.snaps=[];renderFields();changed(tx("corrStarted"))});
   if(t.id==="preset")return arm(t,tx("preset"),()=>{undoSnap=snap();const p=clean({...PRESET,base:{...S.base,coinB:0},end:S.end,coinRate:S.coinRate,m:S.m});S=p;renderFields();changed(tx("presetT"))});
   if(t.id==="toggleMax"){hideMax=!hideMax;try{localStorage.setItem("xmas-hide-max",hideMax?"1":"0")}catch(e){}render();return}
   if(t.id==="openBulk"){$("levels").scrollIntoView({behavior:"smooth",block:"start"});return}
