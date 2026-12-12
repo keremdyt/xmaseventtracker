@@ -287,7 +287,7 @@ wWave:[n=>"Unlocks at wave "+n,n=>"Dalga "+n+"'te açılır"],wReq:[l=>"Requires
 kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
 kCoin:["Coin income","Coin geliri"],kBar:["Bar income","Bar geliri"],kSnow:["Snowflake income","Kar tanesi geliri"],kNow:["Coin income · buy now","Coin geliri · hemen al"],kLater:["Coin income · after defence","Coin geliri · savunmadan sonra"],
 tNa:["Corrupted mode only","Yalnızca Corrupted modda var"],tDone:["All levels bought","Bütün seviyeler alındı"],tLock:["Locked: ","Kilitli: "],tNeed:["Measure coin income first","Önce coin gelirini ölç"],
-tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back in the time left","Alma: kalan sürede kendini ödemez"],
+tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back with enough time to spare","Alma: kalan sürede yeterince kâr ettirmez"],
 tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini öder"],tLater:[d=>"Buy after defence upgrades: pays back in "+d+" days",d=>"Savunma alımlarından sonra al: "+d+" günde öder"],
 tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
 gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
@@ -643,8 +643,8 @@ function ttVerdict(){const u=byId.t_twi;if(!mi())return {k:"na",t:tx("tNa")};
   const a=avail(u);if(!a.ok)return {k:"lock",t:tx("tLock")+a.why};
   const rate=num(S.coinRate,0);if(!rate)return {k:"need",t:tx("tNeed")};
   const c=costOf(u),h=c/(rate*.03/compute(S.lv).pool),d=h/24,lvl=tx("tLvl",L("t_twi")+1,fmt(c));
-  if(h>=hoursLeft())return {k:"skip",d,t:tx("tEnd")+lvl};
-  if(d<4)return {k:"now",d,t:tx("tNow",f1(d))+lvl};
+  const left=hoursLeft();if(h>=.6*left)return {k:"skip",d,t:tx("tEnd")+lvl};
+  if(d<4&&h<.35*left)return {k:"now",d,t:tx("tNow",f1(d))+lvl};
   if(d<8)return {k:"later",d,t:tx("tLater",f1(d))+lvl};
   return {k:"skip",d,t:tx("tSkip",f1(d))+lvl}}
 
@@ -699,7 +699,7 @@ function render(){
       if(r&&r.nocoin)parts.push(tx("simCoin"));
       if(p)parts.push(tx("paceShort",f1(p.perDay,0)));else parts.push(tx("paceNeed"));
       parts.push(tx(S.goal?"paceOn":"paceOff"))}
-    o.textContent=parts.join(" ")}}$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
+    o.textContent=parts.join(" ")}}if($("measOut"))measure();$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
   $("setsum").textContent=(S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("wave")+" "+S.wave;
   const st=compute(S.lv);renderStats(st);
   const R=rank(st);
