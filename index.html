@@ -360,7 +360,7 @@ wPick:[n=>"Fixed pick is "+n,n=>"Kesin seçim: "+n],kPick:["Fixed pick · buy it
 start:["Start","Başlangıç"],lockedW:["Locked","Kilitli"],waveN:[n=>"Wave "+n,n=>"Dalga "+n],lockedT:["locked","kilitli"],pairNote:["choose one of each pair","her çiftten birini seç"],
 treeNote:["Laid out like the in-game Training tree. Tap an upgrade to open its controls, double-tap to add a level. Numbered badges show the next buys; orange frames are the fixed picks (Golden Touch and Berserker before Corruption, Golden Touch and Executioner after).","Oyundaki Training ağacıyla aynı düzende. Bir yükseltmeye dokununca kontroller açılır, çift dokununca bir seviye eklenir. Numaralı rozetler sıradaki alımları gösterir; turuncu çerçeveler kesin seçimler (Corruption'dan önce Golden Touch ve Berserker, sonra Golden Touch ve Executioner)."]};
 const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
-const NM_TR={sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
+const NM_TR={ge_boon:"Gem Bar · Boon aç",ge_atk:"Gem Bar · Attack Damage +5",ge_hp:"Gem Bar · Max Health +15",ge_coin:"Gem Bar · Coin Income +%20",ge_ls:"Gem Bar · Lifesteal şansı +%0,3",ge_sp:"Gem Bar · Kaynak doğma hızı +%3",ge_auto:"Gem Bar · Otomatik Gem Bar rafinesi",ge_hpm:"Gem Bar · Max Health x1,1",ge_coinm:"Gem Bar · Coin Income x1,05",sf_ball:"Snowball: her 10 tanede 2x hasar",sf_bliz:"Blizzard: %0,5 şansla 10 tane",boss:"Boon'lar dolduktan sonraki boss ödülü (+2 Attack, +5 Health)",bu_jin:"Jingle Bug · Coin Income +%5 / seviye",bu_coa:"Coal Sprite · Golden Resource Chance +%0,5 / seviye"};
 const nm=u=>LANG==="tr"&&NM_TR[u.id]?NM_TR[u.id]:u.name;
 let stKey="saving";
 function applyStatic(){document.documentElement.lang=LANG;document.title=tx("title");
@@ -372,7 +372,7 @@ function applyStatic(){document.documentElement.lang=LANG;document.title=tx("tit
 const G=(b,r,n)=>Array.from({length:n},(_,i)=>Math.round(b*r**i));
 const T=(id,name,eff,max,cost,wave,req,extra)=>Object.assign({id,cur:"coin",name,eff,max,cost:typeof cost==="number"?[cost]:cost,wave,req},extra||{});
 const B=(cur,id,name,eff,max,cost,extra)=>Object.assign({id,cur,name,eff,max,cost,wave:0},extra||{});
-const X=(cur,id,name,eff,max)=>({id,cur,name,eff,max:[max,max],cost:[0],wave:0,flag:"info"});
+const X=(cur,id,name,eff,max)=>({id,cur,name,eff,max:Array.isArray(max)?max:[max,max],cost:[0],wave:0,flag:"info"});
 const U=[
 B("sf","sf_atk","Attack Damage +2",[["atk","+",2]],[20,30],[600,840,1176,1646,2305,3227,4518,6325,8855,12397,17355,24297,34016,47623,66672,93341,131e3,183e3,256e3,359e3,502e3,703e3,984e3,138e4,193e4,27e5,378e4,529e4,741e4,104e5]),
 B("sf","sf_tap","Resource Tap Damage +1",[["tap","+",1]],[10,30],G(100,1.4,30),{flag:"zero"}),
@@ -472,9 +472,12 @@ X("boon","bo_dra","Dragon Heart · Health +60, Regen +1/s",[["hp","+",60],["rege
 X("boon","bo_sto","Storm Blade · Attack Time -0.3s",[["at","+",-.3]],1),X("boon","bo_kin","King's Ransom · Coin 1.20x, Refine +25%",[["coinM","*",1.2],["ref","+",25]],1),
 X("boon","boss","Boss reward after boons are maxed (+2 Attack, +5 Health)",[["atk","+",2],["hp","+",5]],400),
 /* gem bar + buddies (info only) */
-X("extra","ge_atk","Gem Bar · Attack Damage +5",[["atk","+",5]],15),X("extra","ge_hp","Gem Bar · Max Health +15",[["hp","+",15]],15),
-X("extra","ge_coin","Gem Bar · Coin Income +20%",[["coinB","+",20]],15),X("extra","ge_hpm","Gem Bar · Max Health x1.1",[["hp","*",1.1]],10),
-X("extra","ge_coinm","Gem Bar · Coin Income x1.05",[["coinX","+",.05]],10),
+/* levels per run type [first run, Corrupted], from the wiki's Events and Corrupted Mode pages */
+X("extra","ge_boon","Gem Bar · Unlock a Boon",[],[5,10]),
+X("extra","ge_atk","Gem Bar · Attack Damage +5",[["atk","+",5]],[10,15]),X("extra","ge_hp","Gem Bar · Max Health +15",[["hp","+",15]],[10,15]),
+X("extra","ge_coin","Gem Bar · Coin Income +20%",[["coinB","+",20]],[5,10]),X("extra","ge_ls","Gem Bar · Lifesteal Chance +0.3%",[["lsc","+",.3]],[15,15]),
+X("extra","ge_sp","Gem Bar · Resource Spawn Rate +3%",[["spawn","*",.97]],[10,10]),X("extra","ge_auto","Gem Bar · Auto Gem Bar Refining",[],[1,1]),
+X("extra","ge_hpm","Gem Bar · Max Health x1.1",[["hp","*",1.1]],[0,5]),X("extra","ge_coinm","Gem Bar · Coin Income x1.05",[["coinX","+",.05]],[0,10]),
 X("extra","bu_jin","Jingle Bug · Coin Income +5% per level",[["coinB","+",5]],20),X("extra","bu_coa","Coal Sprite · Golden Resource Chance +0.5% per level",[["gch","+",.5]],20)
 ];
 const CUR=[["sf","Snowflake"],["coin","Coin"],["bauble","Bauble"],["cookie","Cookie"],["ging","Gingerbread"],["sleigh","Sleigh Bell"],["holly","Holly"]];
