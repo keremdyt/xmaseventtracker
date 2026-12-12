@@ -65,6 +65,10 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
     <p class="note" data-i18n="measureNote"></p>
     <div class="fields" id="fMeas"></div>
     <p class="note" id="measOut" style="margin-top:8px"></p>
+    <h3 style="font-size:16px;color:var(--gold);margin:16px 0 4px" data-i18n="barMeasH"></h3>
+    <p class="note" data-i18n="barMeasNote"></p>
+    <div id="fBar"></div>
+    <p class="note" id="barOut" style="margin-top:8px"></p>
     <div id="corrBox"></div>
     <h3 style="font-size:16px;color:var(--gold);margin:16px 0 4px" data-i18n="syncH"></h3>
     <div id="syncBox"></div>
@@ -141,6 +145,7 @@ h2{font-size:22px;margin:14px 0 6px}
 .lvhead{display:flex;align-items:center;gap:10px;justify-content:space-between}.lvhead h2{margin-bottom:6px}
 .mtog{background:var(--deep);border:2px solid var(--line);color:var(--mute);border-radius:8px;min-height:40px;padding:0 12px;font:600 13px Inter;cursor:pointer;white-space:nowrap}.mtog[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.mtog[hidden]{display:none}
 #credit a{color:var(--gold)}
+.bgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:6px}.bcol{display:flex;flex-direction:column;gap:4px}.bcol b{font-size:12px;color:var(--mute)}.bcol input{width:100%;min-height:40px;background:var(--deep);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:6px 8px;font:16px Inter}
 .starthere{background:var(--gold);color:#2a1d4f;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.starthere[hidden]{display:none}.starthere b{font-size:16px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:10px}
 .tab{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;min-height:44px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}
@@ -259,7 +264,11 @@ banner:["Enter your current in-game levels first; suggestions are based on them.
 openBulk:["Enter my levels","Seviyelerimi gir"],levelsH:["Upgrades","Yükseltmeler"],bossHitsL:["Boss hits you per fight","Boss'un sana vurduğu sayı"],bossHitsV:[(n,m,x)=>n+(x?" · "+m+" from wave "+x:""),(n,m,x)=>n+(x?" · dalga "+x+"'ten itibaren "+m:"")],halfL:["Crit under 50% of HP","Kritik HP'nin %50'sinin altında"],halfNeed:[n=>"needs +"+n+" HP",n=>"+"+n+" HP gerekli"],halfOk:[n=>"yes · ~"+n+" waves of margin",n=>"evet · ~"+n+" dalga pay"],bigHitL:[w=>"Biggest enemy crit (wave "+w+")",w=>"En büyük düşman kritiği (dalga "+w+")"],oneShotL:["One crit kills you at wave","Tek kritiğin seni öldürdüğü dalga"],wpdL:["Waves per day (optional)","Günde kaç dalga (isteğe bağlı)"],goalL:[n=>"Plan until I reach wave "+n,n=>"Dalga "+n+"'e ulaşana kadar planla"],
 paceNeed:["Update your best wave whenever it goes up. After a few hours the page works out your pace, or type your waves per day above.","En iyi dalgan arttıkça güncelle. Birkaç saat sonra sayfa hızını kendisi hesaplar; istersen yukarıya günde kaç dalga ilerlediğini yaz."],
 paceTxt:[(t,d,dt,n)=>"Pace: about "+d+" waves a day. Wave "+t+" around "+dt+" ("+n+" days).",(t,d,dt,n)=>"Hız: günde yaklaşık "+d+" dalga. Dalga "+t+"'e "+dt+" civarı ("+n+" gün)."],
-paceOn:["Income upgrades are rated until the estimated date.","Gelir yükseltmeleri tahmini tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],firstRunNote:["First run: the goal is to reach wave 100 once and start Corruption, since only Snowflake Auto Catch and Gem Bar carry over. Combat suggestions aim for a lucky run, so dodge, lifesteal and crit chance count for more.","İlk run: amaç dalga 100'ü bir kez görüp Corruption'a geçmek; sonraya sadece Snowflake Auto Catch ve Gem Bar aktarılıyor. Savaş önerileri şanslı bir run'ı hedefliyor, bu yüzden dodge, lifesteal ve kritik şansı daha değerli."],simBusy:["Simulating your progress…","İlerlemen simüle ediliyor…"],
+paceOn:["Income upgrades are rated until the estimated date.","Gelir yükseltmeleri tahmini tarihe kadar değerlendiriliyor."],paceOff:["Income upgrades are rated until the event end.","Gelir yükseltmeleri etkinlik sonuna kadar değerlendiriliyor."],paceDone:["You've reached wave 500!","Dalga 500'e ulaştın!"],firstRunNote:["First run: the goal is to reach wave 100 once and start Corruption, since only Snowflake Auto Catch and Gem Bar carry over. Combat suggestions aim for a lucky run, so dodge, lifesteal and crit chance count for more.","İlk run: amaç dalga 100'ü bir kez görüp Corruption'a geçmek; sonraya sadece Snowflake Auto Catch ve Gem Bar aktarılıyor. Savaş önerileri şanslı bir run'ı hedefliyor, bu yüzden dodge, lifesteal ve kritik şansı daha değerli."],barMeasH:["Measure bar income","Bar gelirini ölç"],barMeasNote:["Write the time and your bar counts twice, without spending bars in between. The first row is the first reading, the second row the later one.","Saati ve bar sayılarını iki kez yaz; arada bar harcama. Üstteki satır ilk ölçüm, alttaki sonraki ölçüm."],
+barMeasured:[x=>"Bars per hour: "+x,x=>"Saatlik bar: "+x],cphEst:["Coins / hour (estimate, active play)","Coin / saat (tahmin, aktif oyun)"],
+simCoinEst:["Coin income is estimated from enemy coin drops; measuring it makes this more accurate.","Coin geliri düşmanların düşürdüğü coin'den tahmin ediliyor; ölçersen daha doğru olur."],
+simBarNo:["Bar purchases are left out until you measure bar income.","Bar gelirini ölçene kadar bar alımları simülasyona katılmıyor."],
+simBusy:["Simulating your progress…","İlerlemen simüle ediliyor…"],
 simTxt:[(t,d,a,b)=>"Simulation: wave "+t+" around "+d+" (between "+a+" and "+b+"), if you keep buying the suggested upgrades.",(t,d,a,b)=>"Simülasyon: önerilen alımları yapmaya devam edersen dalga "+t+"'e "+d+" civarı ("+a+" ile "+b+" arası)."],
 simCal:["Adjusted to your real progress.","Gerçek ilerlemene göre ayarlandı."],simNoCal:["It will be adjusted to your real progress once you update your best wave after 6+ hours.","6 saatten sonra en iyi dalganı güncellediğinde gerçek ilerlemene göre ayarlanacak."],
 simNone:[t=>"Simulation: wave "+t+" isn't reached within 40 days at this income.",t=>"Simülasyon: bu gelirle dalga "+t+"'e 40 gün içinde ulaşılmıyor."],
@@ -447,8 +456,8 @@ const PRESET={mode:"corr",wave:145,lv:{sf_atk:7,sf_hp:9,sf_cd:3,sf_hpm:1,sf_atkm
 b_tap:4,b_am:14,b_atk:16,b_hp:12,b_auto:1,b_arm:9,c_atk:12,c_ref:1,c_cc:15,c_coin:12,c_auto:1,c_hp:3,g_res:6,g_gch:10,g_cd:10,g_sp:5,g_auto:1,g_ea:10,s_coin:10,s_arm:5,s_reg:6,s_at:8,s_auto:1,s_dod:10,h_atk:7,h_hp:6,h_tap:1,h_coin:9,h_hpm:5,h_auto:1,
 t_vit:49,t_str:20,t_swi:20,t_tou:15,t_pro:25,t_kee:15,t_pre:25,t_elf:15,t_shi:10,t_shr:10,t_fer:25,t_foo:20,t_blo:15,t_wea:15,t_gol:1,t_exe:1,t_gar:15,t_dow:10,t_rec:20,t_ice:10,t_qs:15,t_fb:5,t_lb:13,t_eoc:14,t_bb:5,t_bk:6,t_ps:5,t_lee:5,t_kra:4,t_twi:9,t_yul:4,
 bo_gri:4,bo_emb:8,bo_bel:3,bo_luc:5,bo_whe:5,bo_iro:5,bo_haw:5,bo_fro:3,bo_qui:3,bo_hel:3,bo_dee:3,bo_exe:3,bo_eve:3,bo_gia:3,bo_frb:3,bo_tit:2,bo_dra:2,bo_sno:1,bo_sto:1,bo_kin:1,ge_atk:5,bu_jin:18,bu_coa:17}};
-const MDEF={t1:"",c1:"",t2:"",c2:""};
-const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:"",snaps:[]});
+const MDEF={t1:"",c1:"",t2:"",c2:""},BARS=["bauble","cookie","ging","sleigh","holly"];
+const fresh=()=>({v:2,mode:"normal",lv:{},base:{...BASE0},skip:{},wave:0,coinRate:"",corrDays:3,end:"2027-01-01T01:00",m:{...MDEF},wh:[],goal:true,wpd:"",snaps:[],bm:{t1:"",t2:"",a:{},b:{}}});
 /* ---------- state ---------- */
 const LS="xmas-planner-v1";
 /* ---------- sync config: fill these two to enable cross-device sync (Supabase) ---------- */
@@ -477,6 +486,7 @@ function clean(o){const s=fresh();if(!o||typeof o!=="object")return s;
   if(o.skip&&typeof o.skip==="object")for(const k in o.skip)if(byId[k])s.skip[k]=Math.round(num(o.skip[k],0));
   s.wave=Math.max(0,Math.round(num(o.wave,0)));s.coinRate=o.coinRate===""||o.coinRate==null?"":String(num(o.coinRate,""));s.corrDays=Math.max(0,num(o.corrDays,3));
   if(typeof o.end==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.end))s.end=o.end;
+  if(o.bm&&typeof o.bm==="object"){const z=o.bm;s.bm={t1:typeof z.t1==="string"?z.t1.slice(0,8):"",t2:typeof z.t2==="string"?z.t2.slice(0,8):"",a:{},b:{}};for(const k of BARS){for(const r of ["a","b"]){const v=z[r]&&z[r][k];if(v!==undefined&&v!==""&&isFinite(v))s.bm[r][k]=String(Math.max(0,+v)).slice(0,12)}}}
   if(o.m&&typeof o.m==="object")for(const k in MDEF)if(typeof o.m[k]==="string")s.m[k]=o.m[k].slice(0,12);
   s.wh=Array.isArray(o.wh)?o.wh.filter(x=>Array.isArray(x)&&x.length===2&&isFinite(x[0])&&isFinite(x[1])).map(([a,b])=>[+a,Math.round(+b)]).slice(-40):[];s.goal=o.goal!==false;s.snaps=Array.isArray(o.snaps)?o.snaps.filter(x=>x&&isFinite(x.t)&&isFinite(x.w)&&x.lv&&typeof x.lv==="object").map(x=>({t:+x.t,w:Math.round(+x.w),lv:Object.fromEntries(Object.entries(x.lv).filter(([k,v])=>byId[k]&&isFinite(v)).map(([k,v])=>[k,Math.max(0,Math.round(+v))]))})).slice(-2):[];s.wpd=o.wpd===""||o.wpd==null?"":String(Math.max(0,num(o.wpd,0)));return s}
 let S;try{S=clean(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){S=fresh()}
@@ -502,21 +512,24 @@ const coinV=s=>Math.log(Math.max(s.coinPct/100,.01));
 const EN=[[3.0,7,5,.20,2.5,.9,0,0,0],[1.51,3,12,.05,2,.8,5,0,0],[1.207,2,8,.05,2,.6,35,0,0],[1.193,3,15,.03,2,1,0,0,1],[1.05,2.5,25,.02,2,1.4,0,0,0],[.686,.6,6,.05,2,.3,12,10,0]];
 const BOSS=[2.4,6,60,.10,2.5,1.2,5,10,0];
 const LSW=10,LSK=.5,LUCK=.256,lu=(s,p)=>s.luck?Math.min(1,p+s.luck*Math.sqrt(Math.max(0,p*(1-p)))):p;
-function fight(s,e,w){const [sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,.4*w+2+(e===BOSS?4:0)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
+/* first-run enemies are weaker than Corrupted ones: scale attack and health */
+const NF=.6,EA=e=>S.mode==="corr"?e:[e[0]*NF,e[1]*NF,e[2]*NF,...e.slice(3)];
+function fight(s,e0,w){const e=EA(e0),[sl,c,h,ce0,cdb,atb,de,ae,tree]=e,hp=h*(w+1),armE=Math.max(0,Math.floor(.4*w)+(e0===BOSS?3:-1)-s.earm),ce=s.luck?Math.max(0,ce0-s.luck*Math.sqrt(ce0*(1-ce0))):ce0;
   const hit=lu(s,1-Math.max(0,de-s.acc)/100),cc=lu(s,Math.min(Math.max(s.cc,0),100)/100);
   const dps=Math.max(1,s.atk-armE)*(1+cc*(Math.max(s.cd,1)-1))*hit*(1+s.ball/100)/Math.max(s.at,.4);
   const reg=tree?.04*hp:0;if(dps<=reg+1)return [1e7,0,1e4];
   const T=hp/(dps-reg),ea=Math.max(0,sl*w+c-s.eatk),hd=Math.max(1,ea-s.armor)*(1+ce*(Math.max(1,cdb-s.ecd)-1));
   const pe=1-lu(s,Math.min(90,Math.max(0,s.dodge-ae))/100);
-  const pl=lu(s,Math.min(100,Math.max(0,s.lsc))/100),nh=LSW*hit/Math.max(s.at,.4)*T/(T+.9),rel=pl>0?Math.max(0,1-LSK*Math.sqrt((1-pl)/(pl*Math.max(nh,1e-6)))):0;
+  const pl=lu(s,Math.min(100,Math.max(0,s.lsc))/100),nh=LSW*hit/Math.max(s.at,.4)*T/(T+WALK),rel=pl>0?Math.max(0,1-LSK*Math.sqrt((1-pl)/(pl*Math.max(nh,1e-6)))):0;
   return [T/(atb+s.eat)*pe*hd,(s.regen+pl*rel*s.lsa/100*dps)*T,T]}
 /* a wave = 3 enemies; every 5th wave is a boss + 2 regular enemies, so 2.8 regular enemies per wave on average */
-function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*.9}const b=fight(s,BOSS,w);return n*2.8/EN.length+(b[0]-b[1]-s.regen*.9)/5}
+const WALK=1.4;
+function netw(s,w){let n=0;for(const e of EN){const r=fight(s,e,w);n+=r[0]-r[1]-s.regen*WALK}const b=fight(s,BOSS,w);return n*2.8/EN.length+(b[0]-b[1]-s.regen*WALK)/5}
 const bossHits=(s,w)=>Math.floor(fight(s,BOSS,w)[2]/Math.max(.05,BOSS[5]+s.eat))+1;
 function bossNext(s,w){const n=bossHits(s,w);for(let x=Math.ceil(w);x<=800;x++)if(bossHits(s,x)>n)return [n,x];return [n,null]}
-const BURST=.683,critHit=(s,e,w)=>Math.max(1,Math.max(0,e[0]*w+e[1]-s.eatk)-s.armor)*Math.max(1,e[4]-s.ecd);
+const BURST=.683,critHit=(s,e0,w)=>{const e=EA(e0);return Math.max(1,Math.max(0,e[0]*w+e[1]-s.eatk)-s.armor)*Math.max(1,e[4]-s.ecd)};
 function bigHit(s,w){let h=0;for(const e of [...EN,BOSS])h=Math.max(h,critHit(s,e,w));return h}
-function burstWave(s,k=s.luck?Math.min(1,BURST+s.luck):BURST){const H=Math.max(s.hp,1);let b=1e4;for(const e of [...EN,BOSS]){const m=Math.max(1,e[4]-s.ecd);b=Math.min(b,(k*H/m-e[1]+s.eatk+s.armor)/e[0])}return Math.max(1,b)}
+function burstWave(s,k=s.luck?Math.min(1,BURST+s.luck):BURST){const H=Math.max(s.hp,1);let b=1e4;for(const e0 of [...EN,BOSS]){const e=EA(e0),m=Math.max(1,e[4]-s.ecd);b=Math.min(b,(k*H/m-e[1]+s.eatk+s.armor)/e[0])}return Math.max(1,b)}
 function deathWave(s){const a=sustainWave(s),b=burstWave(s);return Math.min(800,Math.pow(Math.pow(a,-6)+Math.pow(b,-6),-1/6))}
 function sustainWave(s){const H=Math.max(s.hp,1);if(netw(s,800)<=0)return 800;
   let lo=1,hi=800;if(netw(s,1)>0)hi=1;else{for(let i=0;i<24;i++){const m=(lo+hi)/2;if(netw(s,m)>0)hi=m;else lo=m}}
@@ -536,31 +549,38 @@ function pace(user=true){const now=Date.now();let rate=null,src="";const w=S.wh.
   if(!rate)return null;const last=S.wh.length?S.wh[S.wh.length-1]:[now,S.wave],cur=Math.max(S.wave,last[1]),t0=src==="u"?now:last[0];
   return {rate,perDay:rate*24,eta:t0+Math.max(0,TGT()-cur)/rate*36e5,src}}
 
+/* coin income estimate from enemy coin drops (read from in-game screens at about 1,680% coin bonus) during active play */
+function estCoinRate(st,w){let tN=0;for(const e of EN)tN+=fight(st,e,w)[2];tN/=EN.length;const tB=fight(st,BOSS,w)[2],wt=2.8*(tN+WALK)+.2*(tB+WALK);
+  const k=st.coinPct/1680,perWave=(2.8*257*Math.pow(w/206,1.64)+.2*1209*Math.pow(w/200,1.64))*k;return perWave*3600*(S.mode==="corr"?1.3:1)/Math.max(wt,1)}
 /* ---------- forward simulation to the target wave ---------- */
 function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
   const tgt=o.tgt||TGT(),startW=o.wave??S.wave;if(startW>=tgt)return 0;
   const lv0=S.lv,w0s=S.wave,lv={...(o.lv||S.lv)};let best=Math.max(1,startW);
   try{
     S.lv=lv;S.wave=Math.floor(best);
-    const st0=compute(lv),D0=deathWave(st0),cal=best/Math.max(D0,1)*calMul,k0=coinV(st0),cr0=num(S.coinRate,0)*rateMul,w0=best;
-    const money={coin:0,sf:0},pick=cur=>{const base=deathWave(compute(lv));let b=null;
-      for(const u of U){if(u.cur!==cur||u.flag)continue;const m=u.max[mi()],l=lv[u.id]||0;if(!m||l>=m||!avail(u).ok)continue;
-        const c=u.cost[Math.min(l,u.cost.length-1)],d=deathWave(compute({...lv,[u.id]:l+1}))-base;if(d>1e-6&&(!b||d/c>b.sc))b={id:u.id,c,sc:d/c}}return b};
-    const nx={coin:cr0>0?pick("coin"):null,sf:pick("sf")};
+    const st0=compute(lv),D0=deathWave(st0),cal=best/Math.max(D0,1)*calMul,k0=coinV(st0),b0=barV(st0),meas=num(S.coinRate,0),w0=best,br=barRates()||{},H0=o.H0||24*7;
+    const cr0=(meas>0?meas:estCoinRate(st0,w0))*rateMul,curs=["coin","sf",...BARS.filter(k=>br[k]>0)],money={},rho={},nx={};curs.forEach(c=>money[c]=0);
+    const pick=(cur,t)=>{const s0=compute(lv),base=deathWave(s0),remH=Math.max(1,H0-t),kc=coinV(s0),kb=barV(s0),sn=snow(lv);let b=null,bc=0;
+      for(const u of U){if(u.cur!==cur||(u.flag&&u.flag!=="keep"))continue;const m=u.max[mi()],l=lv[u.id]||0;if(!m||l>=m||!avail(u).ok)continue;
+        const c=u.cost[Math.min(l,u.cost.length-1)],l2={...lv,[u.id]:l+1},s2=compute(l2),d=deathWave(s2)-base;if(d/c>bc)bc=d/c;
+        let v=Math.max(d,0);const dC=coinV(s2)-kc,dB=barV(s2)-kb,dS=u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(l2)/sn):0;
+        if(dC>0&&rho.coin)v+=dC*cr0*(best/w0)*remH*rho.coin*.25;if(dS>0&&rho.sf)v+=dS*sn*remH*rho.sf*.5;if(dB>0)for(const k of BARS)if(br[k]&&rho[k])v+=dB*br[k]*remH*rho[k]*.5;
+        if(v>1e-9&&(!b||v/c>b.sc))b={id:u.id,c,sc:v/c}}rho[cur]=bc;return b};
+    curs.forEach(c=>nx[c]=pick(c,0));curs.forEach(c=>nx[c]=pick(c,0));
     for(let t=1;t<=maxH;t++){
-      const st=compute(lv);money.coin+=cr0*(best/w0)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);
-      for(const cur of ["coin","sf"]){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur)}}
+      const st=compute(lv);money.coin+=cr0*(best/w0)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
+      for(const cur of curs){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur,t)}}
       for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")lv.boss=(lv.boss||0)+2*Math.max(0,nb);best=D;S.wave=Math.floor(best)}
       if(best>=tgt)return t}
     return null}
   finally{S.lv=lv0;S.wave=w0s}}
 let simC={key:"",res:null,busy:false};
-function simKey(){return JSON.stringify([S.mode,S.wave,S.lv,S.coinRate,S.base,S.snaps.map(x=>x.t)])}
+function simKey(){return JSON.stringify([S.mode,S.wave,S.lv,S.coinRate,S.base,S.snaps.map(x=>x.t),S.bm])}
 function simCalib(){const now=Date.now(),sn=S.snaps.filter(x=>x.w<S.wave&&now-x.t>=6*36e5)[0];if(!sn)return null;
   const h=simFinish(1,1,{lv:sn.lv,wave:sn.w,tgt:S.wave,maxH:24*20});if(!h)return null;
   return {f:Math.min(4,Math.max(.5,(now-sn.t)/36e5/h)),since:sn.t}}
-function simGet(){const k=simKey();if(simC.key===k)return simC.res;if(!(num(S.coinRate,0)>0)){simC={key:k,res:{nocoin:true},busy:false};return simC.res}
-  if(!simC.busy){simC.busy=true;const steps=[()=>simFinish(1,1),()=>simCalib(),()=>simFinish(1.25,1.03),()=>simFinish(.75,.97)],out=[];
+function simGet(){const k=simKey();if(simC.key===k)return simC.res;
+  if(!simC.busy){simC.busy=true;const H0=Math.max(24,(+new Date(S.end)-Date.now())/36e5*.5),steps=[()=>simFinish(1,1,{H0}),()=>simCalib(),()=>simFinish(1.25,1.03,{H0}),()=>simFinish(.75,.97,{H0})],out=[];
     const go=i=>setTimeout(()=>{let v=null;try{v=steps[i]()}catch(e){}out.push(v);
       if(i+1<steps.length&&out[0]!=null)return go(i+1);
       const [mid,cal,lo,hi]=out,f=cal?cal.f:1,now=Date.now(),eta=h=>h==null?null:now+h*f*36e5;
@@ -599,7 +619,7 @@ function rank(st0){
       else if(u.flag==="auto"){v=U.some(x=>x.cur===u.cur&&x.req&&x.req.some(q=>q[0]===u.id)&&x.max[mi()])?1:0;kind=tx("kUnlock")}
       else{
         if(r.dC>0){const vc=rate>0&&rho.coin?r.dC*rate*run*rho.coin*.25:r.dC*6*run/720;v+=vc;if(vc>r.dP)kind=tx("kCoin")}
-        if(r.dB>0){const vb=r.dB*6*run/720;v+=vb;if(vb>r.dP&&kind!==tx("kCoin"))kind=tx("kBar")}
+        if(r.dB>0){const br=barRates();const vb=br?BARS.reduce((a,k)=>a+(br[k]&&rho[k]?r.dB*br[k]*run*rho[k]*.5:0),0):r.dB*6*run/720;v+=vb;if(vb>r.dP&&kind!==tx("kCoin"))kind=tx("kBar")}
         if(r.dS>0){const vs=r.dS*sn0*(u.keep?H:run)*(rho.sf||1e-6)*.5;v+=vs;if(vs>r.dP)kind=tx("kSnow")}}
       let score=v/Math.max(r.c,1);
       if(u.id==="t_twi"){const tv=ttVerdict();if(tv.k==="now"){score=Infinity;kind=tx("kNow")}else if(tv.k==="skip"){v=0}else if(tv.k==="later")kind=tx("kLater")}
@@ -624,9 +644,16 @@ function renderFields(){
   const mf=(k,l,tp)=>`<div><label for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" type="${tp}"${tp==="number"?' inputmode="numeric"':""} value="${esc(S.m[k])}"></div>`;
   $("fMeas").innerHTML=mf("t1",tx("m_t1"),"time")+mf("c1",tx("m_c1"),"number")+mf("t2",tx("m_t2"),"time")+mf("c2",tx("m_c2"),"number");
   measure();
+  {const unl=BARS.filter(k=>U.some(u=>u.cur===k&&u.max[mi()]&&(!u.wave||effW()>=u.wave)));const lab=k=>esc((CUR.find(c=>c[0]===k)||[k,k])[1]);
+   $("fBar").innerHTML=`<div class="fields">${["t1","t2"].map((t,i)=>`<div><label for="bm_${t}">${tx(i?"m_t2":"m_t1")}</label><input id="bm_${t}" data-bmt="${t}" type="time" value="${esc(S.bm[t])}"></div>`).join("")}</div>
+   <div class="bgrid2">${unl.map(k=>`<div class="bcol"><b>${lab(k)}</b>${["a","b"].map((r,i)=>`<input data-bm="${r}" data-bk="${k}" type="number" inputmode="numeric" placeholder="${i?2:1}." aria-label="${lab(k)} ${i?2:1}" value="${esc(S.bm[r][k]||"")}">`).join("")}</div>`).join("")}</div>`}
+  barMeasure();
   renderBulk();
   $("fCal").innerHTML=CAL.map(([k,l])=>`<div><label for="c_${k}">${esc(l)}</label><input id="c_${k}" data-cal="${k}" type="number" step="any" inputmode="decimal" placeholder="${tx("calPh")}"></div>`).join("");
 }
+function barRates(){const a=mins(S.bm.t1),b=mins(S.bm.t2);if(a==null||b==null)return null;let d=b-a;if(d<=0)d+=1440;const r={};let any=false;
+  for(const k of BARS){const x=num(S.bm.a[k],NaN),y=num(S.bm.b[k],NaN);if(isFinite(x)&&isFinite(y)&&y>=x){r[k]=(y-x)/(d/60);any=true}}return any?r:null}
+function barMeasure(){const o=$("barOut");if(!o)return;const r=barRates();o.textContent=r?tx("barMeasured",Object.entries(r).map(([k,v])=>(CUR.find(c=>c[0]===k)||[k,k])[1]+" "+f1(v,1)).join(" · ")):""}
 function mins(t){const r=/^(\d{1,2}):(\d{2})/.exec(t||"");return r?(+r[1])*60+(+r[2]):null}
 function measure(){const a=mins(S.m.t1),b=mins(S.m.t2),c1=num(S.m.c1,NaN),c2=num(S.m.c2,NaN),o=$("measOut");
   if(a==null||b==null||!isFinite(c1)||!isFinite(c2)){o.textContent=S.m.t1?tx("needSecond"):"";return null}
@@ -682,9 +709,9 @@ function renderStats(st){
   const cb=combat(st),sn=snowInfo(S.lv),rate=num(S.coinRate,0),tt=byId.t_twi,ttNext=mi()&&L("t_twi")<tt.max[1]?costOf(tt):0;
   const pb=rate>0&&ttNext?ttNext/(rate*(Math.log(1.03)))/24:0;
   const g=[
-   [tx("gCombat"),[["Attack Damage",fmt(st.atk)],["Max Health",fmt(st.hp)],["Armor",fmt(st.armor)],["Accuracy",f1(st.acc)+"%"],["Dodge",f1(st.dodge)+"%"],["Crit Chance",f1(Math.min(st.cc,100))+"%"],["Crit Damage",f1(st.cd,2)+"x"],["Lifesteal",f1(st.lsc)+"% "+tx("chance")+" · "+f1(st.lsa)+"%"],["Health Regen",f1(st.regen)+"/s"],["Attack Time",f1(Math.max(st.at,.4),2)+" s"+(st.at<=.4?tx("cap"):"")],[tx("eAtk"),(st.eatk?"−":"")+fmt(st.eatk)],[tx("eCd"),(st.ecd?"−":"")+f1(st.ecd,2)+"x"],[tx("eArm"),(st.earm?"−":"")+fmt(st.earm)],[tx("eAt"),"+"+f1(st.eat,2)+" s"],[tx("dps"),fmt(cb.dps),1],[tx("heal"),f1(st.regen+cb.heal)+"/s",1],...(st.luck?[]:[[tx(st.luck?"maxWaveLucky":"maxWave"),(()=>{const d=deathWave(st);return d>=800?"800+":f1(d,1)})(),1],...(st.luck?[[tx("maxWaveAvg"),f1(deathWave({...st,luck:0}),1)]]:[]),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),r=h/Math.max(st.hp,1);return [tx("bigHitL",w),fmt(h)+" · "+f1(r*100,0)+"% HP",r>=.5?1:0]})(),[tx("oneShotL"),f1(burstWave(st,1),0)],(()=>{const w=Math.max(1,effW()),[n,x]=bossNext(st,w);return [tx("bossHitsL"),tx("bossHitsV",n,n+1,x)]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),need=2*h-st.hp;return [tx("halfL"),need>0?tx("halfNeed",fmt(Math.ceil(need))):tx("halfOk",f1(Math.max(0,burstWave(st,.5)-w),0)),need>0?1:0]})()])]],
+   [tx("gCombat"),[["Attack Damage",fmt(st.atk)],["Max Health",fmt(st.hp)],["Armor",fmt(st.armor)],["Accuracy",f1(st.acc)+"%"],["Dodge",f1(st.dodge)+"%"],["Crit Chance",f1(Math.min(st.cc,100))+"%"],["Crit Damage",f1(st.cd,2)+"x"],["Lifesteal",f1(st.lsc)+"% "+tx("chance")+" · "+f1(st.lsa)+"%"],["Health Regen",f1(st.regen)+"/s"],["Attack Time",f1(Math.max(st.at,.4),2)+" s"+(st.at<=.4?tx("cap"):"")],[tx("eAtk"),(st.eatk?"−":"")+fmt(st.eatk)],[tx("eCd"),(st.ecd?"−":"")+f1(st.ecd,2)+"x"],[tx("eArm"),(st.earm?"−":"")+fmt(st.earm)],[tx("eAt"),"+"+f1(st.eat,2)+" s"],[tx("dps"),fmt(cb.dps),1],[tx("heal"),f1(st.regen+cb.heal)+"/s",1],...([[tx(st.luck?"maxWaveLucky":"maxWave"),(()=>{const d=deathWave(st);return d>=800?"800+":f1(d,1)})(),1],...(st.luck?[[tx("maxWaveAvg"),f1(deathWave({...st,luck:0}),1)]]:[]),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),r=h/Math.max(st.hp,1);return [tx("bigHitL",w),fmt(h)+" · "+f1(r*100,0)+"% HP",r>=.5?1:0]})(),[tx("oneShotL"),f1(burstWave(st,1),0)],(()=>{const w=Math.max(1,effW()),[n,x]=bossNext(st,w);return [tx("bossHitsL"),tx("bossHitsV",n,n+1,x)]})(),(()=>{const w=Math.max(1,effW()),h=bigHit(st,w),need=2*h-st.hp;return [tx("halfL"),need>0?tx("halfNeed",fmt(Math.ceil(need))):tx("halfOk",f1(Math.max(0,burstWave(st,.5)-w),0)),need>0?1:0]})()])]],
    [tx("gRes"),[["Spawn Time",f1(Math.max(st.spawn,0),2)+" s"],["Max On Field",fmt(st.field)],["Tap Damage",fmt(st.tap)],["Auto Mine",f1(st.am)+"%"],["Golden Chance",f1(st.gch)+"%"],["Golden Multi",f1(st.gmul,2)+"x"],["Refine Speed",(st.ref>0?"+":"")+fmt(st.ref)+"%"],[tx("perOre"),f1(barMult(st),2)+"x",1]]],
-   [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],["Twisted Tools",ttVerdict().t,1]]],
+   [tx("gCoin"),[["Coin Bonus",fmt(st.coinPct)+"%",1],[tx("pool"),f1(st.pool,2)+"x (Holly, Snowflake, Twisted)"],["Golden Touch × King's Ransom",f1(st.coinM,2)+"x"],[tx("cph"),rate?fmt(rate):tx("notMeasured")],[tx("cphEst"),fmt(estCoinRate(st,Math.max(1,effW())))],["Twisted Tools",ttVerdict().t,1]]],
    [tx("gSnow"),[[tx("falls"),fmt(sn.falls)+tx("perHour")],[tx("catchL"),f1(sn.catchR*100)+"%"+(sn.ac<1?" ("+tx("auto")+" "+f1(sn.ac*100)+"%)":"")],["Normal",f1((1-sn.gc)*100,2)+"%"],["Golden",f1(sn.gc*(1-sn.rc)*100,2)+"% · "+sn.Gm+"x"],["Rainbow",f1(sn.rc*100)+"% ("+tx("eff")+" "+f1(sn.gc*sn.rc*100,2)+"%) · "+(sn.Gm*sn.R)+"x"],[tx("avgFlake"),f1(sn.ev,2)],[tx("hourly"),fmt(sn.perH),1],[tx("daily"),fmt(sn.perH*24),1]]]];
   $("stats").innerHTML=g.map(([t,rs])=>`<div class="sg"><h3>${esc(t)}</h3>${rs.map(r=>row(r[0],r[1],r[2])).join("")}</div>`).join("");
   $("statsum").textContent=tx("statSum",fmt(st.atk),fmt(st.hp),fmt(sn.perH));
@@ -696,7 +723,7 @@ function render(){
     if(S.wave>=TGT())parts.push(tx(S.mode==="corr"?"paceDone":"paceDone100"));
     else{if(r===undefined)parts.push(tx("simBusy"));else if(r&&r.eta)parts.push(tx("simTxt",TGT(),df(r.eta),df(r.lo),r.hi?df(r.hi):"?")+" "+tx(r.cal?"simCal":"simNoCal"));
       else if(r&&r.mid===null)parts.push(tx("simNone",TGT()));
-      if(r&&r.nocoin)parts.push(tx("simCoin"));
+      if(!(num(S.coinRate,0)>0))parts.push(tx("simCoinEst"));if(!barRates())parts.push(tx("simBarNo"));
       if(p)parts.push(tx("paceShort",f1(p.perDay,0)));else parts.push(tx("paceNeed"));
       parts.push(tx(S.goal?"paceOn":"paceOff"))}
     o.textContent=parts.join(" ")}}if($("measOut"))measure();$("banner").hidden=nLv>0;$("startHere").hidden=nLv>0;
@@ -821,6 +848,8 @@ document.addEventListener("change",e=>{
   if(t.id==="f_goal"){S.goal=t.checked;changed();return}
   if(d.cfg){const k=d.cfg;if(k==="end"){if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.value))S.end=t.value}else if(k==="coinRate"){S.coinRate=t.value===""?"":String(Math.max(0,num(t.value,0)))}else if(k==="wpd"){S.wpd=t.value===""?"":String(Math.max(0,num(t.value,0)))}else S[k]=Math.max(0,num(t.value,0));if(k==="wave"){S.wave=Math.round(S.wave);logWave();renderFields()}changed();return}
   if(d.lv){const u=byId[d.lv],x=setLv(d.lv,t.value);if(d.bulk){t.value=S.lv[d.lv];const lab=t.closest(".bi"),mx=u.max[mi()],m=S.lv[d.lv]>=mx;if(lab){lab.classList.toggle("max",m);lab.lastElementChild.outerHTML=bmax(u)}if(x)renderBulk();render();persist()}else{renderBulk();changed()}return}
+  if(d.bmt){S.bm[d.bmt]=String(t.value).slice(0,8);barMeasure();changed();return}
+  if(d.bm){const v=t.value;if(v===""||!isFinite(v))delete S.bm[d.bm][d.bk];else S.bm[d.bm][d.bk]=String(Math.max(0,+v)).slice(0,12);barMeasure();changed();return}
   if(d.m){S.m[d.m]=String(t.value).slice(0,12);const r=measure();if(r){S.coinRate=String(Math.round(r));const f=$("f_rate");if(f)f.value=S.coinRate;measure()}changed();return}
   if(d.cal){const k=d.cal,v=num(t.value,null);if(v==null)return;const st=compute(S.lv);undoSnap=snap();
     if(k==="coin"){S.base.coinB=((v/100)/(st.coinM*st.pool)-1)*100-(st._add.coinB||0)}
