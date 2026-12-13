@@ -322,7 +322,7 @@ simBarNo:["Bar purchases are left out until you measure bar income.","Bar geliri
 simBusy:["Simulating your progress…","İlerlemen simüle ediliyor…"],
 simTxt:[(t,d,a,b)=>"Simulation: wave "+t+" around "+d+" (between "+a+" and "+b+"), if you keep buying the suggested upgrades.",(t,d,a,b)=>"Simülasyon: önerilen alımları yapmaya devam edersen dalga "+t+"'e "+d+" civarı ("+a+" ile "+b+" arası)."],
 simCal:["Adjusted to your real progress.","Gerçek ilerlemene göre ayarlandı."],simNoCal:["It will be adjusted to your real progress once you update your best wave after 6+ hours.","6 saatten sonra en iyi dalganı güncellediğinde gerçek ilerlemene göre ayarlanacak."],
-simNone:[t=>"Simulation: wave "+t+" isn't reached within 40 days at this income.",t=>"Simülasyon: bu gelirle dalga "+t+"'e 40 gün içinde ulaşılmıyor."],
+simRef:["Below wave 250 this follows a real Corrupted run (wave 281 about 8 days after switching), since the simulation is too slow there.","250. dalganın altında bu tahmin gerçek bir Corrupted ilerlemesine göre (geçişten ~8 gün sonra 281. dalga), çünkü simülasyon orada fazla yavaş kalıyor."],simNone:[t=>"Simulation: wave "+t+" isn't reached within 40 days at this income.",t=>"Simülasyon: bu gelirle dalga "+t+"'e 40 gün içinde ulaşılmıyor."],
 simCoin:["Measure your coin income above to get a simulated finish date.","Simülasyonla bitiş tarihi görmek için yukarıdan coin gelirini ölç."],
 paceShort:[d=>"Recent pace: about "+d+" waves a day.",d=>"Son hız: günde yaklaşık "+d+" dalga."],
 paceDone100:["You've reached wave 100: start Corruption!","Dalga 100'e ulaştın: Corruption'a başla!"],maxWaveLucky:["Estimated max wave (luckiest quarter of runs)","Tahmini dalga (en şanslı çeyrek run)"],maxWaveAvg:["Estimated max wave (average run)","Tahmini dalga (ortalama run)"],credit:['Upgrade costs and game data are adapted from the <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a> and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: reorganized into this planner\'s tables. This is a free, non-commercial fan tool, not affiliated with the game\'s developers.','Yükseltme maliyetleri ve oyun verileri <a href="https://shminer.miraheze.org/" target="_blank" rel="noopener">Idle Obelisk Miner Wiki</a>\'den uyarlanmıştır ve <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> lisansıyla paylaşılır. Değişiklik: bu planlayıcının tablolarına göre düzenlendi. Ücretsiz, ticari olmayan bir hayran aracıdır; oyunun geliştiricileriyle bağlantısı yoktur.'],hideMaxB:["Hide maxed","Maksları gizle"],showMax:["Show maxed","Maksları göster"],hiddenN:[n=>n+" maxed upgrades hidden",n=>n+" maksimum yükseltme gizli"],startH:["Start here 👇","Buradan başla 👇"],startNote:["Go through each screen below and enter your in-game levels. Then set your best wave and run type in My status at the top.","Aşağıdaki her ekranı sırayla aç ve oyundaki seviyelerini gir. Sonra en üstteki Durumum bölümünden en iyi dalganı ve run türünü ayarla."],levelsNote:["Pick a screen, then type a level or use −, + and MAX. Leave unknown ones at 0.","Bir ekran seç; seviyeyi yaz ya da −, + ve MAX kullan. Bilmediklerini 0 bırak."],bulkTitle:["Enter all my levels","Seviyelerimi toplu gir"],
@@ -718,7 +718,7 @@ function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;simFinish.e
       const st=compute(lv);/* coins: a whole run from wave 1 to the typical death, which moves with the best wave */
       crH=meas>0?cr0*(best/w0)*Math.exp(coinV(st)-k0):estRunCoin(st,best*dfr)*COINK*rateMul;money.coin+=crH;money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
       for(const cur of curs){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur,t)}}
-      for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")for(let j=0;j<2*Math.max(0,nb);j++){const sc=compute(lv);let bid="boss",bv=-1;if(M0)for(const u of U){if(u.cur!=="boon"||u.id==="boss"||(lv[u.id]||0)>=u.max[1])continue;const v=mcLin(M0,sc,compute({...lv,[u.id]:(lv[u.id]||0)+1}));if(v>bv){bv=v;bid=u.id}}
+      for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")for(let j=0;j<2*Math.max(0,nb);j++){const sc=compute(lv),fresh=M0&&best<w0*1.3+10,bd=fresh?0:deathWave(sc);let bid="boss",bv=-1;if(M0||!fresh)for(const u of U){if(u.cur!=="boon"||u.id==="boss"||(lv[u.id]||0)>=u.max[1])continue;const s3=compute({...lv,[u.id]:(lv[u.id]||0)+1}),v=fresh?mcLin(M0,sc,s3):deathWave(s3)-bd;if(v>bv){bv=v;bid=u.id}}
           else{const u=U.find(u=>u.cur==="boon"&&u.id!=="boss"&&(lv[u.id]||0)<u.max[1]);if(u)bid=u.id}lv[bid]=(lv[bid]||0)+1}best=D;S.wave=Math.floor(best)}
       if(o.endH&&t===Math.floor(o.endH))simFinish.endBest=best;if(best>=tgt)return t}
     return null}
@@ -728,7 +728,12 @@ function simKey(){return JSON.stringify([SFK,S.mode,S.wave,S.lv,S.coinRate,S.bas
 function simCalib(){const now=Date.now(),sn=S.snaps.filter(x=>x.w<S.wave&&now-x.t>=6*36e5)[0];if(!sn)return null;
   const h=simFinish(1,1,{lv:sn.lv,wave:sn.w,tgt:S.wave,maxH:24*20});if(!h)return null;
   return {f:Math.min(4,Math.max(.5,(now-sn.t)/36e5/h)),since:sn.t}}
-function simGet(){const k=simKey();if(simC.key===k)return simC.res;if(!mcGet(compute(S.lv))&&MCS.pend)return undefined;
+/* Early in Corrupted the simulation runs far too slow (from a fresh start it reaches ~90 in 8 days, while a real player reached 281 in 8 days).
+   Below wave 250 the estimate follows that real run instead: switched ~4-5 Dec, 281 on 12 Dec 17:40, 328 on 13 Dec 13:00, then the simulation's 3.3 days to 500 */
+const REF=[[0,0],[8,281],[8.8,328],[12.1,500]];
+function refDay(w){for(let i=1;i<REF.length;i++){const [d0,w0]=REF[i-1],[d1,w1]=REF[i];if(w<=w1)return d0+(d1-d0)*(w-w0)/(w1-w0)}return REF[REF.length-1][0]}
+function simGet(){const k=simKey();if(simC.key===k)return simC.res;
+  if(S.mode==="corr"&&S.wave<250&&TGT()===500){const d=refDay(500)-refDay(S.wave),now=Date.now();simC={key:k,res:{eta:now+d*864e5,lo:now+d*.8*864e5,hi:now+d*1.3*864e5,ref:true},busy:false};return simC.res}if(!mcGet(compute(S.lv))&&MCS.pend)return undefined;
   if(!simC.busy){simC.busy=true;const H0=Math.max(24,(+new Date(S.end)-Date.now())/36e5*.5),steps=[()=>{const h=simFinish(1,1,{H0,endH:(+new Date(S.end)-Date.now())/36e5});return h==null?{none:simFinish.endBest}:h},()=>simCalib(),()=>simFinish(1.25,1.03,{H0}),()=>simFinish(.75,.97,{H0})],out=[];
     const go=i=>setTimeout(()=>{let v=null;try{v=steps[i]()}catch(e){}out.push(v);
       if(i+1<steps.length&&out[0]!=null&&out[0].none===undefined)return go(i+1);
@@ -902,7 +907,7 @@ function render(){document.documentElement.dataset.mode=S.mode;
   const nLv=Object.values(S.lv).filter(x=>x>0).length;
   {const b=$("toggleMax");b.textContent=tx(hideMax?"showMax":"hideMaxB");b.setAttribute("aria-pressed",String(hideMax));b.hidden=cur==="coin"}{const o=$("paceOut");if(o){const p=pace(),r=simGet(),df=t=>new Date(t).toLocaleDateString(LANG==="tr"?"tr-TR":"en-US",{day:"numeric",month:"long"}),parts=[];
     if(S.wave>=TGT())parts.push(tx(S.mode==="corr"?"paceDone":"paceDone100"));
-    else{if(r===undefined)parts.push(tx("simBusy"));else if(r&&r.eta)parts.push(tx("simTxt",TGT(),df(r.eta),df(r.lo),r.hi?df(r.hi):"?")+" "+tx(r.cal?"simCal":"simNoCal"));
+    else{if(r===undefined)parts.push(tx("simBusy"));else if(r&&r.eta)parts.push(tx("simTxt",TGT(),df(r.eta),df(r.lo),r.hi?df(r.hi):"?")+" "+tx(r.ref?"simRef":r.cal?"simCal":"simNoCal"));
       else if(r&&r.mid===null)parts.push(tx("simNone",TGT()));
       
       if(p)parts.push(tx("paceShort",f1(p.perDay,0)));else parts.push(tx("paceNeed"));
