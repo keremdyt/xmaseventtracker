@@ -344,7 +344,7 @@ decreased:["Coins seem to have gone down; measure again without spending in betw
 measured:[(r,d,v)=>"Measured income: "+r+" coins / hour ("+d+" minute reading). Twisted Tools: "+v+".",(r,d,v)=>"Ölçülen gelir: "+r+" coin / saat ("+d+" dakikalık ölçüm). Twisted Tools: "+v+"."],
 calPh:["in-game value","oyundaki değer"],
 wWave:[n=>"Unlocks at wave "+n,n=>"Dalga "+n+"'te açılır"],wReq:[l=>"Requires "+l.join(" or "),l=>"Önce "+l.join(" veya ")],wExcl:["Other option taken","Diğer seçenek alındı"],
-kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kTiny:["Combat · a little progress in the wave you die on","Savaş · öldüğün dalgada biraz ilerleme"],kChance:[x=>"Combat · +"+x+"% chance per run",x=>"Savaş · run başına +%"+x+" şans"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
+kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],budUnlock:["unlock (then levels up by itself)","aç (sonra kendiliğinden seviye atlar)"],kTiny:["Combat · a little progress in the wave you die on","Savaş · öldüğün dalgada biraz ilerleme"],kChance:[x=>"Combat · +"+x+"% chance per run",x=>"Savaş · run başına +%"+x+" şans"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
 kCoin:["Coin income","Coin geliri"],kBar:["Bar income","Bar geliri"],kSnow:["Snowflake income","Kar tanesi geliri"],kNow:["Coin income · buy now","Coin geliri · hemen al"],kLater:["Coin income · after defence","Coin geliri · savunmadan sonra"],
 tNa:["Corrupted mode only","Yalnızca Corrupted modda var"],tDone:["All levels bought","Bütün seviyeler alındı"],tLock:["Locked: ","Kilitli: "],tNeed:["Measure coin income first","Önce coin gelirini ölç"],
 tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back with enough time to spare","Alma: kalan sürede yeterince kâr ettirmez"],
@@ -690,6 +690,12 @@ const coinRateNow=st=>{const m=num(S.coinRate,0);return m>0?m:coinEst(st)};
 const BAR_REF={bauble:48.6,cookie:29.7,ging:25.7,sleigh:18.9,holly:21.6},BARV_REF=3.106;
 function barDefault(st){const f=Math.exp(barV(st)-BARV_REF),r={};for(const k of BARS)r[k]=BAR_REF[k]*f;return r}
 const barRatesNow=st=>barRates()||barDefault(st);
+/* Event Buddies (wiki): unlocked with snowflakes, then level up by chance on kills (Jingle Bug) or mined ore nodes (Coal Sprite); they reset on Corruption */
+const BUD={bu_jin:{cost:500,den:[400,520,676,879,1142,1485,1931,2510,3263,4242,5514,7169,9319,12115,15750,20474,26617,34602,44982]},
+  bu_coa:{cost:3000,den:[100,130,169,220,286,371,483,627,816,1060,1379,1792,2330,3029,3937,5119,6654,8650,11246]}};
+function budRate(id,st){if(id==="bu_jin")return 3*3600*(S.mode==="corr"?1.3:1)/7.3;return 407*Math.exp(barV(st)-BARV_REF)}
+/* average buddy level over the next h hours, starting from level 1 */
+function budAvg(id,h,st){const per=Math.max(1,budRate(id,st));let t=0,L=1,a=0;for(const d of BUD[id].den){const dt=d/per;if(t+dt>=h)return (a+L*(h-t))/h;a+=L*dt;t+=dt;L++}return (a+L*Math.max(0,h-t))/Math.max(h,1e-9)}
 /* ---------- forward simulation to the target wave ---------- */
 function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
   const tgt=o.tgt||TGT(),startW=o.wave??S.wave;if(startW>=tgt)return 0;
@@ -758,6 +764,9 @@ function rank(st0){
     const lv2={...S.lv,[u.id]:L(u.id)+1},s2=compute(lv2),dP=(M?mcLin(M,st0,s2):deathWave(s2)-p0)*BF;
     const r={u,c,dP,dC:coinV(s2)-k0,dB:barV(s2)-b0,dS:u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(lv2)/sn0):0};
     out[u.cur].push(r);if(dP>1e-9)rho[u.cur]=Math.max(rho[u.cur]||0,dP/c)}
+  /* buddies not unlocked yet: offered in the snowflake list, valued by the average level they should reach before the run ends */
+  for(const id in BUD){if(L(id)>0)continue;const h=Math.max(.5,run),lv2={...S.lv,[id]:budAvg(id,h,st0)},s2=compute(lv2);
+    out.sf.push({u:byId[id],c:BUD[id].cost,dP:0,dC:coinV(s2)-k0,dB:barV(s2)-b0,dS:0,bud:1})}
   const rate=coinRateNow(st0),brN=barRatesNow(st0);
   /* extra bars only help while there is still something to buy with them before the goal */
   const bsat={};for(const k of BARS){let rem=0;for(const u of U){if(u.cur!==k||u.flag==="info")continue;const m=u.max[mi()];for(let i=L(u.id);i<m;i++)rem+=u.cost[Math.min(i,u.cost.length-1)]}bsat[k]=rem>=brN[k]*run?1:.15}
@@ -779,7 +788,7 @@ function rank(st0){
 /* ---------- rendering ---------- */
 const fmt=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString(LANG==="tr"?"tr-TR":"en-US",{maximumFractionDigits:2})+" M":Math.round(n).toLocaleString(LANG==="tr"?"tr-TR":"en-US");
 const f1=(n,d=1)=>(+n).toLocaleString(LANG==="tr"?"tr-TR":"en-US",{maximumFractionDigits:d});
-const lbl=r=>nm(r.u)+" · "+tx("level")+" "+(L(r.u.id)+1);
+const lbl=r=>r.bud?nm(r.u).split(" · ")[0]+" · "+tx("budUnlock"):nm(r.u)+" · "+tx("level")+" "+(L(r.u.id)+1);
 const list=(c,R)=>R[c].filter(r=>S.skip[r.u.id]!==L(r.u.id));
 function renderFields(){
   $("fEvent").innerHTML=`<div><label for="f_wave">${tx("bestWave")}</label><input id="f_wave" data-cfg="wave" type="number" inputmode="numeric" value="${S.wave}"></div>`+
@@ -903,7 +912,7 @@ function render(){document.documentElement.dataset.mode=S.mode;
     const ups=U.filter(u=>u.cur===c&&u.max[mi()]),wl=ups.length&&ups.every(u=>avail(u).wave);
     return `<div class="card"><div class="cur"><b>${esc(n)}</b><span>${q.length?tx("options",q.length):""}</span></div>${r?
       `<div class="nm">${esc(lbl(r))}</div><div class="why">${esc(r.kind)}</div><div class="act"><button class="buy" type="button" data-buy="${r.u.id}">${tx("bought")} <span>${fmt(r.c)}</span></button><button class="skip" type="button" data-skip="${r.u.id}">${tx("skip")}</button></div>`:
-      `<div class="locked">${wl?tx("locked"):tx("empty")}</div>${Object.keys(S.skip).some(k=>byId[k].cur===c)?`<button class="skip" type="button" data-unskip="${c}">${tx("unskip")}</button>`:""}`}</div>`}).join("");
+      `<div class="locked">${wl?tx("locked"):tx("empty")}</div>${Object.keys(S.skip).some(k=>byId[k].cur===c||(BUD[k]&&c==="sf"))?`<button class="skip" type="button" data-unskip="${c}">${tx("unskip")}</button>`:""}`}</div>`}).join("");
   const tabs=TABS.filter(([c])=>U.some(u=>u.cur===c&&u.max[mi()]));
   if(!tabs.some(([c])=>c===cur))cur="sf";
   $("tabs").innerHTML=tabs.map(([c,n])=>`<button class="tab" role="tab" type="button" aria-selected="${c===cur}" data-tab="${c}">${esc(I[n]?tx(n):n)}</button>`).join("");
@@ -983,7 +992,7 @@ document.addEventListener("click",e=>{
   if(d.mode&&d.mode!==S.mode){undoSnap=snap();S.mode=d.mode;renderFields();changed(d.mode==="corr"?tx("modeCorr"):tx("modeNormal"));return}
   if(d.buy){const u=byId[d.buy];undoSnap=snap();const nmx=nm(u)+" · "+tx("level")+" "+(L(u.id)+1);setLv(u.id,L(u.id)+1);delete S.skip[u.id];changed(tx("boughtT",nmx));return}
   if(d.skip){undoSnap=snap();S.skip[d.skip]=L(d.skip);changed(tx("skippedT",nm(byId[d.skip])));return}
-  if(d.unskip){undoSnap=snap();for(const k in S.skip)if(byId[k].cur===d.unskip)delete S.skip[k];changed(tx("unskipped"));return}
+  if(d.unskip){undoSnap=snap();for(const k in S.skip)if(byId[k].cur===d.unskip||(BUD[k]&&d.unskip==="sf"))delete S.skip[k];changed(tx("unskipped"));return}
   if(d.tab){cur=d.tab;render();return}
   if(d.sel){const id=d.sel,now=Date.now(),u=byId[id];
     if(lastTap.id===id&&now-lastTap.t<400){lastTap={id:null,t:0};sel=id;if(L(id)<u.max[mi()]){undoSnap=snap();const n=L(id)+1;setLv(id,n);changed(tx("boughtT",nm(u)+" · "+tx("level")+" "+n))}else render();return}
