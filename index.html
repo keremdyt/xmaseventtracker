@@ -352,7 +352,7 @@ tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini �
 tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
 gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
 chance:["chance","şans"],cap:[" (cap)"," (sınır)"],eAtk:["Enemy attack","Düşman saldırısı"],eCd:["Enemy crit damage","Düşman kritik hasarı"],eArm:["Enemy armor","Düşman zırhı"],eAt:["Enemy attack time","Düşman saldırı süresi"],
-dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],ovH:["Overview","Özet"],ovChance:[t=>"Chance a run reaches "+t,t=>"Run'ın "+t+"'e ulaşma şansı"],ovAvg:["Average run","Ortalama run"],ovLucky:["Lucky run","Şanslı run"],ovLegBest:["Best wave","En iyi dalga"],
+dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],ovH:["Overview","Özet"],ovNoReach:["Not reached","Ulaşılamıyor"],ovEndBest:[w=>"about wave "+w+" by the event end",w=>"etkinlik sonunda ~"+w+". dalga"],ovChance:[t=>"Chance a run reaches "+t,t=>"Run'ın "+t+"'e ulaşma şansı"],ovAvg:["Average run","Ortalama run"],ovLucky:["Lucky run","Şanslı run"],ovLegBest:["Best wave","En iyi dalga"],
 ovRange:[(a,b)=>"8 in 10 runs end at "+a+"–"+b,(a,b)=>"10 run'dan 8'i "+a+"–"+b+" arası biter"],ovLuckySub:["1 run in 10 gets past this","10 run'dan 1'i bunu geçer"],
 ovFinish:[t=>"Wave "+t+" estimate",t=>"Dalga "+t+" tahmini"],ovBetween:[(a,b)=>"between "+a+" and "+b,(a,b)=>a+" ile "+b+" arası"],ovInTime:["before the event ends","etkinlik bitmeden"],ovLate:["after the event ends","etkinlik bittikten sonra"],
 ovDone:["Reached!","Ulaşıldı!"],ovNone:["not reached in the simulation","simülasyonda ulaşılamıyor"],ovLeft:["Event time left","Etkinliğe kalan"],ovEnds:[d=>"ends "+d,d=>"bitiş: "+d],
@@ -698,28 +698,29 @@ function budRate(id,st){if(id==="bu_jin")return 3*3600*(S.mode==="corr"?1.3:1)/7
 /* average buddy level over the next h hours, starting from level 1 */
 function budAvg(id,h,st){const per=Math.max(1,budRate(id,st));let t=0,L=1,a=0;for(const d of BUD[id].den){const dt=d/per;if(t+dt>=h)return (a+L*(h-t))/h;a+=L*dt;t+=dt;L++}return (a+L*Math.max(0,h-t))/Math.max(h,1e-9)}
 /* ---------- forward simulation to the target wave ---------- */
-function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
+function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;simFinish.endBest=null;
   const tgt=o.tgt||TGT(),startW=o.wave??S.wave;if(startW>=tgt)return 0;
   const lv0=S.lv,w0s=S.wave,lv={...(o.lv||S.lv)},M0=mcReady(compute(lv));let best=Math.max(1,startW);
   try{
     S.lv=lv;S.wave=Math.floor(best);
     const st0=compute(lv),D0=deathWave(st0),cal=best/Math.max(D0,1)*calMul,k0=coinV(st0),b0=barV(st0),meas=num(S.coinRate,0),w0=best,br=barRates()||barDefault(st0),H0=o.H0||24*7;
-    const cr0=(meas>0?meas:estRunCoin(st0,Math.min(best,(M0?M0.mean:D0)))*COINK)*rateMul,curs=["coin","sf",...BARS.filter(k=>br[k]>0)],money={},rho={},nx={};curs.forEach(c=>money[c]=0);
+    const dfr=Math.min(1,(M0?M0.mean:D0)/Math.max(best,1)),cr0=(meas>0?meas:estRunCoin(st0,Math.min(best,(M0?M0.mean:D0)))*COINK)*rateMul;let crH=cr0;const curs=["coin","sf",...BARS.filter(k=>br[k]>0)],money={},rho={},nx={};curs.forEach(c=>money[c]=0);
     const pick=(cur,t)=>{const s0=compute(lv),base=deathWave(s0),remH=Math.max(1,H0-t),kc=coinV(s0),kb=barV(s0),sn=snow(lv);let b=null,bc=0;
       for(const u of U){if(u.cur!==cur||(u.flag&&u.flag!=="keep"))continue;const m=u.max[mi()],l=lv[u.id]||0;if(!m||l>=m||!avail(u).ok)continue;
         const c=u.cost[Math.min(l,u.cost.length-1)],l2={...lv,[u.id]:l+1},s2=compute(l2),d=M0&&best<w0*1.3+10?mcLin(M0,s0,s2):deathWave(s2)-base;if(d/c>bc)bc=d/c;
         let v=Math.max(d,0);const dC=coinV(s2)-kc,dB=barV(s2)-kb,dS=u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(l2)/sn):0;
-        if(dC>0&&rho.coin)v+=dC*cr0*Math.pow(best/w0,meas>0?1:1.64)*remH*rho.coin*.25;if(dS>0&&rho.sf)v+=dS*sn*remH*rho.sf*.5;if(dB>0)for(const k of BARS)if(br[k]&&rho[k])v+=dB*br[k]*remH*rho[k]*.5;
+        if(dC>0&&rho.coin)v+=dC*crH*remH*rho.coin*.25;if(dS>0&&rho.sf)v+=dS*sn*remH*rho.sf*.5;if(dB>0)for(const k of BARS)if(br[k]&&rho[k])v+=dB*br[k]*remH*rho[k]*.5;
         /* an upgrade that unlocks others is worth buying even if it adds little itself */
         if(v<=1e-9&&U.some(x=>x.req&&x.max[mi()]&&(lv[x.id]||0)<x.max[mi()]&&x.req.some(([id,n])=>id===u.id&&l<n)))v=Math.max(v,bc*c*.5,1e-6);
         if(v>1e-9&&(!b||v/c>b.sc))b={id:u.id,c,sc:v/c}}rho[cur]=bc;return b};
     curs.forEach(c=>nx[c]=pick(c,0));curs.forEach(c=>nx[c]=pick(c,0));
     for(let t=1;t<=maxH;t++){
-      const st=compute(lv);money.coin+=cr0*Math.pow(best/w0,meas>0?1:1.64)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
+      const st=compute(lv);/* coins: a whole run from wave 1 to the typical death, which moves with the best wave */
+      crH=meas>0?cr0*(best/w0)*Math.exp(coinV(st)-k0):estRunCoin(st,best*dfr)*COINK*rateMul;money.coin+=crH;money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
       for(const cur of curs){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur,t)}}
       for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")for(let j=0;j<2*Math.max(0,nb);j++){const sc=compute(lv);let bid="boss",bv=-1;if(M0)for(const u of U){if(u.cur!=="boon"||u.id==="boss"||(lv[u.id]||0)>=u.max[1])continue;const v=mcLin(M0,sc,compute({...lv,[u.id]:(lv[u.id]||0)+1}));if(v>bv){bv=v;bid=u.id}}
           else{const u=U.find(u=>u.cur==="boon"&&u.id!=="boss"&&(lv[u.id]||0)<u.max[1]);if(u)bid=u.id}lv[bid]=(lv[bid]||0)+1}best=D;S.wave=Math.floor(best)}
-      if(best>=tgt)return t}
+      if(o.endH&&t===Math.floor(o.endH))simFinish.endBest=best;if(best>=tgt)return t}
     return null}
   finally{S.lv=lv0;S.wave=w0s}}
 let simC={key:"",res:null,busy:false};
@@ -728,11 +729,11 @@ function simCalib(){const now=Date.now(),sn=S.snaps.filter(x=>x.w<S.wave&&now-x.
   const h=simFinish(1,1,{lv:sn.lv,wave:sn.w,tgt:S.wave,maxH:24*20});if(!h)return null;
   return {f:Math.min(4,Math.max(.5,(now-sn.t)/36e5/h)),since:sn.t}}
 function simGet(){const k=simKey();if(simC.key===k)return simC.res;if(!mcGet(compute(S.lv))&&MCS.pend)return undefined;
-  if(!simC.busy){simC.busy=true;const H0=Math.max(24,(+new Date(S.end)-Date.now())/36e5*.5),steps=[()=>simFinish(1,1,{H0}),()=>simCalib(),()=>simFinish(1.25,1.03,{H0}),()=>simFinish(.75,.97,{H0})],out=[];
+  if(!simC.busy){simC.busy=true;const H0=Math.max(24,(+new Date(S.end)-Date.now())/36e5*.5),steps=[()=>{const h=simFinish(1,1,{H0,endH:(+new Date(S.end)-Date.now())/36e5});return h==null?{none:simFinish.endBest}:h},()=>simCalib(),()=>simFinish(1.25,1.03,{H0}),()=>simFinish(.75,.97,{H0})],out=[];
     const go=i=>setTimeout(()=>{let v=null;try{v=steps[i]()}catch(e){}out.push(v);
-      if(i+1<steps.length&&out[0]!=null)return go(i+1);
-      const [mid,cal,lo,hi]=out,f=cal?cal.f:1,now=Date.now(),eta=h=>h==null?null:now+h*f*36e5;
-      simC={key:k,res:mid==null?{mid:null}:{eta:eta(mid),lo:eta(lo??mid),hi:eta(hi),cal},busy:false};render()},40);
+      if(i+1<steps.length&&out[0]!=null&&out[0].none===undefined)return go(i+1);
+      let [mid,cal,lo,hi]=out;const endBest=mid&&mid.none!==undefined?mid.none:null;if(endBest!==null||(mid&&mid.none===null))mid=null;const f=cal?cal.f:1,now=Date.now(),eta=h=>h==null?null:now+h*f*36e5;
+      simC={key:k,res:mid==null?{mid:null,endBest}:{eta:eta(mid),lo:eta(lo??mid),hi:eta(hi),cal},busy:false};render()},40);
     go(0)}
   return simC.key===k?simC.res:undefined}
 function goalEta(){const r=simC.key===simKey()?simC.res:null;if(r&&r.eta&&!(S.wpd!==""&&+S.wpd>0))return r.eta;const p=pace();return p?p.eta:null}
@@ -885,7 +886,7 @@ function renderOverview(st){const o=$("overview");if(!o)return;
   else if(CH&&isFinite(m.hReach)){const e=now+m.hReach*36e5;fin=tile(tx("ovFinish",T),m.hReach<48?new Date(e).toLocaleString(loc,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):df(e),"",`<span class="chip ${e<=end?"ok":"bad"}">${esc(tx(e<=end?"ovInTime":"ovLate"))}</span>`)}
   else if(r===undefined||!m)fin=tile(tx("ovFinish",T),"…",tx("simBusy"));
   else if(r&&r.eta)fin=tile(tx("ovFinish",T),df(r.eta),tx("ovBetween",df(r.lo),r.hi?df(r.hi):"?"),`<span class="chip ${r.eta<=end?"ok":"bad"}">${esc(tx(r.eta<=end?"ovInTime":"ovLate"))}</span>`);
-  else fin=tile(tx("ovFinish",T),"—",tx("ovNone"));
+  else fin=tile(tx("ovFinish",T),tx("ovNoReach"),"",r&&r.endBest?`<span class="chip bad">${esc(tx("ovEndBest",Math.floor(r.endBest)))}</span>`:"");
   o.innerHTML=`<h2><span>${esc(tx("ovH"))}</span><small>${esc((S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("ovBest",best,T))}</small></h2>
   <div class="ovbar" role="img" aria-label="${esc(tx("ovBest",best,T))}"><div class="fill" style="width:${pc(best)}"></div>${m?`<div class="mk" style="left:${pc(m.mean)};background:var(--ink)"></div><div class="mk" style="left:${pc(m.p90)};background:var(--green)"></div>`:""}</div>
   <div class="ovleg"><span><i style="background:var(--gold)"></i>${esc(tx("ovLegBest"))}</span>${m?`<span><i style="background:var(--ink)"></i>${esc(tx("ovAvg"))}</span><span><i style="background:var(--green)"></i>${esc(tx("ovLucky"))}</span>`:""}</div>
