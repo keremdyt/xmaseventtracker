@@ -317,7 +317,7 @@ decreased:["Coins seem to have gone down; measure again without spending in betw
 measured:[(r,d,v)=>"Measured income: "+r+" coins / hour ("+d+" minute reading). Twisted Tools: "+v+".",(r,d,v)=>"Ölçülen gelir: "+r+" coin / saat ("+d+" dakikalık ölçüm). Twisted Tools: "+v+"."],
 calPh:["in-game value","oyundaki değer"],
 wWave:[n=>"Unlocks at wave "+n,n=>"Dalga "+n+"'te açılır"],wReq:[l=>"Requires "+l.join(" or "),l=>"Önce "+l.join(" veya ")],wExcl:["Other option taken","Diğer seçenek alındı"],
-kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kChance:[x=>"Combat · +"+x+"% chance per run",x=>"Savaş · run başına +%"+x+" şans"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
+kCombat:[x=>"Combat · +"+x+" waves",x=>"Savaş · +"+x+" dalga"],kTiny:["Combat · a little progress in the wave you die on","Savaş · öldüğün dalgada biraz ilerleme"],kChance:[x=>"Combat · +"+x+"% chance per run",x=>"Savaş · run başına +%"+x+" şans"],kUnlock:["Unlocks new upgrades","Yeni yükseltmeleri açar"],kReq:["Required (level 1)","Gerekli (1. seviye)"],
 kCoin:["Coin income","Coin geliri"],kBar:["Bar income","Bar geliri"],kSnow:["Snowflake income","Kar tanesi geliri"],kNow:["Coin income · buy now","Coin geliri · hemen al"],kLater:["Coin income · after defence","Coin geliri · savunmadan sonra"],
 tNa:["Corrupted mode only","Yalnızca Corrupted modda var"],tDone:["All levels bought","Bütün seviyeler alındı"],tLock:["Locked: ","Kilitli: "],tNeed:["Measure coin income first","Önce coin gelirini ölç"],
 tLvl:[(n,c)=>" (level "+n+", "+c+")",(n,c)=>" (seviye "+n+", "+c+")"],tEnd:["Skip: won't pay back with enough time to spare","Alma: kalan sürede yeterince kâr ettirmez"],
@@ -580,7 +580,7 @@ function mcRuns(s,N,seed,w0){
   const H=Math.max(1,s.hp),acc=s.acc,cc=Math.min(Math.max(s.cc,0),100)/100,cd=Math.max(s.cd,1),sw=Math.max(s.at,.4),pl=Math.min(100,Math.max(0,s.lsc))/100,la=s.lsa/100,rg=s.regen;
   const pre=[...EN,BOSS].map(e0=>{const e=EA(e0);return {e,boss:e0===BOSS,hitP:1-Math.max(0,e[6]-acc)/100,pe:1-Math.min(90,Math.max(0,s.dodge-e[7]))/100,eat:Math.max(.05,e[5]+s.eat),cm:Math.max(1,e[4]-s.ecd)}});
   const nE=EN.length,out=[];
-  for(let r=0;r<N;r++){let hp=H,w=w0,dead=false;
+  for(let r=0;r<N;r++){let hp=H,w=w0,dead=false,fr=0;
     while(!dead&&w<800){const boss=w%5===0;
       for(let q=0;q<3&&!dead;q++){
         /* each enemy slot gets its own random stream, so comparing two builds changes only what really differs */
@@ -593,12 +593,13 @@ function mcRuns(s,N,seed,w0){
         let tA=0,tE=0,t=0,n=0;
         while(true){
           if(tE<=tA){hp=Math.min(H,hp+rg*(tE-t));if(treg)eh=Math.min(hmax,eh+treg*(tE-t));t=tE;
-            if(R()<P.pe){hp-=hd*(R()<e[3]?P.cm:1);if(hp<=0){dead=true;break}}tE+=P.eat}
+            if(R()<P.pe){hp-=hd*(R()<e[3]?P.cm:1);if(hp<=0){dead=true;fr=(q+Math.min(1,Math.max(0,1-eh/hmax)))/3;break}}tE+=P.eat}
           else{hp=Math.min(H,hp+rg*(tA-t));if(treg)eh=Math.min(hmax,eh+treg*(tA-t));t=tA;
             if(R()<P.hitP){const x=R()<cc?D:d;eh-=x;if(R()<pl)hp=Math.min(H,hp+la*x)}
-            tA+=sw;if(eh<=0)break;if(++n>400){dead=true;break}}}}
+            tA+=sw;if(eh<=0)break;if(++n>400){dead=true;fr=q/3;break}}}}
       if(!dead)w++}
-    out.push(w)}
+    /* how far into the fatal wave the run got, so small upgrades still register when every run dies at the same boss */
+    out.push(w+(dead?fr*.999:0))}
   return out.sort((x,y)=>x-y)}
 const MCK=["atk","hp","armor","acc","dodge","cc","cd","lsc","lsa","regen","at","eatk","ecd","earm","eat","ball"];
 const MCSTEP={atk:s=>.08*Math.max(s.atk,10),hp:s=>.08*Math.max(s.hp,10),armor:()=>4,acc:()=>5,dodge:()=>2,cc:()=>2,cd:()=>.3,lsc:()=>1,lsa:()=>2,regen:()=>3,at:()=>-.05,eatk:s=>Math.max(6,.08*s.eatk),ecd:()=>.1,earm:()=>3,eat:()=>.04,ball:()=>2};
@@ -622,8 +623,8 @@ function mcGet(st){const key=mcKey(st);if(MCS.key===key)return MCS.res;if(MCS.pe
       else{const k=need[i-1],s2={...s};s2[k]=(+s[k]||0)+MCSTEP[k](s);const de=mcEff(s2,k)-mcEff(s,k);const v=Math.abs(de)>1e-9?(mcObj(mcRuns(s2,MCN,7,w0))-base)/de:0;g[k]=k==="at"?Math.min(0,v):Math.max(0,v)}
     }catch(e){MCS.pend="";return}
     i++;if(i<=need.length)return setTimeout(step,0);
-    const q=p=>rb[Math.floor(p*(rb.length-1))];
-    const T=TGT(),pT=rb.filter(w=>w>=T).length/rb.length,tRun=mavg(rb)*6.6/(S.mode==="corr"?1.3:1)/3600;
+    const q=p=>Math.floor(rb[Math.floor(p*(rb.length-1))]);
+    const T=TGT(),pT=rb.filter(w=>Math.floor(w)>=T).length/rb.length,tRun=mavg(rb)*6.6/(S.mode==="corr"?1.3:1)/3600;
     MCS={key,res:{mean:mavg(rb),lucky:mavg(rb.slice(Math.floor(rb.length*.75))),p10:q(.1),p50:q(.5),p90:q(.9),pT,tRun,hReach:pT>.002?tRun/pT:Infinity,g},job,pend:""};render()};
   setTimeout(step,0);return null}
 function deathWave(s){const a=sustainWave(s),b=burstWave(s);return Math.min(800,Math.pow(Math.pow(a,-6)+Math.pow(b,-6),-1/6))}
@@ -727,7 +728,7 @@ function rank(st0){
   const rate=coinRateNow(st0),brN=barRatesNow(st0);
   /* extra bars only help while there is still something to buy with them before the goal */
   const bsat={};for(const k of BARS){let rem=0;for(const u of U){if(u.cur!==k||u.flag==="info")continue;const m=u.max[mi()];for(let i=L(u.id);i<m;i++)rem+=u.cost[Math.min(i,u.cost.length-1)]}bsat[k]=rem>=brN[k]*run?1:.15}
-  for(const c in out)out[c]=out[c].map(r=>{const u=r.u;let v=Math.max(r.dP,0),kind=r.dP>1e-9?tx(CH?"kChance":"kCombat",f1(r.dP,2)):"";
+  for(const c in out)out[c]=out[c].map(r=>{const u=r.u;let v=Math.max(r.dP,0),kind=r.dP>1e-9?(r.dP<.005&&!CH?tx("kTiny"):tx(CH?"kChance":"kCombat",f1(r.dP,2))):"";
       if(u.flag==="req1"){v=L(u.id)<1?1:0;kind=tx("kReq")}
       else if(u.flag==="zero"){v=0}
       else if(u.flag==="auto"){v=U.some(x=>x.cur===u.cur&&x.req&&x.req.some(q=>q[0]===u.id)&&x.max[mi()])?1:0;kind=tx("kUnlock")}
