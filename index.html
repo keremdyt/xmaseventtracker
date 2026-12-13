@@ -708,7 +708,8 @@ function simFinish(rateMul=1,calMul=1,o={}){const maxH=o.maxH||24*40;
     for(let t=1;t<=maxH;t++){
       const st=compute(lv);money.coin+=cr0*Math.pow(best/w0,meas>0?1:1.64)*Math.exp(coinV(st)-k0);money.sf+=snow(lv);const bm=Math.exp(barV(st)-b0);for(const k of BARS)if(br[k]>0)money[k]+=br[k]*bm;
       for(const cur of curs){let n=0;while(nx[cur]&&money[cur]>=nx[cur].c&&n++<20){money[cur]-=nx[cur].c;lv[nx[cur].id]=(lv[nx[cur].id]||0)+1;nx[cur]=pick(cur,t)}}
-      for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")lv.boss=(lv.boss||0)+2*Math.max(0,nb);best=D;S.wave=Math.floor(best)}
+      for(let i=0;i<6;i++){const D=deathWave(compute(lv))*cal;if(D<=best+.25)break;const nb=Math.floor(D/5)-Math.floor(best/5);if(S.mode==="corr")for(let j=0;j<2*Math.max(0,nb);j++){const sc=compute(lv);let bid="boss",bv=-1;if(M0)for(const u of U){if(u.cur!=="boon"||u.id==="boss"||(lv[u.id]||0)>=u.max[1])continue;const v=mcLin(M0,sc,compute({...lv,[u.id]:(lv[u.id]||0)+1}));if(v>bv){bv=v;bid=u.id}}
+          else{const u=U.find(u=>u.cur==="boon"&&u.id!=="boss"&&(lv[u.id]||0)<u.max[1]);if(u)bid=u.id}lv[bid]=(lv[bid]||0)+1}best=D;S.wave=Math.floor(best)}
       if(best>=tgt)return t}
     return null}
   finally{S.lv=lv0;S.wave=w0s}}
@@ -747,9 +748,14 @@ function rank(st0){
   const M=mcReady(st0),p0=M?0:deathWave(st0),k0=coinV(st0),b0=barV(st0),sn0=snow(S.lv),CH=chanceMode()&&M;
   /* near the goal, income only matters for the few hours it should still take */
   if(CH&&isFinite(M.hReach))run=Math.min(run,Math.max(.25,M.hReach));
+  /* Corrupted: every new boss gives 2 boons (or +2 Attack/+5 Health each once boons are maxed), so pushing further pays back.
+     A wave gained brings 0.4 boss rewards, which add more waves: the combat value is scaled by 1/(1-0.4*value of one reward), at most 3x */
+  let BF=1;if(S.mode==="corr"&&S.wave<TGT()){const ev=lv2=>{const s2=compute(lv2);return M?mcLin(M,st0,s2):deathWave(s2)-p0};
+    const bo=U.filter(u=>u.cur==="boon"&&u.id!=="boss"&&L(u.id)<u.max[mi()]).map(u=>ev({...S.lv,[u.id]:L(u.id)+1})).sort((a,b)=>b-a);
+    const bw=bo.length?mavg(bo.slice(0,3)):ev({...S.lv,boss:L("boss")+1});BF=1/(1-Math.min(2/3,.4*Math.max(0,bw)))}
   const out={};CUR.forEach(([c])=>out[c]=[]);const rho={};
   for(const u of U){if(u.flag==="info")continue;const a=avail(u);if(!a.ok)continue;const c=costOf(u);
-    const lv2={...S.lv,[u.id]:L(u.id)+1},s2=compute(lv2),dP=M?mcLin(M,st0,s2):deathWave(s2)-p0;
+    const lv2={...S.lv,[u.id]:L(u.id)+1},s2=compute(lv2),dP=(M?mcLin(M,st0,s2):deathWave(s2)-p0)*BF;
     const r={u,c,dP,dC:coinV(s2)-k0,dB:barV(s2)-b0,dS:u.eff.some(e=>e[0].startsWith("s_"))?Math.log(snow(lv2)/sn0):0};
     out[u.cur].push(r);if(dP>1e-9)rho[u.cur]=Math.max(rho[u.cur]||0,dP/c)}
   const rate=coinRateNow(st0),brN=barRatesNow(st0);
@@ -872,7 +878,7 @@ function renderOverview(st){const o=$("overview");if(!o)return;
   <div class="ovbar" role="img" aria-label="${esc(tx("ovBest",best,T))}"><div class="fill" style="width:${pc(best)}"></div>${m?`<div class="mk" style="left:${pc(m.mean)};background:var(--ink)"></div><div class="mk" style="left:${pc(m.p90)};background:var(--green)"></div>`:""}</div>
   <div class="ovleg"><span><i style="background:var(--gold)"></i>${esc(tx("ovLegBest"))}</span>${m?`<span><i style="background:var(--ink)"></i>${esc(tx("ovAvg"))}</span><span><i style="background:var(--green)"></i>${esc(tx("ovLucky"))}</span>`:""}</div>
   <div class="ovg">
-  ${tile(tx("ovAvg"),m?f1(m.mean,0):"…",m?tx("ovRange",m.p10,m.p90):tx("mcBusy"))}
+  ${tile(tx("ovAvg"),m?f1(m.mean,m.mean<50?1:0):"…",m?tx("ovRange",m.p10,m.p90):tx("mcBusy"))}
   ${CH?tile(tx("ovChance",T),(m.pT*100<1?f1(m.pT*100,1):f1(m.pT*100,0))+"%",""):tile(tx("ovLucky"),m?String(m.p90):"…",m?tx("ovLuckySub"):tx("mcBusy"))}
   ${fin}
   ${tile(tx("ovLeft"),tx("ovDays",Math.floor(left/864e5),Math.floor(left%864e5/36e5)),tx("ovEnds",dt(end)))}
