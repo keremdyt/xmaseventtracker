@@ -784,8 +784,9 @@ function rank(st0){
   const incomeQ={coin:rate*run,sf:sn0*run};for(const k of BARS)incomeQ[k]=(brN[k]||0)*run;
   const rhoM={};for(const c in out){const lv=[];for(const r of out[c]){if(!(r.dP>1e-9))continue;const u=r.u,m=u.max[mi()];for(let i=L(u.id);i<m&&lv.length<4000;i++)lv.push([r.dP/u.cost[Math.min(i,u.cost.length-1)],u.cost[Math.min(i,u.cost.length-1)]])}
     lv.sort((a,b)=>b[0]-a[0]);let q=incomeQ[c]||0,e=0;for(const [ef,co] of lv){e=ef;q-=co;if(q<=0)break}
-    /* upgrades locked behind later waves are not in this list yet, so never value income below a third of today's best rate */
-    rhoM[c]=Math.max(q>0?0:e,(rho[c]||0)/3)}
+    /* upgrades locked behind later waves are not in this list yet, so never value income below 0.6 of today's best rate:
+       simulating a fresh Corrupted start for two weeks, economy weights of 0.6-1 reached the highest waves (pure combat ended ~90 waves lower) */
+    rhoM[c]=Math.max(q>0?0:e,(rho[c]||0)*.6)}
   for(const c in out)out[c]=out[c].map(r=>{const u=r.u;let v=Math.max(r.dP,0),kind=r.dP>1e-9?(r.dP<.005&&!CH?tx("kTiny"):tx(CH?"kChance":"kCombat",f1(r.dP,2))):"";
       if(u.flag==="req1"){v=L(u.id)<1?1:0;kind=tx("kReq")}
       else if(u.flag==="zero"){v=0}
