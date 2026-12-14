@@ -92,14 +92,15 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .ovbar .mk{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--deep)}
 .ovleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-bottom:12px}
 .ovleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.ovg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:700px){.ovg{grid-template-columns:repeat(3,1fr)}}
 .ovt{background:var(--deep);border-radius:10px;padding:10px 12px}
 .ovt span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .ovt b{display:block;font:800 26px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--gold);margin:4px 0 0;font-variant-numeric:tabular-nums lining-nums}
 .ovt em{display:block;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--mute)}
 .ovt .chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;text-transform:none;letter-spacing:0}
 .ovt b{white-space:nowrap;font-size:clamp(21px,6.2vw,26px)}
-@media (max-width:560px){.ovt.wide{grid-column:1/-1}}
+
 .ovt .chip.ok{background:#21b04f33;color:#7be29b}.ovt .chip.bad{background:#b3263a66;color:#ffc2ca}
 </style>
 <section class="ov" id="overview" aria-live="polite"></section>
@@ -352,7 +353,7 @@ tNow:[d=>"Buy now: pays back in "+d+" days",d=>"Hemen al: "+d+" günde kendini �
 tSkip:[d=>"Skip: pays back in "+d+" days; coins are worth more in combat",d=>"Alma: "+d+" günde öder, coin savaş alımlarına daha değerli"],
 gCombat:["Combat","Savaş"],gRes:["Resources","Kaynaklar"],gCoin:["Coin income","Coin geliri"],gSnow:["Snowflakes","Snowflake"],
 chance:["chance","şans"],cap:[" (cap)"," (sınır)"],eAtk:["Enemy attack","Düşman saldırısı"],eCd:["Enemy crit damage","Düşman kritik hasarı"],eArm:["Enemy armor","Düşman zırhı"],eAt:["Enemy attack time","Düşman saldırı süresi"],
-dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],ovH:["Overview","Özet"],ovNoReach:["Not reached","Ulaşılamıyor"],ovEndBest:[w=>"about wave "+w+" by the event end",w=>"etkinlik sonunda ~"+w+". dalga"],ovChance:[t=>"Chance a run reaches "+t,t=>"Run'ın "+t+"'e ulaşma şansı"],ovAvg:["Average run","Ortalama run"],ovLucky:["Lucky run","Şanslı run"],ovLegBest:["Best wave","En iyi dalga"],
+dps:["Damage per second (approx.)","Saniyede hasar (yaklaşık)"],heal:["Healing per second","Saniyede iyileşme"],ovH:["Overview","Özet"],ovUltra:["Ultra lucky run","Ultra şanslı run"],ovNoReach:["Not reached","Ulaşılamıyor"],ovEndBest:[w=>"about wave "+w+" by the event end",w=>"etkinlik sonunda ~"+w+". dalga"],ovChance:[t=>"Chance a run reaches "+t,t=>"Run'ın "+t+"'e ulaşma şansı"],ovAvg:["Average run","Ortalama run"],ovLucky:["Lucky run","Şanslı run"],ovLegBest:["Best wave","En iyi dalga"],
 ovRange:[(a,b)=>"8 in 10 runs end at "+a+"–"+b,(a,b)=>"10 run'dan 8'i "+a+"–"+b+" arası biter"],ovLuckySub:["1 run in 10 gets past this","10 run'dan 1'i bunu geçer"],
 ovFinish:[t=>"Wave "+t+" estimate",t=>"Dalga "+t+" tahmini"],ovBetween:[(a,b)=>"between "+a+" and "+b,(a,b)=>a+" ile "+b+" arası"],ovInTime:["before the event ends","etkinlik bitmeden"],ovLate:["after the event ends","etkinlik bittikten sonra"],
 ovDone:["Reached!","Ulaşıldı!"],ovNone:["not reached in the simulation","simülasyonda ulaşılamıyor"],ovLeft:["Event time left","Etkinliğe kalan"],ovEnds:[d=>"ends "+d,d=>"bitiş: "+d],
@@ -652,7 +653,7 @@ function mcGet(st){const key=mcKey(st);if(MCS.key===key)return MCS.res;if(MCS.pe
     i++;if(i<=need.length)return setTimeout(step,0);
     const q=p=>Math.floor(rb[Math.floor(p*(rb.length-1))]);
     const T=TGT(),pT=rb.filter(w=>Math.floor(w)>=T).length/rb.length,tRun=mavg(rb)*6.6/(S.mode==="corr"?1.3:1)/3600;
-    MCS={key,res:{mean:mavg(rb),lucky:mavg(rb.slice(Math.floor(rb.length*.75))),p10:q(.1),p50:q(.5),p90:q(.9),pT,tRun,hReach:pT>.002?tRun/pT:Infinity,g},job,pend:""};render()};
+    MCS={key,res:{mean:mavg(rb),lucky:mavg(rb.slice(Math.floor(rb.length*.75))),p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99),pT,tRun,hReach:pT>.002?tRun/pT:Infinity,g},job,pend:""};render()};
   setTimeout(step,0);return null}
 function deathWave(s){const a=sustainWave(s),b=burstWave(s);return Math.min(800,Math.pow(Math.pow(a,-6)+Math.pow(b,-6),-1/6))}
 function sustainWave(s){const H=Math.max(s.hp,1);if(netw(s,800)<=0)return 800;
@@ -901,14 +902,15 @@ function renderOverview(st){const o=$("overview");if(!o)return;
   else if(r&&r.eta)fin=tile(tx("ovFinish",T),df(r.eta),tx("ovBetween",df(r.lo),r.hi?df(r.hi):"?"),`<span class="chip ${r.eta<=end?"ok":"bad"}">${esc(tx(r.eta<=end?"ovInTime":"ovLate"))}</span>`);
   else fin=tile(tx("ovFinish",T),tx("ovNoReach"),"",r&&r.endBest?`<span class="chip bad">${esc(tx("ovEndBest",Math.floor(r.endBest)))}</span>`:"");
   o.innerHTML=`<h2><span>${esc(tx("ovH"))}</span><small>${esc((S.mode==="corr"?"Corrupted":tx("firstRun"))+" · "+tx("ovBest",best,T))}</small></h2>
-  <div class="ovbar" role="img" aria-label="${esc(tx("ovBest",best,T))}"><div class="fill" style="width:${pc(best)}"></div>${m?`<div class="mk" style="left:${pc(m.mean)};background:var(--ink)"></div><div class="mk" style="left:${pc(m.p90)};background:var(--green)"></div>`:""}</div>
-  <div class="ovleg"><span><i style="background:var(--gold)"></i>${esc(tx("ovLegBest"))}</span>${m?`<span><i style="background:var(--ink)"></i>${esc(tx("ovAvg"))}</span><span><i style="background:var(--green)"></i>${esc(tx("ovLucky"))}</span>`:""}</div>
+  <div class="ovbar" role="img" aria-label="${esc(tx("ovBest",best,T))}"><div class="fill" style="width:${pc(best)}"></div>${m?`<div class="mk" style="left:${pc(m.mean)};background:var(--ink)"></div><div class="mk" style="left:${pc(m.p90)};background:var(--green)"></div><div class="mk" style="left:${pc(m.p99)};background:#ff7ad9"></div>`:""}</div>
+  <div class="ovleg"><span><i style="background:var(--gold)"></i>${esc(tx("ovLegBest"))}</span>${m?`<span><i style="background:var(--ink)"></i>${esc(tx("ovAvg"))}</span><span><i style="background:var(--green)"></i>${esc(tx("ovLucky"))}</span><span><i style="background:#ff7ad9"></i>${esc(tx("ovUltra"))}</span>`:""}</div>
   <div class="ovg">
   ${tile(tx("ovAvg"),m?f1(m.mean,m.mean<50?1:0):"…",m?tx("ovRange",m.p10,m.p90):tx("mcBusy"))}
   ${CH?tile(tx("ovChance",T),(m.pT*100<1?f1(m.pT*100,1):f1(m.pT*100,0))+"%",""):tile(tx("ovLucky"),m?String(m.p90):"…",m?tx("ovLuckySub"):tx("mcBusy"))}
+  ${tile(tx("ovUltra"),m?String(m.p99):"…","")}
   ${fin}
   ${tile(tx("ovLeft"),tx("ovDays",Math.floor(left/864e5),Math.floor(left%864e5/36e5)),tx("ovEnds",dt(end)))}
-  ${tile(tx("ovPace"),p?f1(p.perDay,0):"—",p?tx("ovPerDay")+" · "+tx(p.src==="u"?"ovPaceU":"ovPaceM")+(best<T?" · "+tx("ovPaceEta",T,df(p.eta)):""):tx("ovPaceNeed"),""," wide")}
+  ${tile(tx("ovPace"),p?f1(p.perDay,0):"—",p?tx("ovPerDay")+" · "+tx(p.src==="u"?"ovPaceU":"ovPaceM")+(best<T?" · "+tx("ovPaceEta",T,df(p.eta)):""):tx("ovPaceNeed"),"")}
   </div>`}
 function render(){document.documentElement.dataset.mode=S.mode;
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
