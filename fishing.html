@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let's Go Fishing calculator</title>
+<meta name="claude:search" content="Fishing calculator for the idle mobile game Idle Obelisk Miner, in English and Turkish. Paste the game's exportstats JSON to see the next best fishing upgrade, which enhance or skill tree node to buy with gems, fish and card chances per dock, and legendary fish progress. A dark sea-green tool with coral accents and tabs; replaces the 'Let's Go Fishing' Google Sheets calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0d4a50;--deep:#07282c;--foam:light-dark(#f4f1e8,#0b1f22);--card:light-dark(#ffffff,#12302f);--ink:light-dark(#0f2a2c,#e7efe9);--mute:light-dark(#5b7172,#94adaa);--line:light-dark(#dfe6e1,#23464a);--coral:#ff6a48;--sand:#f2d49b;--good:light-dark(#0f8a5f,#4fd49b);--chip:light-dark(#eaf2ef,#1a3d3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--foam);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:#f4f1e8;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q75 5 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 V60 H0Z' fill='%2307282c'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;pointer-events:none}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-top:26px;padding-bottom:70px;position:relative;z-index:1}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+.top p{color:#cfe2dc;max-width:60ch;margin:12px 0 0}
+.lang{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.lang button{background:none;border:0;color:#cfe2dc;border-radius:9px;padding:6px 12px;min-height:40px;font-weight:800}
+.lang button[aria-pressed=true]{background:var(--sand);color:#07282c}
+.paste{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px}
+.paste label{font-weight:800;font-size:14px;display:block;margin-bottom:6px;color:#f2d49b}
+.paste textarea{width:100%;height:96px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#f4f1e8;padding:10px;font-size:13px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--coral);color:#1b0d08;border:0;border-radius:12px;padding:11px 18px;font-weight:800;min-height:44px}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.85}
+.status{font-size:14px;color:#cfe2dc;margin-top:8px}
+.status.err{color:#ffb4a3;font-weight:700}
+.boat{position:absolute;right:30px;bottom:6px;width:170px;opacity:.5;pointer-events:none;z-index:2}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}.boat{display:none}}
+</style>
+<header class="top">
+<svg class="boat" viewBox="0 0 300 160" aria-hidden="true"><path d="M20 110h260l-30 40H55z" fill="#f2d49b"/><rect x="140" y="20" width="6" height="90" fill="#f2d49b"/><path d="M146 24 L230 100 H146z" fill="#f4f1e8"/><path d="M140 34 L80 100 H140z" fill="#f4f1e8"/><circle cx="236" cy="124" r="5" fill="#ff6a48"/></svg>
+<div class="wrap">
+ <div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div>
+  <h1 data-i18n="title">Let's Go Fishing calculator</h1>
+  <p data-i18n-html="intro"></p>
+  <p class="status" id="meta"></p>
+ </div>
+ <div class="paste">
+  <label for="raw" data-i18n="pasteL"></label>
+  <textarea id="raw" spellcheck="false" placeholder='{"stats":{ ... },"version":"...","time":...}'></textarea>
+  <div class="row" style="margin-top:10px">
+   <button class="btn" id="calc" data-i18n="calc"></button>
+   <button class="btn ghost" id="sample" data-i18n="sampleB"></button>
+  </div>
+  <div class="status" id="pstat"></div>
+ </div>
+</div>
+</header>
+
+<style>
+.bar{background:var(--deep);color:#e7efe9}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding-top:4px;padding-bottom:16px}
+.bar label{font-size:14px;color:#9fc0b9;display:flex;gap:8px;align-items:center}
+.bar select{background:#123b3f;border:1px solid #2b5a5e;border-radius:10px;padding:8px 10px;min-height:40px;color:#f4f1e8}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 20px;margin-left:auto}
+.kpi{font-size:13px;color:#9fc0b9}.kpi b{display:block;font-size:19px;color:#f4f1e8;font-family:Fredoka,sans-serif;font-weight:600}
+</style>
+<section class="bar"><div class="wrap">
+ <label><span data-i18n="activeDock"></span> <select id="dock"></select></label>
+ <label><span data-i18n="notation"></span> <select id="notation"><option value="std" data-i18n="notStd"></option><option value="sci" data-i18n="notSci"></option></select></label>
+ <div class="kpis" id="kpis"></div>
+</div></section>
+
+<style>
+.next{padding:26px 0 8px}
+.next h2{font-size:28px;margin-bottom:14px}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.pick{background:var(--card);border-radius:20px;padding:20px 22px;border:1px solid var(--line);position:relative;overflow:hidden}
+.pick .k{font-size:14px;font-weight:800;color:var(--mute)}
+.pick h3{font-size:30px;margin:6px 0 4px}
+.pick .big{font-family:Fredoka,sans-serif;font-size:42px;color:var(--coral);font-weight:700;line-height:1}
+.pick .sub{color:var(--mute);font-size:15px;margin-top:8px}
+.pick .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.pick.fish{border-left:8px solid var(--coral)}.pick.gem{border-left:8px solid var(--sand)}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="next"><div class="wrap">
+ <h2 data-i18n="whatBuy"></h2>
+ <div class="cards2" id="picks"></div>
+ <p class="hint" id="trialnote"></p>
+</div></section>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--foam);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px}
+.tabs button{background:none;border:0;padding:10px 14px;min-height:44px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+.panel{padding:22px 0 40px}
+.panel[hidden]{display:none}
+.panel h2{font-size:26px;margin:6px 0 4px}
+.panel h3{font-size:20px;margin:22px 0 8px}
+.lead{color:var(--mute);margin:4px 0 14px;max-width:75ch}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:800;background:var(--chip)}
+td.r,th.r{text-align:right}
+tr.best td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
+tr.off td{color:var(--mute)}
+.rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);font-weight:800;font-size:14px}
+tr.best .rk{background:var(--coral);color:#1b0d08}
+.lv{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lv button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--foam);font-weight:800;line-height:1}
+.lv b{min-width:58px;text-align:center}
+.trial{color:var(--coral)}
+.bars{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--chip);vertical-align:middle;margin-left:6px;overflow:hidden}
+.bars i{display:block;height:100%;background:var(--good)}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.tag.max{background:var(--good);color:#fff}
+.tag.lock{background:transparent;border:1px solid var(--line);color:var(--mute)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.6em;text-align:start}.stack td.r{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.8em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px;font-weight:800}.stack td:empty{display:none}}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist" id="tabbar"></div></nav>
+
+<main class="wrap">
+<section class="panel" id="p-upg" role="tabpanel">
+ <h2 data-i18n="upgH"></h2>
+ <p class="lead" data-i18n-html="upgLead"></p>
+ <div class="scroll"><table class="stack" id="t-upg"></table></div><div id="t-upg2"></div>
+ <h2 style="margin-top:30px" data-i18n="gemH"></h2>
+ <p class="lead" id="gemlead"></p>
+ <div class="scroll"><table class="stack" id="t-gem"></table></div><div id="t-gem2"></div>
+ <h3 data-i18n="gemSumH"></h3>
+ <div id="gemsum"></div>
+</section>
+
+<section class="panel" id="p-farm" role="tabpanel" hidden>
+ <h2 data-i18n="farmH"></h2>
+ <p class="lead" data-i18n-html="farmLead"></p>
+ <div id="farm"></div>
+ <h3 data-i18n="zenH"></h3>
+ <div class="zen" id="zen">
+  <label><span data-i18n="zFish"></span> <select id="zfish"></select></label>
+  <label><span data-i18n="zHave"></span> <input id="zhave" type="number" min="0" value="0" inputmode="numeric"></label>
+  <label><span data-i18n="zNeed"></span> <input id="zneed" type="number" min="0" value="10" inputmode="numeric"></label>
+  <div id="zout" class="zout"></div>
+ </div>
+</section>
+
+<section class="panel" id="p-leg" role="tabpanel" hidden>
+ <h2 data-i18n="legH"></h2>
+ <p class="lead" data-i18n="legLead"></p>
+ <div class="leggrid" id="leg"></div>
+</section>
+
+<section class="panel" id="p-stat" role="tabpanel" hidden>
+ <h2 data-i18n="statH"></h2>
+ <p class="lead" data-i18n="statLead"></p>
+ <div class="scroll"><table class="stack" id="t-stat"></table></div>
+</section>
+
+<section class="panel" id="p-set" role="tabpanel" hidden>
+ <h2 data-i18n="setH"></h2>
+ <p class="lead" data-i18n="setLead"></p>
+ <div class="setgrid" id="settings"></div>
+ <h3 data-i18n="assignH"></h3>
+ <div id="assign"></div>
+</section>
+
+<section class="panel" id="p-how" role="tabpanel" hidden>
+ <h2 data-i18n="howH"></h2>
+ <div class="how" id="how"></div>
+</section>
+</main>
+
+<style>
+.dockgrid,.leggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,580px),1fr));gap:16px}
+.dk{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dk.off{opacity:.55}
+.dk header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:12px 16px;background:var(--sea);color:#f4f1e8}
+.dk header h3{font-size:22px;margin:0}
+.dk header span{font-size:13px;color:#cfe2dc}
+.dk.act header{background:var(--coral);color:#1b0d08}.dk.act header span{color:#3b1a10}
+.dk table{border-radius:0}
+.dk td,.dk th{font-size:14px;padding:7px 8px}
+.dk select{border:1px solid var(--line);background:var(--foam);border-radius:8px;padding:4px 6px;font-size:14px;min-height:34px}
+.st0{color:var(--mute)}.st1{color:#8a6d1f}.st2{color:#b8860b}.st3{color:#9b46c9}.st4{color:#d33f2a}
+.legrow td{background:color-mix(in srgb,var(--sand) 22%,transparent)}
+.zen{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.zen label,.setgrid label{display:flex;flex-direction:column;font-size:13px;font-weight:800;color:var(--mute);gap:4px}
+.zen input,.zen select,.setgrid input,.setgrid select{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--foam);min-height:44px;color:var(--ink)}
+.zen input{width:130px}
+.zout{font-weight:700;padding:10px 0}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.lg h3{font-size:22px;margin:0}
+.lg .d{color:var(--mute);font-size:14px}
+.lg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.lg .box{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px}
+.lg .box b{display:block;margin-bottom:4px}
+.lg .box.done{outline:2px solid var(--good)}
+.lg ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.mats{display:flex;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.setgrid .ck{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink);font-weight:700;min-height:44px}
+.setgrid .ck input{width:22px;height:22px;min-height:0}
+.setgrid small{font-weight:600;color:var(--mute)}
+.how{max-width:78ch}
+.how h3{margin-top:24px}
+.how code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:14px}
+.gsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gsum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.gsum b{font-family:Fredoka,sans-serif;font-size:22px;display:block}
+.prog{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--coral)}
+footer{color:var(--mute);font-size:13px;padding:20px 0 40px;border-top:1px solid var(--line)}
+</style>
+<footer class="wrap" data-i18n="foot"></footer>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');const h=t.tHead;c.dataset.l=h?(h.rows[0].cells[i]?.textContent||''):''}}).observe(document,{childList:true,subtree:true});
+var LGF_LANG="en";
+</script>
+<script>
+// ==== Let's Go Fishing hesap motoru (Google Sheets "Let's Go Fishing" v3.3.3 mantığının JS karşılığı) ====
+const TABLES = {"upgr_f_rod":[[10,0],[12,0],[15,1],[18,1],[22,2],[28,2],[34,3],[42,3],[52,4],[64,4],[79,5],[97,5],[119,6],[147,6],[181,7],[223,7],[274,8],[337,8],[415,9],[510,9],[628,10],[772,10],[950,11],[1169,11],[1437,12],[1768,12],[2175,13],[2675,13],[3291,14],[4048,14],[4979,15],[6124,15],[7532,16],[9265,16],[11396,17],[14017,17],[17241,18],[21207,18],[26085,19],[32084,19],[39464,20],[48541,15],[59705,16],[73437,17],[90328,14],[111104,10],[136658,4],[168089,15],[206749,18],[254302,19],[1560000,25],[1920000,26],[2370000,29],[2910000,30],[3580000,33],[4400000,34],[5420000,37],[6660000,38],[8190000,41],[10080000,42]],"upgr_f_drone1":[[12,1],[14,0],[17,1],[21,0],[26,2],[32,0],[39,2],[48,3],[58,4],[71,5],[87,2],[106,4],[130,3],[159,6],[194,3],[236,5],[289,7],[352,4],[430,5],[524,6],[640,7],[781,8],[953,8],[1162,8],[1418,0],[1730,9],[2111,9],[2575,9],[3142,10],[3833,10],[4677,12],[5706,12],[6961,12],[8492,13],[10361,13],[12640,13],[15421,3],[18814,3],[22953,3],[28003,6],[34164,6],[41680,6],[50850,16],[62037,3],[75685,16],[92336,7],[112650,16],[137433,17],[167669,17],[204556,17]],"upgr_boat":[[15,3],[45,7],[135,11],[405,15],[1215,19]],"upgr_tick_speed":[[40,1],[49,2],[61,3],[76,4],[94,5],[117,4],[145,3],[180,2],[223,1],[277,5],[343,6],[426,7],[528,8],[655,9],[812,10],[1007,9],[1249,8],[1549,7],[1921,9],[2382,11],[2954,12],[3663,13],[4542,14],[5633,15],[6985,14],[8661,13],[10740,12],[13318,11],[16514,10],[20478,9],[25392,8],[31487,7],[39043,6],[48414,5],[60034,4],[74442,3],[92308,2],[114462,1],[141933,0],[175997,1]],"upgr_f_multi":[[55,0],[68,1],[85,2],[107,3],[134,4],[167,5],[209,6],[262,7],[327,0],[409,1],[512,2],[640,3],[800,4],[1000,5],[1250,6],[1563,7],[1953,0],[2442,1],[3053,2],[3816,3],[4770,4],[5963,5],[7453,6],[9317,7],[11646,0],[14558,1],[18197,2],[22747,3],[28434,4],[35542,5]],"upgr_r_multi":[[75,4],[97,4],[126,5],[164,5],[214,3],[278,3],[362,4],[470,4],[611,5],[795,5],[1033,6],[1344,6],[1747,8],[2271,8],[2953,8],[3838,8],[4990,9],[6487,9],[8434,9],[10964,9]],"upgr_d_multi":[[95,5],[123,5],[160,6],[208,6],[271,8],[352,8],[458,9],[596,9],[774,3],[1007,3],[1309,7],[1702,7],[2213,10],[2877,10],[3740,8],[4862,8],[6321,6],[8217,0],[10683,3],[13888,3]],"upgr_tick2":[[125,8],[152,8],[186,8],[226,9],[276,9],[337,9],[412,8],[502,8],[613,8],[748,9],[913,9],[1113,9],[1359,10],[1658,10],[2022,10],[2467,6],[3010,6],[3673,6],[4481,12],[5466,12],[6669,12],[8137,13],[9927,13],[12111,13],[14775,12],[18026,12],[21992,12],[26830,13],[32732,0],[39934,0]],"upgr_f_drone2":[[145,0],[176,1],[215,2],[263,3],[321,4],[391,5],[478,6],[583,7],[711,8],[868,9],[1059,10],[1292,11],[1576,0],[1923,1],[2346,2],[2862,3],[3492,4],[4260,5],[5198,6],[6341,7],[7736,8],[9438,9],[11515,10],[14048,11],[17139,0],[20910,1],[25510,2],[31123,3],[37970,4],[46323,5]],"upgr_f_shiny_chance":[[175,2],[215,6],[264,10],[325,2],[400,6],[492,10],[605,12],[745,13],[916,10],[1127,2],[1387,6],[1706,10],[2098,6],[2581,10],[3174,14],[3904,12],[4803,0],[5907,0],[7266,12],[8937,10],[10993,14],[13522,12],[16632,10],[20457,14],[25162,12]],"upgr_d_bpower":[[205,0],[246,4],[295,8],[354,12],[425,0],[510,4],[612,8],[734,12],[881,0],[1057,4],[1269,8],[1523,12],[1827,0],[2193,4],[2632,8],[3158,12],[3790,8],[4548,8],[5457,9],[6549,9],[7859,10],[9431,10],[11317,11],[13580,11],[16296,12],[19556,0],[23467,1],[28160,2],[33793,3],[40551,14]],"upgr_tick3":[[245,3],[301,3],[370,3],[455,7],[560,7],[689,7],[848,11],[1043,11],[1283,11],[1578,12],[1941,12],[2388,12],[2937,13],[3613,13],[4444,13],[5466,14],[6724,14],[8270,14],[10173,16],[12513,16],[15391,17],[18930,17],[23285,18],[28640,18],[35228,18]],"upgr_t2_boat":[[2000000,23],[3000000,27],[4500000,31],[6750000,35],[10120000,39]],"upgr_shiny_multi":[[215000,24],[258000,25],[309600,26],[371520,27],[445820,24],[534990,25],[641990,26],[770380,27],[924460,28],[1110000,29],[1330000,30],[1600000,31],[1920000,28],[2300000,29],[2760000,30],[3310000,31],[3980000,33],[4770000,34],[5720000,35],[6870000,31]],"upgr_t2_dock_p":[[325000,28],[390000,29],[468000,30],[561600,31],[673920,24],[808704,25],[970445,26],[1164534,27],[1397441,28],[1676929,29],[2012314,30],[2414777,31],[2897733,32],[3477279,33],[4172735,34],[5007282,35],[6008738,36],[7210486,37],[8652583,38],[10383100,39]],"upgr_super_shiny_chance":[[475000,32],[570000,33],[684000,34],[820800,35],[984960,32],[1181952,33],[1418342,34],[1702011,35],[2042413,36],[2450896,37],[2941075,38],[3529290,39],[4235148,40],[5082177,41],[6098613,42],[7318335,43],[8782002,35],[10538403,36],[12646083,37],[15175300,38]],"upgr_poly_multi":[[625000,36],[750000,36],[900000,37],[1080000,37],[1296000,38],[1555200,38],[1866240,39],[2239488,39],[2687386,28],[3224863,28],[3869835,29],[4643802,29],[5572563,30],[6687075,30],[8024490,31],[9629388,31],[11555266,39],[13866319,39],[16639583,40],[19967500,40],[23961000,41],[28753200,41],[34503840,42],[41404608,42],[49685530,43]],"upgr_drone_cloner":[[850000,36],[1020000,37],[1224000,38],[1468800,39],[1762560,32],[2115072,33],[2538086,34],[3045704,35],[3654844,40],[4385813,41],[5262976,42],[6315571,43],[7578685,40],[9094422,41],[10913307,42],[13095968,43],[15715162,40],[18858194,41],[22629833,42],[27155800,35],[32586960,28],[39104352,34],[46925222,25],[56310267,29],[67572320,35],[81086784,43],[97304141,40],[116764969,37],[140117963,34],[168141556,36]]};
+const FISH = ["Guppy","Bass","Catfish","Golden Trout","Sandscale Carp","Armored Roller","Spiny Puffer","Scarabshoe Crab","Snow-bellied Swarmer","Frostshell Crab","Frostdrip Spearfish","Autoreel","Coralstar","Anchorfin Stingray","Pearlescent Tetra","Gem Whale","Ionizing Eel","Gammangler Fish","Elephant's Blob","Wastefish","Hadal Crusher","Live sea Mine","Ventilator Remora","Wreckshell Pilferer","Stonescale Carp","Sturgem","Conductive Eel","Arapaim-al","Molten Archerfish","Lava Snal","Obsidian-Tooth Barracuda","Basalturtle","Sunglazed Flying Fish","Cloudcutter Manta","Shocksailfish","Lunar Sunfish","Lanternfish Comet","UFO","Sub-Solar Squid","Planetary Jellyfish","Heliocentric clam","Gamma Rayburst Shrimp","Galaxia Whale","Dark Matter Blackdragon"];
+const FISH_HP = [100,170,290,490,240,410,690,1170,570,970,1650,2800,1360,2310,3930,6680,3240,5510,9370,15930,7740,13150,22360,38020,27700,47090,80060,136080,66090,112360,191030,324740,157720,268140,455830,774930,376390,639870,1090000,1850000,898180,1530000,2600000,4410000];
+const DOCKS = ["Lake","Desert","Tundra","Ocean","Nuclear","Abyss","Cave","Volcano","Sky","Solaris","Galaxy"];
+const LEG = ["Rainbow Trout","Dune's Eelworm","Glacial Shellstealer","Megalodon","Radioactive Slug","Cthulhu","Glimmering Geoduck","Laviathan","Storm Serpent","Melting Gibbous","Blackened Basker"];
+
+// gate: [hangi tekne, gereken seviye]  (b = Upgrade Boat, t = Tier 2 Boat)
+const UPGRADES = [
+ {name:"Fishing Rod",tbl:"upgr_f_rod",max:60,gate:null},
+ {name:"Fishing Drone (x1)",tbl:"upgr_f_drone1",max:50,gate:null},
+ {name:"Upgrade Boat",tbl:"upgr_boat",max:5,gate:null,unlock:true},
+ {name:"Tick Speed",tbl:"upgr_tick_speed",max:40,gate:["b",1]},
+ {name:"Fish Multiplier",tbl:"upgr_f_multi",max:30,gate:["b",1]},
+ {name:"Rod Multiplier",tbl:"upgr_r_multi",max:20,gate:["b",2]},
+ {name:"Drone Multiplier",tbl:"upgr_d_multi",max:20,gate:["b",2]},
+ {name:"Double Tick Chance",tbl:"upgr_tick2",max:30,gate:["b",3]},
+ {name:"Fishing Drone (x2)",tbl:"upgr_f_drone2",max:30,gate:["b",3]},
+ {name:"Shiny Fish Chance",tbl:"upgr_f_shiny_chance",max:25,gate:["b",4]},
+ {name:"Drone Base Power",tbl:"upgr_d_bpower",max:30,gate:["b",4]},
+ {name:"Triple Tick Chance",tbl:"upgr_tick3",max:25,gate:["b",4]},
+ {name:"Upgrade Tier 2 Boat",tbl:"upgr_t2_boat",max:5,gate:["b",5],unlock:true},
+ {name:"Shiny Multiplier",tbl:"upgr_shiny_multi",max:20,gate:["t",1]},
+ {name:"Tier 2 Dock Power",tbl:"upgr_t2_dock_p",max:20,gate:["t",2]},
+ {name:"Super Shiny Chance",tbl:"upgr_super_shiny_chance",max:20,gate:["t",3]},
+ {name:"Poly Card Multi",tbl:"upgr_poly_multi",max:25,gate:["t",4]},
+ {name:"Drone Cloner",tbl:"upgr_drone_cloner",max:30,gate:["t",5]},
+];
+const ENH = [
+ {name:"Fish Multiplier",max:255,base:500,step:500,gate:null},
+ {name:"Fishing Drone (x1)",max:25,base:750,step:500,gate:null},
+ {name:"Rod Multiplier",max:20,base:850,step:750,gate:null},
+ {name:"Tick Speed",max:20,base:1000,step:750,gate:["b",1]},
+ {name:"Drone Multiplier",max:25,base:1150,step:850,gate:["b",1]},
+ {name:"Token Multiplier",max:20,base:1250,step:950,gate:["b",1],notice:true},
+ {name:"Double Tick Chance",max:20,base:1450,step:1050,gate:["b",2]},
+ {name:"Tiny Notice Chance",max:20,base:1750,step:1125,gate:["b",3],notice:true},
+ {name:"Shiny Multiplier",max:20,base:1950,step:1325,gate:["b",4]},
+ {name:"Fishing Drone (x3)",max:20,base:2450,step:1775,gate:["b",5]},
+ {name:"Tier 2 Dock Ticks",max:10,base:15000,step:5000,gate:["t",1]},
+ {name:"Triple Tick Chance",max:20,base:4450,step:3475,gate:["t",2]},
+ {name:"Super Shiny Multi",max:20,base:5550,step:4250,gate:["t",3]},
+ {name:"Tier 2 Dock Power",max:20,base:7550,step:4950,gate:["t",4]},
+ {name:"Poly Card Multi",max:20,base:9550,step:6250,gate:["t",5]},
+];
+// skill tree: index in skill_tree_nodes_array, gate = önce açılması gereken düğüm
+const SKILLS = [
+ {key:"fwf",name:"Fishing With Friends",idx:42,costs:[5000,6250,7750],req:null},
+ {key:"lpu",name:"Let's Pick Up The Pace",idx:44,costs:[5000,6250,7750],req:null},
+ {key:"fet",name:"Friendship Ended With Tier 1 Items",idx:43,costs:[6250,7750,9750],req:"fwf"},
+ {key:"wtf",name:"With This Fish I Summon Two More Fish",idx:45,costs:[6250,7750,9750],req:"lpu"},
+ {key:"ms",name:"Motley School",idx:51,costs:[12500,15625,19500],req:"fet"},
+ {key:"cg",name:"Completionist Gatekeeper",idx:52,costs:[12500,15625,19500],req:"wtf"},
+];
+// legendary: T1 / T2 tribute ve kart bilgisi (Legendary Fishing sayfası)
+const LEGINFO = [
+ {t1:["50m","5qi","20b","15m"],g1:25000,t2:["250m","50qi","100b","75m"],g2:125000,b1:"Leprechaun Pet Cap +3 · Rainbow Floor Multi 1.15x",b2:"Mr Nibbles Pet Cap +3 · All Floor Multis 1.10x",card:["Rainbow Floor Multi 1.25x","Rainbow Floor Multi 1.50x","Rainbow Floor Multi 2.00x"]},
+ {t1:["250m","30qi","40b","80m"],g1:50000,t2:["1.25b","300qi","200b","400m"],g2:150000,b1:"Golden Void Portal Chance 5% · Hercules/Draco Cap +3",b2:"Elixir Buff Crit Chance +10% · Golden Void Portal Multi 1.50x",card:["Golden Portal Multi 1.40x","Golden Portal Multi 1.80x","Golden Portal Multi 2.40x"]},
+ {t1:["750m","120qi","80b","100m"],g1:80000,t2:["3.75b","1.2sx","400b","500m"],g2:300000,b1:"Gleaming Vein Chance +5% · Totem Pet Cap +5",b2:"Gleaming Vein Multi +10x · Void Drone Grade Cap +15",card:["Rainbow Vein Multi 1.30x","Rainbow Vein Multi 1.60x","Rainbow Vein Multi 2.00x"]},
+ {t1:["2b","1sx","125b","120m"],g1:100000,t2:["10b","10sx","600b","600m"],g2:400000,b1:"Cancer Star Cap +10 · Triple Star Chance +5% · Galactic Floor Multi 1.15x",b2:"All Supernova Multis 1.25x · Super Star 10x Chance +5%",card:["Star Supernova Multi 1.35x","Star Supernova Multi 1.70x","Star Supernova Multi 2.25x"]},
+ {t1:["3b","25sx","250b","150m"],g1:150000,t2:["15b","125sx","1.25t","600m"],g2:500000,b1:"All Bomb Crit Multis 2.00x · Workshop Cap +3",b2:"Unlock Golden Plenty Bomb!",card:["Bomb Damage/Exp Gain 3x","Bomb Damage/Exp Gain 5x","Bomb Damage/Exp Gain 11x"]},
+ {t1:["4b","125sx","400b","200m"],g1:175000,t2:["20b","625sx","2t","1b"],g2:750000,b1:"All Dock Ticks Reqs -10% · Super Shiny Multi +3x",b2:"Unlock +1 Drone!",card:["Divine Relics Cap +1","Divine Relics Cap +2","Divine Relics Cap +4"]},
+ {t1:["8b","12.5oc","10t","300m"],g1:225000,t2:["35b","125oc","50t","1.5b"],g2:1100000,b1:"Fragment Gain per Mythic Chest Owned +0.25% · Polychrome Star Card Multi 1.25x",b2:"Unlock Golden Gem Bomb! · Polychrome Ore Card Multi 1.30x",card:["Banked Freebie 1.14x","Banked Freebie 1.28x","Banked Freebie 1.56x"]},
+ {t1:["16b","66oc","60t","666m"],g1:266000,t2:["66b","666oc","160t","6.66b"],g2:1260000,b1:"Unlock Infernal Ore and Bar Cards!",b2:"Unlock Infernal Fish and Legendary Fish Cards!",card:["Bar Output Multiplier 1.40x","Bar Output Multiplier 1.80x","Bar Output Multiplier 2.40x"]},
+ {t1:["40b","75no","250t","999m"],g1:275000,t2:["150b","755no","700t","9.99b"],g2:1380000,b1:"Unlock Golden Exp Bomb · Crab Pet Cap +5 · Lootbug Banked Cap +10",b2:"Unlock Golden Eye of Newt · Cetus Star Cap +10 · Lootbug Loot Multi 1.20x",card:["Super Stonks Multiplier 1.14x","Super Stonks Multiplier 1.28x","Super Stonks Multiplier 1.56x"]},
+ {t1:["5t","2no","425t","40b"],g1:650000,t2:["50t","25no","1.25q","140b"],g2:1650000,b1:"All Star Multi 1.20x · Rainbow Portal Chance +2% · Notice Upgrade Cap +5",b2:"Pet Quest Cap +1 · Unlock Golden Lootbug Lantern · Golden Frog Chance +1%",card:["Gems From Freebie +10%","Gems From Freebie +20%","Gems From Freebie +30%"]},
+ {t1:["8t","8no","950t","100b"],g1:850000,t2:["95t","250no","4q","250b"],g2:2450000,b1:"All Drone Grade Caps +5 · Radiant Super Star Chance +2% · Unlock Golden Hamburger",b2:"Unlock +1 Mining Drone! · Radiant Star Chance +2%",card:["Super Stonks Chance +0.15%","Super Stonks Chance +0.30%","Super Stonks Chance +0.60%"]},
+];
+
+const SUFFIX = ["","k","m","b","t","q","qi","sx","sp","oc","no","dc","udc","ddc","tdc"];
+function fmtNum(v, mode){
+  if (v===null||v===undefined||v===""||!isFinite(v)) return "–";
+  const a=Math.abs(v);
+  if (mode==="sci") return a<1e4 ? round2(v).toLocaleString("en-US") : v.toExponential(2).replace("e+","e");
+  if (a<1e4) return (Math.abs(v-Math.round(v))<1e-9 ? Math.round(v) : round2(v)).toLocaleString("en-US");
+  let k=Math.floor(Math.log10(a)/3); if(k>=SUFFIX.length)k=SUFFIX.length-1;
+  let n=v/Math.pow(1000,k); let s=n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2);
+  s=s.replace(/\.0+$/,"").replace(/(\.\d*[1-9])0+$/,"$1");
+  return s+SUFFIX[k];
+}
+function round2(v){return Math.round(v*100)/100;}
+function fmtDur(h){ // DURATION_F: saat → "1g 5s 12d" / "15:04:18"
+  if(h===null||h===undefined||!isFinite(h)||h<0) return "∞";
+  if(h<24){const s=Math.round(h*3600);const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;}
+  const tr=(typeof LGF_LANG!=="undefined"&&LGF_LANG==="tr");
+  const d=Math.floor(h/24); if(d>=14) return (d>=1e5?fmtNum(d):Math.round(d).toLocaleString("en-US"))+(tr?" gün":" days");
+  const rh=h-d*24; const H=Math.floor(rh); const M=Math.floor((rh-H)*60);
+  return tr?`${d}g ${H}s ${M}dk`:`${d}d ${H}h ${M}m`;
+}
+function arr(s,k,n){const a=Array.isArray(s[k])?s[k].slice():[];while(a.length<n)a.push(0);return a.map(x=>+x||0);}
+function num(v,d=0){v=+v;return isFinite(v)?v:d;}
+
+// JSON (oyunun exportstats çıktısı) → oyun durumu
+function parseGame(raw){
+  let j=raw; if(typeof raw==="string"){ j=JSON.parse(raw.trim()); }
+  const s=j.stats||j;
+  const sk=arr(s,"skill_tree_nodes_array",70);
+  const g={
+    ob:num(s.obelisk_level), blackHole:num(s.black_hole_level), gameSpeed:num(s.game_speed_multi,1),
+    upg:arr(s,"fishing_upgrades_array",18), enh:arr(s,"fishing_enhance_array",15),
+    skill:Object.fromEntries(SKILLS.map(x=>[x.key,sk[x.idx]])),
+    fishCards:arr(s,"fishing_regular_card_array",44),
+    legCards:arr(s,"fishing_legendary_card_levels_array",11), legTrib:arr(s,"fishing_legendary_tribute_levels_array",11),
+    droneBaseBar:arr(s,"regular_upgrades_array",100)[65],
+    elixir:arr(s,"lootbug_and_elixir_uptime_array",13)[9]>0,
+    relic5x:arr(s,"relics_array",40)[28],
+    wsDronePower:arr(s,"workshop_array",40)[25], wsSushi:arr(s,"workshop_array",40)[24],
+    challengeShiny:arr(s,"challenge_upgrades_array",60)[28]>0,
+    nibbles:arr(s,"pet_array",16)[12], drCool:arr(s,"pet_skin_set_a_array",16)[12]>0, nibblesQuest:arr(s,"pet_quest_array",16)[12],
+    craftStatue:num(s.statue_0_set2),
+    cetus:arr(s,"stars_star_level_array",30)[16], superStarFish:arr(s,"stars_super_star_upgrades_array",30)[15],
+    astraeus:arr(s,"idols_array",40)[19], poseidon:arr(s,"idols_array",40)[9], tethys:arr(s,"idols_array",40)[23], ares:arr(s,"idols_array",40)[26],
+    pike:arr(s,"item_uptime_array",30)[5]>0,
+    lootSpawn:num(s.lootbug_spawn_rate,1), lootTriple:num(s.lootbug_triple_chance,1)/100, lootMulti:num(s.lootbug_loot_multi,1),
+    anglerLevel:arr(s,"drones_suit_level_array",11)[8], anglerGrade:num(s.angler_fuel_grade),
+    jsonRod:num(s.fishing_rod_power), time:j.time
+  };
+  return g;
+}
+
+const DEFAULT_MANUAL = {
+  activeDock:0, notation:"std",
+  fishBundle:false, polyBundle:false, haulerBundle:false, halfway:false,
+  forbiddenSushi:0, infAngler:0, infNibbles:0, infRod:0, infSushi:0, infTap:0,
+  rodCard:0, sushiCard:0, tapCard:0, gemsPerHour:0, anglerSuit:false, playtime:24,
+  autoAssign:true, fisher:Array(11).fill(false), drones:Array(11).fill(0), infMultOverride:null,
+  rankNotice:false, gemsLeft:false, showAllDocks:false,
+  ov:{} // seviye denemeleri: "u3":5, "e0":2, "s_fwf":1, "fc12":3, "lc0":1, "lt0":2
+};
+
+function tickMult(d,t,f){return 1*(1-d)*(1-t)*(1-f)+2*d*(1-t)*(1-f)+3*(1-d)*t*(1-f)+5*(1-d)*(1-t)*f+6*d*t*(1-f)+10*d*(1-t)*f+15*(1-d)*t*f+30*d*t*f;}
+
+// Mevcut seviyelerin (override'lar uygulanmış) paketi
+function levels(g,m){
+  const ov=m.ov||{};
+  const L={u:g.upg.map((v,i)=>ov["u"+i]??v), e:g.enh.map((v,i)=>ov["e"+i]??v), s:{}, fc:g.fishCards.map((v,i)=>ov["fc"+i]??v), lc:g.legCards.map((v,i)=>ov["lc"+i]??v), lt:g.legTrib.map((v,i)=>ov["lt"+i]??v)};
+  SKILLS.forEach(x=>L.s[x.key]=ov["s_"+x.key]??g.skill[x.key]);
+  return L;
+}
+
+// Tüm ara istatistikler (Calculations sayfasındaki R3..R31)
+function stats(g,m,L){
+  const u=L.u,e=L.e,s=L.s;
+  const cardSum=L.fc.reduce((a,b)=>a+b,0)+L.lc.reduce((a,b)=>a+b,0);
+  const legPos=L.lc.filter(x=>x>0).length;
+  const abyssTrib=L.lt[5]>1;
+  const tethysOn=L.lc[0]>1, aresOn=L.lc[10]>0;
+  const rodCardM=[1,1.02,1.05,1.1,1+m.infRod/100][m.rodCard]||1;
+  const tapM=[1,1.01,1.02,1.04,1+m.infTap/100][m.tapCard]||1;
+  const rod=Math.round(10*Math.pow(1.16,u[0]))*(1+0.04*u[5])*(1+0.05*e[2])*(1+0.1*s.ms)*rodCardM*(m.halfway?1.1:1);
+  const dronesRaw=(u[1]+2*u[8]+e[1]+3*e[9]+5*s.fwf+5*s.ms+((aresOn&&g.ares>0)?50:0))*(1+0.05*u[17]);
+  const drones=Math.floor(dronesRaw+1e-9);
+  const dronePow=3+0.25*u[10]+((L.fc[0]>2&&g.pike)?0.25*g.poseidon:0)+0.1*g.droneBaseBar;
+  const droneMult=(1+0.06*u[6])*(1+0.08*e[4])*(1+0.1*s.fwf)*(1+0.02*g.wsDronePower)*(1+0.02*s.cg*legPos)*(tethysOn?1+0.0005*g.tethys:1)*(aresOn?1+0.0001*g.ares:1)*(g.ob>=50?1.05:1);
+  const t2pow=(1+0.05*u[14]+0.05*e[13])*(1+0.03*s.cg*legPos)*(1+(tethysOn?0.0005*g.tethys:0))*(1+g.nibblesQuest*0.05+0.05)*(1+(g.blackHole>=10?0.25:0))*(1+(m.haulerBundle?0.1:0))*(1+m.infAngler/100);
+  const construct=g.craftStatue===3?1.4:g.craftStatue>1?1.25:1;
+  const fishMult=(1+0.03*u[4])*(1+0.05*e[0])*construct*(1+0.02*g.cetus)*(1+0.03*s.fwf+0.01*s.wtf*cardSum)*(1+0.0125*g.superStarFish)*(1+(m.haulerBundle?0.1:0))*(g.ob>=42?1.05:1)*tapM;
+  const shinyCh=0.005*u[9]+0.001*s.wtf*cardSum+(g.drCool?0.02:0);
+  const shinyMult=5*(1+0.05*u[13])*(1+0.05*e[8])*(1+0.03*g.nibbles)*(g.challengeShiny?1.1:1);
+  const ssCh=0.01*s.cg*legPos+0.01*u[15];
+  const ssMult=(3+0.15*e[12]+(abyssTrib?3:0))*(tethysOn?1+0.0005*g.tethys:1);
+  const tick=(60-0.5*u[3]-0.5*e[3]-2*s.lpu)/(g.elixir?3:1);
+  const dbl=0.005*u[7]+0.005*e[6]+0.02*s.lpu+0.0003*g.astraeus+(g.ob>=57?0.05:0);
+  const tri=(m.fishBundle?0.1:0)+0.0035*u[11]+0.004*e[11]+0.01*s.lpu+0.01*g.nibbles;
+  const five=0.02*g.relic5x+(m.haulerBundle?0.03:0)+m.infNibbles/100;
+  const tm=tickMult(dbl,tri,five);
+  const f9=abyssTrib?0.9:1;
+  const dockTicks=[5,8,12,16,22,30-2*s.ms,40-e[10]-s.ms,50-e[10]-s.ms,60-e[10]-s.ms,70-e[10]-s.ms,80-e[10]-s.ms].map(x=>Math.floor(x*f9+1e-9));
+  const polyMult=(4+0.08*u[16]+0.1*e[14])*(m.polyBundle?1.15:1);
+  const infMult=m.infMultOverride??polyMult;
+  const shinyFactor=(1-shinyCh)+shinyCh*(1-ssCh)*shinyMult+shinyCh*ssCh*shinyMult*ssMult;
+  return {rod,drones,dronesRaw,dronePow,droneMult,t2pow,fishMult,shinyCh,shinyMult,ssCh,ssMult,tick,dbl,tri,five,tm,dockTicks,polyMult,infMult,shinyFactor,cardSum,legPos,abyssTrib};
+}
+// "Fish / Time" (Calculations R36): aktif iskelede saniye başına balık gücü
+function fishTime(st,dock){
+  const pow=(st.rod+st.drones*st.dronePow*st.droneMult)*(dock>=6?st.t2pow:1);
+  return pow*st.fishMult*st.shinyFactor/(st.tick/st.tm*st.dockTicks[dock]);
+}
+
+function compute(g,m){
+  m=Object.assign({},DEFAULT_MANUAL,m||{});
+  const L=levels(g,m);
+  const st=stats(g,m,L);
+  const dock=m.activeDock;
+  const base=fishTime(st,dock);
+  const boat=L.u[2], t2=L.u[12];
+  const gateOk=(gate)=>!gate||(gate[0]==="b"?boat:t2)>=gate[1];
+  const withLv=(mut)=>{const L2=JSON.parse(JSON.stringify(L));mut(L2);return fishTime(stats(g,m,L2),dock)/base-1;};
+  // aktif iskelenin kart toplamı (poly kart büyümesi için)
+  const dockCardSum=[0,1,2,3].reduce((a,j)=>a+L.fc[dock*4+j],0);
+  const polyGrowth=(du,de)=>{ if(dockCardSum<12) return 0; const p0=(4+0.08*L.u[16]+0.1*L.e[14]); const p1=(4+0.08*(L.u[16]+du)+0.1*(L.e[14]+de)); return p1/p0-1; };
+
+  // ---- Balık çiftliği (Fish Farming / Cards) ----
+  const lootTicks=3*g.gameSpeed*g.lootSpawn*3*Math.min(g.lootTriple,1)*(11/140)*(12*g.lootMulti)*(m.playtime/24);
+  const anglerTicks=m.anglerSuit?(2+(0.04+g.anglerLevel*0.04))*(60*g.gameSpeed/(19-(40/60)*g.anglerLevel)):0;
+  const clockTicks=3600/st.tick;
+  const ticksHr=(clockTicks+lootTicks+anglerTicks)*st.tm;
+  const sushiCardB=[0,5,10,20,m.infSushi][m.sushiCard]||0;
+  const sushiTicks=90+sushiCardB+g.wsSushi+Math.min(10,m.forbiddenSushi||0);
+  const anglerF=m.anglerSuit?(1+(g.anglerGrade*0.02+0.02)):1;
+  const docks=[];const fishHr=Array(44).fill(0);
+  for(let d=0;d<11;d++){
+    const fisher=m.autoAssign?true:!!m.fisher[d]; const dr=m.autoAssign?st.drones:(+m.drones[d]||0);
+    const power=((fisher?st.rod:0)+dr*st.dronePow*st.droneMult)*(d>=6?st.t2pow:1);
+    const dt=st.dockTicks[d]; const sph=ticksHr/dt; const sushiSucc=sushiTicks*st.tm/dt;
+    const fish=[];
+    for(let j=0;j<4;j++){
+      const id=d*4+j; const state=L.fc[id];
+      const pct=Math.min(9.99,power/FISH_HP[id]);
+      const cm=[1,1.5,2,st.polyMult,st.infMult][state]??1;
+      const n=pct*st.fishMult*cm;
+      const perSucc=(1-st.shinyCh)*n+st.shinyCh*(1-st.ssCh)*n*st.shinyMult+st.shinyCh*st.ssCh*n*st.shinyMult*st.ssMult;
+      const fh=perSucc*sph; fishHr[id]=fh;
+      const req=id<24?[1500*Math.pow(1.1,id),15000*Math.pow(1.1,id),1e11]:[150000*Math.pow(1.1,id),1.5e6*Math.pow(1.1,id),2e11];
+      let p=null,status="";
+      if(state===0){p=perSucc/req[0];status="normal";}
+      else if(state===1){status="Gild it";}
+      else if(state===2){p=perSucc/req[1];status="poly";}
+      else if(state===3){p=perSucc/req[2];status="infernal";}
+      else status="Done";
+      const cardHr=p!==null?1-Math.pow(1-p,sph):null;
+      const avgH=p?1/p/sph:null;
+      const sushiPerCard=p?1/(1-Math.pow(1-p,sushiSucc)):null;
+      fish.push({id,name:FISH[id],state,pct,fishHr:fh,perSucc,cardChance:p,cardHr,avgH,sushiPerCard,fishPerSushi:sushiSucc*perSucc,status,req});
+    }
+    // efsanevi balık
+    const allPoly=fish.every(f=>f.state>=3);
+    const legPct=allPoly?Math.floor(Math.round(fish[3].pct*100)/100):0;
+    const ls=L.lc[d]; let lp=null,lstat="";
+    if(ls===0||ls===2){lp=legPct/(150000/anglerF);} else if(ls===1)lstat="Gild it"; else if(ls===3)lp=legPct/(150000/anglerF)/3; else lstat="Done";
+    const leg={name:LEG[d],state:ls,trib:L.lt[d],allPoly,legPct,chance:lp,cardHr:lp!==null?1-Math.pow(1-lp,sph):null,avgH:lp?1/lp/sph:null,sushiPerCard:lp?1/(1-Math.pow(1-lp,sushiSucc)):null,status:lstat};
+    docks.push({d,name:DOCKS[d],ticks:dt,sph,fisher,drones:dr,power,fish,leg});
+  }
+
+  // ---- Balık upgrade'leri (Obefish üst tablo) ----
+  const upgrades=UPGRADES.map((U,i)=>{
+    const lv=L.u[i]; const maxed=lv>=U.max; const unlocked=gateOk(U.gate);
+    const row={i,name:U.name,lv,max:U.max,maxed,unlocked,unlockOnly:!!U.unlock};
+    if(!unlocked||maxed) return row;
+    const next=TABLES[U.tbl][lv]; row.cost=next[0]; row.fishId=next[1]; row.fishName=FISH[next[1]]; row.dock=Math.floor(next[1]/4)+1;
+    row.fishHr=fishHr[next[1]];
+    row.hours=row.fishHr>0?row.cost/row.fishHr:null;
+    if(!U.unlock){
+      row.growth=(i===16)?polyGrowth(1,0):withLv(L2=>L2.u[i]++);
+      if(row.hours&&row.growth!==null){ row.perHour=row.growth/row.hours; const ln=Math.log(row.hours); row.score=ln===0?Infinity:Math.abs(Math.pow(Math.max(row.perHour,0),1.5)/ln)*1e5; }
+    }
+    return row;
+  });
+  const ranked=upgrades.filter(r=>r.score!==undefined&&isFinite(r.score)||r.score===Infinity).sort((a,b)=>b.score-a.score);
+  ranked.forEach((r,k)=>r.rank=k+1);
+
+  // ---- Gem harcamaları: enhance + skill tree ----
+  const gemItems=[];
+  ENH.forEach((E,i)=>{
+    const lv=L.e[i]; const maxed=lv>=E.max; const unlocked=gateOk(E.gate);
+    const row={kind:"enh",i,name:E.name,lv,max:E.max,maxed,unlocked};
+    if(unlocked&&!maxed){
+      row.cost=i===0?Math.min(E.base+E.step*lv,99999):E.base+E.step*lv;
+      if(E.notice){ if(m.rankNotice){ row.growth=i===5?((1+0.05*(lv+1))/(1+0.05*lv)-1):(1-(1-0.0045*(lv+1))/(1-0.0045*lv)); row.noticeOnly=true; } else row.growth=null; }
+      else row.growth=(i===14)?polyGrowth(0,1):withLv(L2=>L2.e[i]++);
+    }
+    gemItems.push(row);
+  });
+  SKILLS.forEach(S=>{
+    const lv=L.s[S.key]; const maxed=lv>=3; const unlocked=!S.req||L.s[S.req]>=1;
+    const row={kind:"skill",key:S.key,name:S.name,lv,max:3,maxed,unlocked};
+    if(unlocked&&!maxed){ row.cost=S.costs[lv]; row.growth=S.key==="fet"?0:withLv(L2=>L2.s[S.key]++); if(S.key==="fet") row.note="notModeled"; }
+    gemItems.push(row);
+  });
+  gemItems.forEach(r=>{ if(r.growth!==undefined&&r.growth!==null&&r.cost){ r.score=m.rankNotice?Math.pow(1+r.growth,100000/r.cost):r.growth/r.cost; r.hours=m.gemsPerHour>0?r.cost/m.gemsPerHour:null; }});
+  const gemRanked=gemItems.filter(r=>r.score!==undefined).sort((a,b)=>b.score-a.score); gemRanked.forEach((r,k)=>r.rank=k+1);
+
+  // ---- Gem toplamları (Frugal's DLC) ----
+  const enhSpent=ENH.map((E,i)=>{const n=L.e[i]; if(i===0) return Math.min(n,199)*(Math.min(n,199)+1)/2*500+Math.max(n-199,0)*99999; return n*E.base+n*(n-1)/2*E.step;});
+  const enhTotal=ENH.map((E,i)=>{const n=E.max; if(i===0) return Math.min(n,199)*(Math.min(n,199)+1)/2*500+Math.max(n-199,0)*99999; return n*E.base+n*(n-1)/2*E.step;});
+  const skillSpent=SKILLS.map(S=>S.costs.slice(0,L.s[S.key]).reduce((a,b)=>a+b,0));
+  const skillTotal=SKILLS.map(S=>S.costs.reduce((a,b)=>a+b,0));
+  const dockSpent=DOCKS.map((_,d)=>{const k=d+1;let r=0;for(let j=0;j<4;j++) if(L.fc[d*4+j]>=2) r+=1000*k+250*j; if(L.lc[d]>=2) r+=30000*k; if(L.lt[d]>=2) r+=LEGINFO[d].g1; if(L.lt[d]===3) r+=LEGINFO[d].g2; return r;});
+  const dockTotal=DOCKS.map((_,d)=>{const k=d+1;return 4000*k+1500+30000*k+LEGINFO[d].g1+LEGINFO[d].g2;});
+
+  return {g,m,L,st,base,dock,boat,t2,ticks:{clock:clockTicks,loot:lootTicks,angler:anglerTicks,total:ticksHr},sushiTicks,docks,fishHr,upgrades,ranked,gemItems,gemRanked,
+    gems:{enhSpent,enhTotal,skillSpent,skillTotal,dockSpent,dockTotal}};
+}
+if(typeof module!=="undefined") module.exports={compute,parseGame,fmtNum,fmtDur,FISH,DOCKS,LEG,UPGRADES,ENH,SKILLS,LEGINFO,DEFAULT_MANUAL,TABLES};
+
+</script>
+<script>
+{
+const SAMPLE="{\"stats\":{\"obelisk_level\":42,\"black_hole_level\":0,\"current_floor\":23,\"worlds_unlocked\":2,\"game_speed_multi\":2.1,\"regular_upgrades_array\":[92,16,16,16,16,16,16,11,16,16,16,16,16,16,11,16,16,16,16,16,16,3,16,16,11,16,21,16,16,16,16,16,16,23,21,16,60,35,16,16,16,21,21,61,3,15,4,1,0,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"relics_array\":[1759,100,1848,50,100,1226,658,1285,100,341,250,100,53,56,20,2,1821,1684,1104,708,566,500,311,220,34,17,0,0,0,0,0],\"workshop_array\":[1,15,1,11,1,10,1,27,1,13,17,27,17,17,12,27,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"challenge_upgrades_array\":[3,3,3,3,1,3,3,1,3,3,1,3,3,1,3,3,2,1,3,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"pet_array\":[11,8,11,10,11,11,10,11,1,0,0,0,0,0,0,0],\"pet_skin_set_a_array\":[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0],\"pet_skin_set_b_array\":[1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0],\"pet_quest_array\":[4,0,1,0,5,5,3,2,0,0,0,0,0,0,0,0],\"statue_0_set1\":3,\"statue_0_set2\":0,\"statue_0_set3\":0,\"stars_star_level_array\":[5,20,20,4,1,20,3,31,15,9,1,0,0,0,0,0,0,0,0,0,0,0,0],\"stars_super_star_upgrades_array\":[5,5,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"idols_array\":[38,15,14,5,0,38,14,5,2,0,7,0,0,6,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"item_uptime_array\":[0,0,0,0,0,0,0,-0.25,0,0,0,0,0,134903.94989199995,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"lootbug_and_elixir_uptime_array\":[-0.2535379999999918,-0.7532559999999648,-0.780571000000009,344.83016399999997,0,250.48468799999978,-0.12638700000003666,0,-0.8216090000000236,200.9718542380952,0,0,-0.083724],\"skill_tree_nodes_array\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"lootbug_spawn_rate\":2.8333305,\"lootbug_triple_chance\":38,\"lootbug_loot_multi\":1.4641000000000002,\"drones_suit_level_array\":[10,10,10,10,10,10,10,10,0,0,0],\"drones_suit_owned_array\":[1,1,1,1,1,1,1,1,0,0,0],\"angler_fuel_grade\":0,\"is_drone_angler_equipped\":false,\"is_drone_angler_equipped_and_fueled\":false,\"infernal_card_multi\":1,\"fishing_5x_tick_chance\":0,\"fishing_double_tick_chance\":0,\"fishing_drone_capacity\":13,\"fishing_drone_multiplier\":1,\"fishing_drone_power\":3,\"fishing_enhance_array\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"fishing_income_multi\":1.2075,\"fishing_legendary_card_levels_array\":[0,0,0,0,0,0,0,0,0,0,0],\"fishing_legendary_tribute_levels_array\":[0,0,0,0,0,0,0,0,0,0,0],\"fishing_notice_requirement\":1,\"fishing_notices_array\":[3,3,4,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"fishing_regular_card_array\":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"fishing_rod_power\":70.38,\"fishing_shiny_chance\":0,\"fishing_shiny_multi\":5,\"fishing_super_shiny_chance\":0,\"fishing_super_shiny_multi\":3,\"fishing_tick_reduction_seconds\":40.666666666666664,\"fishing_tick_speed\":1160,\"fishing_tier2_dock_multi\":1,\"fishing_tiny_notice_chance\":0,\"fishing_token_multi\":1,\"fishing_triple_tick_chance\":0,\"fishing_upgrades_array\":[13,13,1,4,5,0,0,0,0,0,0,0,0,0,0,0,0,0]},\"time\":46373.35548032407}";
+const EMBED=window.parent!==window;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I={
+title:["Let's Go Fishing calculator","Let's Go Fishing hesaplayıcı"],
+intro:["For fishing in Idle Obelisk Miner. Paste the game's <b>exportstats</b> JSON: it works out the most efficient next upgrade, what to buy with gems, card chances and legendary fish progress. The same maths as the Google Sheets calculator, made readable.","Idle Obelisk Miner'daki balıkçılık için. Oyundan <b>exportstats</b> JSON'unu yapıştır: sıradaki en verimli yükseltmeyi, gem ile ne alacağını, kart şanslarını ve efsanevi balık durumunu hesaplar. Google Sheets tablosunun aynı hesabı, okunur hâliyle."],
+pasteL:["JSON copied from the game","Oyundan kopyaladığın JSON"],calc:["Calculate","Hesapla"],sampleB:["Back to example data","Örnek veriye dön"],
+okJson:["JSON loaded.","JSON okundu."],sampleOn:["Showing example data. Paste your own JSON.","Örnek veri gösteriliyor. Kendi JSON'unu yapıştır."],
+badJson:[m=>"Couldn't read the JSON: "+m+". Make sure you copied the whole exportstats text.",m=>"JSON okunamadı: "+m+". Oyundaki exportstats metninin tamamını kopyaladığından emin ol."],
+meta:[(o,b,t,d)=>`Obelisk ${o} · Boat ${b}/5 · T2 boat ${t}/5`+(d?` · data from ${d}`:""),(o,b,t,d)=>`Obelisk ${o} · Tekne ${b}/5 · T2 tekne ${t}/5`+(d?` · veri tarihi ${d}`:"")],
+activeDock:["Active dock","Aktif iskele"],notation:["Numbers","Sayı gösterimi"],notStd:["Short (1.2m)","Kısa (1.2m)"],notSci:["Scientific (1.2e6)","Bilimsel (1.2e6)"],
+kRod:["Rod power","Olta gücü"],kDrone:["Drones","Drone"],kTick:["Tick time","Vuruş süresi"],kTph:["Ticks / hour","Vuruş / saat"],kFm:["Fish multiplier","Balık çarpanı"],sec:["s","sn"],
+whatBuy:["What should you buy now?","Şimdi ne almalısın?"],
+pFishK:["Best upgrade to buy with fish","Balıkla alınacak en iyi yükseltme"],pFishSub:[d=>`more fish power (at ${d})`,d=>`balık gücü artışı (${d} iskelesinde)`],dockN:[n=>"Dock "+n,n=>"İskele "+n],
+pNone:["Nothing to buy","Alınabilecek yükseltme yok"],pNoneSub:["Everything is maxed or locked.","Hepsi max ya da kilitli."],
+pGemK:["Best thing to buy with gems","Gem ile alınacak en iyi şey"],pGemSub:[k=>k+" · most growth per gem",k=>k+" · gem başına en çok büyüme"],gems:["gems","gem"],
+trial:[n=>`Trial mode: you changed ${n} value(s) by hand.`,n=>`Deneme modundasın: ${n} değeri elle değiştirdin.`],resetOv:["Reset trials","Denemeleri sıfırla"],
+tabs:[["What to buy","Fish & cards","Legendary","Power maths","Settings","How it works"],["Ne alayım?","Çiftlik & kartlar","Efsanevi","Güç hesapları","Ayarlar","Nasıl çalışır?"]],
+upgH:["Upgrades bought with fish","Balıkla alınan yükseltmeler"],
+upgLead:["Ranked with the sheet's own formula: growth compared to the time needed to farm that fish. <b>Growth</b> = how much fish power per second goes up at the active dock if you buy this level. <b>Time</b> = farming the needed fish from zero with your current drones and rod. Use −/+ to try \"what if I buy it?\".","Sıralama tablodaki formülle aynı: büyümenin, o balığı toplamak için gereken süreye oranı. <b>Büyüme</b> = bu seviyeyi alırsan aktif iskelede saniyedeki balık gücünün ne kadar artacağı. <b>Süre</b> = gereken balığı sıfırdan toplamak, mevcut drone/olta ile. Seviyeyi −/+ ile değiştirip \"ya alırsam?\" deneyebilirsin."],
+hRank:["Rank","Sıra"],hUpg:["Upgrade","Yükseltme"],hLv:["Level","Seviye"],hGrowth:["Growth","Büyüme"],hCost:["Cost","Maliyet"],hFish:["Which fish","Hangi balık"],hTime:["Time","Süre"],hWhat:["What","Ne"],hGem:["Gems","Gem"],
+max:["Max","Max"],opens:["Opens a new dock/product","Yeni iskele/ürün açar"],dockSmall:[n=>"(dock "+n+")",n=>"(iskele "+n+")"],
+gateB:[n=>"Needs Upgrade Boat "+n,n=>"Upgrade Boat "+n+" gerekli"],gateT:[n=>"Needs Tier 2 Boat "+n,n=>"Tier 2 Boat "+n+" gerekli"],first:[n=>"First "+n,n=>"Önce "+n],
+lockedMax:[n=>`Locked or maxed (${n})`,n=>`Kilitli veya max olanlar (${n})`],fromJson:[v=>"From JSON: "+v,v=>"JSON'daki: "+v],dec:["Lower level","Seviye azalt"],inc:["Raise level","Seviye artır"],
+gemH:["Bought with gems: enhances and skill tree","Gem ile alınanlar: enhance ve skill tree"],
+gemLeadN:["Ranked by 100,000-gem payoff: how much total growth 100k gems spent on this would give (Minnie's DLC on; Token and Tiny Notice are ranked too).","Sıralama ölçütü: 100.000 gem harcasan bu yükseltmeden toplam ne kadar büyüme gelir (Minnie's DLC açık, Token ve Tiny Notice de sıralanıyor)."],
+gemLead:["One ranking: growth per gem spent. Token Multiplier and Tiny Notice don't change fish power, so they aren't ranked (can be turned on in Settings).","Tek bir sıralama: harcanan gem başına büyüme. Token Multiplier ve Tiny Notice balık gücünü değiştirmediği için sıralanmaz (Ayarlar'dan açılabilir)."],
+gemLeadH:[" Enter your gems per hour in Settings to see times."," Süre görmek için Ayarlar'a saatlik gem gelirini yaz."],
+noFish:["Doesn't affect fish power","Balık gücünü etkilemez"],notModeled:["Effect not modelled in the sheet","Etkisi tabloda hesaplanmıyor"],
+gemSumH:["Gem status","Gem durumu"],gsEnh:["On enhances","Enhance'lere"],gsSkill:["On skill tree","Skill tree'ye"],gsDock:["Card gilds + tributes","Kart gild + tribute"],gsAll:["Everything","Hepsi"],left:["left","kaldı"],
+farmH:["Docks, fish and cards","İskeleler, balıklar ve kartlar"],
+farmLead:["Each dock has 4 fish and 1 legendary fish. <b>Catch</b> = (rod power + drones × drone power) ÷ the fish's health. The card chance is the fish a successful tick brings, divided by the fish a card needs. You can change card states to try things.","Her iskelede 4 balık ve 1 efsanevi balık var. <b>Yakalama</b> = (olta gücü + drone sayısı × drone gücü) ÷ balığın canı. Kart şansı, bir başarılı vuruşta gelen balığın kart için gereken balık sayısına oranı. Kart durumunu değiştirip deneyebilirsin."],
+showAll:["Also show docks that look locked","Kilitli görünen iskeleleri de göster"],
+ticksLine:[(t,c,l,a,m)=>`${t} ticks per hour = ${c} clock + ${l} lootbug${a?` + ${a} angler`:""}, × ${m} multi-tick.`,(t,c,l,a,m)=>`Saatte ${t} vuruş = ${c} saat + ${l} lootbug${a?` + ${a} angler`:""}, × ${m} çoklu vuruş.`],
+autoOn:[" Auto assignment is on: every dock is calculated as if it had the fisher and all drones."," Otomatik dağıtım açık: her iskele balıkçı + tüm droneları alıyormuş gibi hesaplanıyor."],
+dockHead:[(t,s)=>`1 success every ${t} ticks · ${s} successes an hour`,(t,s)=>`${t} vuruşta 1 başarı · saatte ${s} başarı`],dockLocked:[" · looks locked for your boat level"," · tekne seviyene göre kilitli görünüyor"],
+fFish:["Fish","Balık"],fCard:["Card","Kart"],fCatch:["Catch","Yakalama"],fFh:["Fish/hour","Balık/saat"],fCh:["Card/hour","Kart/saat"],fAvg:["Avg. time","Ort. süre"],fSushi:["Sushi/card","Suşi/kart"],
+gild:["Gild it","Gild et"],done:["Done","Bitti"],needPoly:["All 4 cards must be Poly","4 kart Poly olmalı"],powerN:[n=>"power "+n,n=>"güç "+n],cardStateOf:[n=>n+" card state",n=>n+" kart durumu"],
+cards:[["None","Normal","Gilded","Poly","Infernal"],["Yok","Normal","Gilded","Poly","Infernal"]],
+zenH:["How long to collect a given fish?","Belirli bir balıktan ne kadar sürede toplarım?"],zFish:["Fish","Balık"],zHave:["You have","Elindeki"],zNeed:["You need","Gereken"],
+zOut:[(n,f,t,s)=>`${n} ${f} → <b>${t}</b> · or <b>${s}</b> sushi`,(n,f,t,s)=>`${n} ${f} → <b>${t}</b> · ya da <b>${s}</b> suşi`],zNo:["This fish can't be caught right now.","Bu balık şu an yakalanamıyor."],
+legH:["Legendary fish","Efsanevi balıklar"],legLead:["A legendary card only starts dropping once all 4 fish cards of that dock are at least Polychrome. Tributes need materials + gems; the sheet only shows the materials as icons, so here they are numbered M1–M4.","Efsanevi balığın kartı ancak o iskelenin 4 balık kartı da en az Polychrome olunca düşmeye başlar. Tribute'lar malzeme + gem ister; malzemelerin adı tabloda yalnızca ikon olarak duruyor, burada sırayla M1–M4 diye geçiyor."],
+legDock:[(k,d)=>`Dock ${k} · ${d}`,(k,d)=>`${k}. iskele · ${d}`],legCard:["card","kart"],legTrib:["tribute","tribute"],tribS:[["Locked","Open","T1 done","T2 done"],["Kilitli","Açık","T1 tamam","T2 tamam"]],
+cardBonus:[g=>"Card bonus · gild cost "+g+" gems",g=>"Kart bonusu · gild maliyeti "+g+" gem"],tiers:[["Normal","Gilded","Poly"],["Normal","Gilded","Poly"]],
+legChance:[(c,t)=>`Card chance: ${c} per hour · average ${t}`,(c,t)=>`Kart şansı: saatte ${c} · ortalama ${t}`],legNeed:["First all 4 fish cards at this dock must be Poly.","Kartın düşmesi için önce bu iskeledeki 4 balığın kartı Poly olmalı."],
+statH:["Power maths","Güç hesapları"],statLead:["The values the sheet works out on its hidden \"Calculations\" page. Each row says what raises it.","Tablonun gizli \"Calculations\" sayfasında hesaplanan değerler. Her satırda neyin artırdığı yazıyor."],
+sV:["Value","Değer"],sNow:["Now","Şu an"],sWhat:["What affects it","Neler etkiliyor"],
+stats:[["Rod power","Drone count","Drone base power","Drone multiplier","Tier 2 dock power","Fish multiplier","Shiny chance / multi","Super shiny chance / multi","Tick time","2x / 3x / 5x tick","Average tick multiplier","Card multipliers","Dock tick needs","Fish / Time (active dock)"],["Olta gücü","Drone sayısı","Drone temel gücü","Drone çarpanı","Tier 2 iskele gücü","Balık çarpanı","Shiny şansı / çarpanı","Super shiny şansı / çarpanı","Vuruş süresi","2x / 3x / 5x vuruş","Ortalama vuruş çarpanı","Kart çarpanları","İskele vuruş ihtiyacı","Fish / Time (aktif iskele)"]],
+statsW:[["10 × 1.16^(Fishing Rod), rounded; Rod Multiplier (upgrade +4%, enhance +5%), Motley School +10%, Fishing Rod card, Halfway Package","Drone x1 + 2×Drone x2 + enhance x1 + 3×enhance x3 + 5×Fishing With Friends + 5×Motley School (+50 Ares), × Drone Cloner","3 + 0.25×Drone Base Power + bar upgrade ×0.1 (+ Poseidon/Pike)","Drone Multiplier upgrade/enhance, Fishing With Friends, workshop, Completionist, Tethys/Ares, Obelisk 50","Cave and later only. T2 Dock Power upgrade/enhance, Mr Nibbles quest, Black Hole 10, bundle","Fish Multiplier upgrade (+3%) and enhance (+5%), statue, Cetus, skill tree, super star, Obelisk 42, Tap Tap card","Shiny Fish Chance, Dr Cool skin · Shiny Multiplier, Mr Nibbles level, challenge","Super Shiny Chance, Completionist · Super Shiny Multi, Abyss tribute","(60 − 0.5×Tick Speed − 0.5×enhance − 2×Let's Pick Up The Pace) ÷ 3 if the 3x tick elixir is active","Double/Triple Tick upgrade and enhance, skill tree, Astraeus, Mr Nibbles, relic, bundle","Expected value of 2x, 3x and 5x together (2×3=6, 2×5=10 … up to 30x)","Normal 1.5×, Gilded 2×, Poly = 4 + Poly Card Multi upgrade/enhance (+15% bundle)","Lake to Galaxy. Motley School and Tier 2 Dock Ticks lower them, the Abyss tribute takes 10% off","Every growth % is the change of this value: power × fish multiplier × shiny ÷ (tick time ÷ multiplier × dock need)"],
+ ["10 × 1.16^(Fishing Rod) yuvarlanır; Rod Multiplier (upgrade +%4, enhance +%5), Motley School +%10, Fishing Rod kartı, Halfway Package","Drone x1 + 2×Drone x2 + enhance x1 + 3×enhance x3 + 5×Fishing With Friends + 5×Motley School (+50 Ares), × Drone Cloner","3 + 0.25×Drone Base Power + bar upgrade ×0.1 (+ Poseidon/Pike)","Drone Multiplier upgrade/enhance, Fishing With Friends, workshop, Completionist, Tethys/Ares, Obelisk 50","Sadece Cave ve sonrası. T2 Dock Power upgrade/enhance, Mr Nibbles görevi, Black Hole 10, bundle","Fish Multiplier upgrade (+%3) ve enhance (+%5), heykel, Cetus, skill tree, super star, Obelisk 42, Tap Tap kartı","Shiny Fish Chance, Dr Cool skin · Shiny Multiplier, Mr Nibbles seviyesi, challenge","Super Shiny Chance, Completionist · Super Shiny Multi, Abyss tribute","(60 − 0.5×Tick Speed − 0.5×enhance − 2×Let's Pick Up The Pace) ÷ 3 eğer 3x tick iksiri aktifse","Double/Triple Tick upgrade ve enhance, skill tree, Astraeus, Mr Nibbles, relic, bundle","2x, 3x, 5x şanslarının birlikte beklenen değeri (2×3=6, 2×5=10 … 30x'e kadar)","Normal 1.5×, Gilded 2×, Poly = 4 + Poly Card Multi upgrade/enhance (+%15 bundle)","Lake'ten Galaxy'ye. Motley School ve Tier 2 Dock Ticks azaltır, Abyss tribute %10 indirir","Tüm büyüme yüzdeleri bu değerin değişimidir: güç × balık çarpanı × shiny ÷ (vuruş süresi ÷ çarpan × iskele ihtiyacı)"]],
+setH:["Settings not in the JSON","JSON'da olmayan ayarlar"],setLead:["Things the game's export doesn't include; the sheet's blue cells. Remembered for you.","Oyunun dışa aktarımında bulunmayan şeyler; tablodaki mavi hücrelerin karşılığı. Senin için hatırlanır."],
+assignH:["Drone and fisher assignment","Drone ve balıkçı dağılımı"],autoL:["Automatic: give every dock the fisher + all drones (the sheet's default)","Otomatik: her iskeleye balıkçı + tüm droneları ver (tablonun varsayılanı)"],
+aDock:["Dock","İskele"],aFisher:["Fisher there","Balıkçı orada"],aDrones:["Drones","Drone sayısı"],aSum:[(t,u)=>`${t} drones in total; ${u} assigned.`,(t,u)=>`Toplam ${t} drone; dağıtılan ${u}.`],
+howH:["What the sheet does behind the scenes","Tablo arka planda ne yapıyor?"],
+foot:["Based on the formulas of the original \"Let's Go Fishing\" Google Sheets calculator (v3.3.3). All maths runs in your browser.","Orijinal \"Let's Go Fishing\" Google Sheets tablosunun (v3.3.3) formülleri temel alındı. Hesaplar tarayıcında yapılır."],
+};
+const SETS=[
+ ["h",["Store bundles","Mağaza paketleri"]],["fishBundle","ck",["Fish Bundle","Fish Bundle"],["Triple tick +10%","Triple tick +%10"]],["polyBundle","ck",["Polychrome Potency Bundle","Polychrome Potency Bundle"],["Poly card ×1.15","Poly kart ×1.15"]],["haulerBundle","ck",["Legendary Hauler Bundle","Legendary Hauler Bundle"],["Fish, T2 power, 5x tick","Balık, T2 gücü, 5x vuruş"]],["halfway","ck",["Halfway Package","Halfway Package"],["Rod power +10%","Olta gücü +%10"]],
+ ["h",["Other cards","Diğer kartlar"]],["rodCard","card",["Fishing Rod card","Fishing Rod kartı"],["Rod power +2/5/10%","Olta gücü +%2/5/10"]],["sushiCard","card",["Sushi card","Sushi kartı"],["+5/10/20 ticks per sushi","Suşi başına +5/10/20 vuruş"]],["tapCard","card",["Tap Tap card","Tap Tap kartı"],["Fish multiplier +1/2/4%","Balık çarpanı +%1/2/4"]],
+ ["h",["Infernal bonuses (%)","Infernal bonusları (%)"]],["infAngler","n",["Infernal Drone/Angler","Infernal Drone/Angler"],["T2 power","T2 gücü"]],["infNibbles","n",["Infernal Mr. Nibbles","Infernal Mr. Nibbles"],["5x tick chance","5x vuruş şansı"]],["infRod","n",["Infernal Fishing Rod","Infernal Fishing Rod"],["If the Rod card is infernal","Rod kartı infernal ise"]],["infSushi","n",["Infernal Sushi","Infernal Sushi"],["If the Sushi card is infernal (ticks)","Sushi kartı infernal ise (vuruş)"]],["infTap","n",["Infernal Tap Tap","Infernal Tap Tap"],["If the Tap Tap card is infernal","Tap Tap kartı infernal ise"]],
+ ["h",["Other","Diğer"]],["forbiddenSushi","n",["Forbidden sushi used","Kullanılan forbidden sushi"],["Adds up to 10 ticks","En fazla 10 vuruş ekler"]],["gemsPerHour","n",["Gems you earn per hour","Saatte kazandığın gem"],["For gem times","Gem süresi için"]],["playtime","n",["Active play per day (hours)","Günde aktif oyun (saat)"],["Lootbug ticks; 24 = always","Lootbug vuruşları; 24 = sürekli"]],["anglerSuit","ck",["I use the Angler Suit","Angler Suit kullanıyorum"],["Angler ticks + legendary chance","Angler vuruşları + efsanevi şansı"]],["infMultOverride","n",["Infernal card multiplier","Infernal kart çarpanı"],["Empty = same as Poly","Boş = Poly ile aynı"]],
+ ["h",["DLC options","DLC seçenekleri"]],["rankNotice","ck",["Rank notice enhances (Minnie)","Notice enhance'lerini sırala (Minnie)"],["Ranks by growth per 100k gems","Sıralamayı 100k gem başına büyümeye çevirir"]],["gemsLeft","ck",["Show gems left in gem status (Skunk)","Gem durumunda kalanı göster (Skunk)"],["",""]],
+];
+const HOW=[`
+<h3>1. What is read from the JSON?</h3>
+<p>The game's <code>exportstats</code> output has hundreds of fields; the sheet only uses the fishing ones: <code>fishing_upgrades_array</code> (18 upgrade levels), <code>fishing_enhance_array</code> (15 enhances), the 6 fishing nodes of the skill tree, the card state of all 44 fish, and the card and tribute state of the 11 legendary fish. It also reads outside things that change rod and drone power: Obelisk level, workshop, relic, pet (Mr Nibbles), statue, stars, archaeology idols, elixir and lootbug data.</p>
+<h3>2. One yardstick: "Fish / Time"</h3>
+<p>At the heart of the sheet is one number for the active dock: <code>power × fish multiplier × shiny effect ÷ (tick time ÷ multi-tick factor × the dock's tick need)</code>. Power = rod power + drones × drone power × drone multiplier (multiplied by T2 power from Cave on). An upgrade's "growth" is how many percent this number goes up when you buy that level. That's why changing the active dock can change the suggestions.</p>
+<h3>3. Ranking the fish upgrades</h3>
+<p>The next level of each upgrade costs a certain amount of one specific fish. That fish's hourly catch gives the <b>time</b> in hours. Then <code>growth per hour = growth ÷ time</code> and the score is <code>|growth per hour^1.5 ÷ ln(time)| × 100000</code>. Highest score is rank 1, so upgrades that both grow a lot and are quick to farm come first.</p>
+<h3>4. Ranking gem purchases</h3>
+<p>Enhances and skill tree nodes share one list: growth ÷ gem cost. Enhance cost goes up by a fixed step per level (for example Fish Multiplier 500 + 500×level). Token Multiplier and Tiny Notice don't change fish power, so normally they aren't ranked; with the "Minnie's DLC" option the yardstick becomes "total growth if you spent 100,000 gems" and they join in. The effect of "Friendship Ended With Tier 1 Items" isn't modelled in the sheet, so its growth shows as 0 here too.</p>
+<h3>5. Locks</h3>
+<p>Upgrades unlock with boat level: Upgrade Boat 1 → Tick Speed, Fish Multiplier; 2 → Rod/Drone Multiplier; 3 → Double Tick, Drone x2; 4 → Shiny Chance, Drone Base Power, Triple Tick; 5 → Tier 2 Boat. Tier 2 Boat 1–5 unlocks Shiny Multiplier, T2 Dock Power, Super Shiny Chance, Poly Card Multi and Drone Cloner in order. Enhances follow the same logic.</p>
+<h3>6. Fish and card maths</h3>
+<p>Every fish has health (Guppy 100, Bass 170 … Dark Matter Blackdragon 4.41m). <code>Catch = power ÷ health</code> (capped at 9.99). Fish per successful tick = catch × fish multiplier × card multiplier (Normal 1.5, Gilded 2, Poly/Infernal ≈4), weighted by the shiny and super shiny chances. Successes per hour = ticks per hour ÷ the dock's tick need (Lake 5, Desert 8 … Galaxy 80).</p>
+<p>Fish needed for a card: for the first 24 fish a normal card needs 1500×1.1^index, poly 15000×1.1^index, infernal 100 billion; from Cave on 150000×1.1^index, 1.5m×1.1^index and 200 billion. After the normal card you have to "gild" it with gems, which is why it says "Gild it". A legendary card drops once all 4 fish are Poly, with chance = the whole part of the 4th fish's catch value ÷ 150000.</p>
+<h3>7. Ticks per hour</h3>
+<p>Clock ticks = 3600 ÷ tick time. Lootbugs bring ticks too (game speed × lootbug spawn rate × triple chance × lootbug multiplier, scaled by active play time). With the Angler Suit, angler ticks are added. Everything is multiplied by the multi-tick factor (2x/3x/5x).</p>
+<h3>8. Differences from the sheet</h3>
+<ul><li>The sheet's time format showed the minutes wrong (always "12m"); here the minutes are correct.</li><li>For Fishing With Friends and Completionist Gatekeeper the sheet forgot a few multipliers (Obelisk 50, Ares, Legendary Hauler, Infernal Angler); here they are recalculated in full.</li><li>You can change levels and card states right on this page; that replaces the sheet's blue "overwrite" cells.</li></ul>`,`
+<h3>1. JSON'dan ne okunuyor?</h3>
+<p>Oyunun <code>exportstats</code> çıktısında yüzlerce alan var; tablo sadece balıkçılıkla ilgili olanları kullanıyor: <code>fishing_upgrades_array</code> (18 yükseltme seviyesi), <code>fishing_enhance_array</code> (15 enhance), skill tree'deki 6 balık düğümü, 44 balığın kart durumu, 11 efsanevi balığın kart ve tribute durumu. Bunlara ek olarak olta/drone gücünü etkileyen dış şeyler de alınıyor: Obelisk seviyesi, workshop, relic, pet (Mr Nibbles), heykel, yıldızlar, arkeoloji idol'leri, iksir ve lootbug verileri.</p>
+<h3>2. Tek bir ölçüt: "Fish / Time"</h3>
+<p>Tablonun kalbi aktif iskele için hesaplanan tek bir sayı: <code>güç × balık çarpanı × shiny etkisi ÷ (vuruş süresi ÷ çoklu vuruş çarpanı × iskelenin vuruş ihtiyacı)</code>. Güç = olta gücü + drone sayısı × drone gücü × drone çarpanı (Cave ve sonrasında T2 gücüyle çarpılır). Her yükseltmenin "büyüme"si, o seviyeyi alınca bu sayının yüzde kaç artacağıdır. Bu yüzden aktif iskeleyi değiştirmek önerileri değiştirebilir.</p>
+<h3>3. Balık yükseltmelerinin sıralaması</h3>
+<p>Her yükseltmenin bir sonraki seviyesi belirli bir balıktan belirli sayıda ister. O balığın saatlik kazancından <b>süre</b> (saat) bulunur. Sonra <code>saatlik büyüme = büyüme ÷ süre</code> ve puan <code>|saatlik büyüme^1.5 ÷ ln(süre)| × 100000</code>. En yüksek puan 1. sıradır. Yani hem çok büyüten hem de çabuk toplanabilen yükseltmeler öne çıkar.</p>
+<h3>4. Gem sıralaması</h3>
+<p>Enhance ve skill tree düğümleri aynı listede: büyüme ÷ gem maliyeti. Enhance maliyeti her seviyede sabit miktar artar (örneğin Fish Multiplier 500 + 500×seviye). Token Multiplier ve Tiny Notice balık gücünü etkilemediği için normalde sıralanmaz; "Minnie's DLC" seçeneği açılınca ölçüt "100.000 gem harcasan toplam büyüme" olur ve bunlar da girer. "Friendship Ended With Tier 1 Items" düğümünün etkisi tabloda modellenmemiş, burada da büyümesi 0 görünür.</p>
+<h3>5. Kilitler</h3>
+<p>Yükseltmeler tekne seviyesine bağlı açılır: Upgrade Boat 1 → Tick Speed, Fish Multiplier; 2 → Rod/Drone Multiplier; 3 → Double Tick, Drone x2; 4 → Shiny Chance, Drone Base Power, Triple Tick; 5 → Tier 2 Boat. Tier 2 Boat 1–5 sırayla Shiny Multiplier, T2 Dock Power, Super Shiny Chance, Poly Card Multi ve Drone Cloner'ı açar. Enhance'ler de aynı mantıkla açılır.</p>
+<h3>6. Balık ve kart hesabı</h3>
+<p>Her balığın bir canı var (Guppy 100, Bass 170 … Dark Matter Blackdragon 4.41m). <code>Yakalama = güç ÷ can</code> (en fazla 9.99). Bir başarılı vuruşta gelen balık = yakalama × balık çarpanı × kart çarpanı (Normal 1.5, Gilded 2, Poly/Infernal ≈4), shiny ve super shiny ihtimalleriyle ağırlıklı. Saatte başarı = saatlik vuruş ÷ iskelenin vuruş ihtiyacı (Lake 5, Desert 8 … Galaxy 80).</p>
+<p>Kart için gereken balık: ilk 24 balıkta normal kart 1500×1.1^sıra, poly 15000×1.1^sıra, infernal 100 milyar; Cave'den sonra 150000×1.1^sıra, 1.5m×1.1^sıra ve 200 milyar. Normal kart geldikten sonra kartı gem ile "gild" etmen gerekir, o yüzden "Gild et" yazar. Efsanevi kart ise 4 balığın hepsi Poly olunca, 4. balığın yakalama değerinin tam sayı kısmı ÷ 150000 şansla düşer.</p>
+<h3>7. Saatlik vuruş</h3>
+<p>Saat vuruşu = 3600 ÷ vuruş süresi. Lootbug'lar da vuruş getirir (oyun hızı × lootbug çıkma hızı × triple şansı × lootbug çarpanı, aktif oyun süresine göre). Angler Suit varsa angler vuruşları eklenir. Hepsi çoklu vuruş çarpanıyla (2x/3x/5x) çarpılır.</p>
+<h3>8. Tablodan farklı olanlar</h3>
+<ul><li>Tablodaki süre biçimi dakika kısmını yanlış gösteriyordu (hep "12m" çıkıyordu); burada doğru dakika yazıyor.</li><li>Fishing With Friends ve Completionist Gatekeeper büyümesinde tablo birkaç çarpanı (Obelisk 50, Ares, Legendary Hauler, Infernal Angler) unutuyordu; burada tam yeniden hesaplanıyor.</li><li>Seviyeleri ve kart durumlarını doğrudan bu sayfada değiştirip deneyebilirsin; tablodaki mavi "overwrite" hücrelerinin yerini tutar.</li></ul>`];
+
+let LANG="en";try{const q=localStorage.getItem("lgf-lang");if(q==="tr"||q==="en")LANG=q;else if((navigator.language||"").startsWith("tr"))LANG="tr"}catch(e){}
+const tx=(k,...a)=>{const v=(I[k]||[k,k])[LANG==="tr"?1:0];return typeof v==="function"?v(...a):v};
+const L2=a=>a[LANG==="tr"?1:0];
+const TABK=["upg","farm","leg","stat","set","how"];
+let S={raw:"",manual:JSON.parse(JSON.stringify(DEFAULT_MANUAL)),tab:"upg"};
+try{const s=JSON.parse(localStorage.getItem("lgf_v1")||"null");if(s)setState(s)}catch(e){}
+function setState(s){S.raw=typeof s.raw==="string"?s.raw:"";S.manual=Object.assign(JSON.parse(JSON.stringify(DEFAULT_MANUAL)),s.manual||{});S.manual.ov=S.manual.ov||{};}
+let G=null;
+const save=()=>{const d={raw:S.raw,manual:S.manual};try{localStorage.setItem("lgf_v1",JSON.stringify(d))}catch(e){}if(EMBED)try{parent.postMessage({lgf:"save",state:d},"*")}catch(e){}};
+const F=v=>fmtNum(v,S.manual.notation);
+const pct=(v,d=2)=>v===null||v===undefined||!isFinite(v)?"–":(v*100).toFixed(d)+"%";
+let pkey="";
+function load(raw){
+  try{G=parseGame(raw||SAMPLE);pkey=raw?"ok":"sample";return true}
+  catch(e){pkey="bad:"+e.message;if(!G)G=parseGame(SAMPLE);return false}
+}
+function pstat(){const el=$("pstat");if(pkey.startsWith("bad:")){el.className="status err";el.textContent=tx("badJson",pkey.slice(4))}else{el.className="status";el.textContent=pkey==="ok"?tx("okJson"):tx("sampleOn")}}
+function serialDate(t){if(!t)return "";const d=new Date(Date.UTC(1899,11,30)+t*864e5);return d.toLocaleString(LANG==="tr"?"tr-TR":"en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC"});}
+
+function applyStatic(){
+  LGF_LANG=LANG;document.documentElement.lang=LANG;document.title=tx("title");
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=tx(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(e=>e.innerHTML=tx(e.dataset.i18nHtml));
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
+  $("tabbar").innerHTML=TABK.map((k,i)=>`<button role="tab" id="tab-${k}" aria-controls="p-${k}" data-t="${k}">${L2(I.tabs)[i]}</button>`).join("");
+  $("dock").innerHTML=DOCKS.map((d,i)=>`<option value="${i}">${i+1}. ${d}</option>`).join("");
+  const zv=$("zfish").value;$("zfish").innerHTML=FISH.map((f,i)=>`<option value="${i}">${esc(f)} ${tx("dockSmall",Math.floor(i/4)+1)}</option>`).join("");if(zv)$("zfish").value=zv;
+  $("how").innerHTML=L2(HOW);
+  setTab(S.tab||"upg");pstat();
+}
+function setLang(l,fromParent){if(l!==LANG&&(l==="en"||l==="tr")){LANG=l;try{localStorage.setItem("lgf-lang",l)}catch(e){}applyStatic();renderSettings();render();}
+  if(EMBED&&!fromParent)try{parent.postMessage({lgf:"lang",lang:LANG},"*")}catch(e){}}
+function setTab(t){S.tab=t;TABK.forEach(k=>{const b=$("tab-"+k);if(b)b.setAttribute("aria-selected",k===t);$("p-"+k).hidden=k!==t;});}
+
+function lvCell(key,lv,max,json){
+  const tr=lv!==json;
+  return `<span class="lv"><button data-ov="${key}" data-d="-1" aria-label="${tx("dec")}">−</button><b class="num ${tr?"trial":""}" title="${tr?tx("fromJson",json):""}">${lv} / ${max}</b><button data-ov="${key}" data-d="1" aria-label="${tx("inc")}">+</button></span>`;
+}
+function gateText(g){return g?(g[0]==="b"?tx("gateB",g[1]):tx("gateT",g[1])):"";}
+
+function render(){
+  const m=S.manual; const R=compute(G,m); const st=R.st; const CARD=L2(I.cards);
+  $("dock").value=m.activeDock; $("notation").value=m.notation;
+  $("meta").textContent=tx("meta",G.ob,R.boat,R.t2,serialDate(G.time));
+  $("kpis").innerHTML=[[tx("kRod"),F(st.rod)],[tx("kDrone"),st.drones+" × "+F(st.dronePow*st.droneMult)],[tx("kTick"),st.tick.toFixed(2)+" "+tx("sec")],[tx("kTph"),F(R.ticks.total)],[tx("kFm"),st.fishMult.toFixed(2)+"×"]].map(([a,b])=>`<div class="kpi">${a}<b class="num">${b}</b></div>`).join("");
+
+  const bu=R.ranked[0], bg=R.gemRanked[0];
+  let h="";
+  if(bu) h+=`<article class="pick fish"><div class="k">${tx("pFishK")}</div><h3>${esc(bu.name)} → ${bu.lv+1}</h3><div class="big num">+${pct(bu.growth)}</div><div class="sub">${tx("pFishSub",DOCKS[m.activeDock])}</div><div class="facts"><span class="chip">${F(bu.cost)} × ${esc(bu.fishName)}</span><span class="chip">${tx("dockN",bu.dock)}</span><span class="chip">≈ ${fmtDur(bu.hours)}</span></div></article>`;
+  else h+=`<article class="pick fish"><div class="k">${tx("pFishK")}</div><h3>${tx("pNone")}</h3><div class="sub">${tx("pNoneSub")}</div></article>`;
+  if(bg) h+=`<article class="pick gem"><div class="k">${tx("pGemK")}</div><h3>${esc(bg.name)} → ${bg.lv+1}</h3><div class="big num">+${pct(bg.growth)}</div><div class="sub">${tx("pGemSub",bg.kind==="enh"?"Enhance":"Skill tree")}</div><div class="facts"><span class="chip">${F(bg.cost)} ${tx("gems")}</span>${bg.hours?`<span class="chip">≈ ${fmtDur(bg.hours)}</span>`:""}</div></article>`;
+  $("picks").innerHTML=h;
+  const nOv=Object.keys(m.ov).length;
+  $("trialnote").innerHTML=nOv?`<span class="trial">${tx("trial",nOv)}</span> <button class="btn ghost" id="resetov" style="min-height:36px;padding:6px 12px;color:var(--ink)">${tx("resetOv")}</button>`:"";
+
+  const maxG=Math.max(...R.upgrades.map(u=>u.growth||0),1e-9);
+  let t=`<thead><tr><th>${tx("hRank")}</th><th>${tx("hUpg")}</th><th>${tx("hLv")}</th><th class="r">${tx("hGrowth")}</th><th class="r">${tx("hCost")}</th><th>${tx("hFish")}</th><th class="r">${tx("hTime")}</th></tr></thead><tbody>`;
+  const head=t; let t2="";
+  const order=[...R.upgrades].sort((a,b)=>(a.rank||99)-(b.rank||99)||(a.unlocked===b.unlocked?a.i-b.i:a.unlocked?-1:1));
+  for(const u of order){
+    const U=UPGRADES[u.i]; const json=G.upg[u.i];
+    let g="",c="",f="",d="";
+    if(u.maxed)g=`<span class="tag max">${tx("max")}</span>`;
+    else if(!u.unlocked)g=`<span class="tag lock">${gateText(U.gate)}</span>`;
+    else{
+      g=u.unlockOnly?`<span class="tag">${tx("opens")}</span>`:`<span class="num">${pct(u.growth)}</span><span class="bars"><i style="width:${Math.max(0,(u.growth||0)/maxG*100)}%"></i></span>`;
+      c=`<span class="num">${F(u.cost)}</span>`; f=`${esc(u.fishName)} <small>${tx("dockSmall",u.dock)}</small>`; d=`<span class="num">${fmtDur(u.hours)}</span>`;
+    }
+    const row=`<tr class="${u.rank===1?"best":""} ${(!u.unlocked||u.maxed)?"off":""}"><td>${u.rank?`<span class="rk">${u.rank}</span>`:""}</td><td><b>${esc(u.name)}</b></td><td>${lvCell("u"+u.i,u.lv,u.max,json)}</td><td class="r">${g}</td><td class="r">${c}</td><td>${f}</td><td class="r">${d}</td></tr>`;
+    if(!u.unlocked||u.maxed)t2+=row;else t+=row;
+  }
+  $("t-upg").innerHTML=t+"</tbody>";
+  const nL=R.upgrades.filter(u=>!u.unlocked||u.maxed).length;
+  $("t-upg2").innerHTML=nL?`<details><summary>${tx("lockedMax",nL)}</summary><div class="scroll"><table class="stack">${head}${t2}</tbody></table></div></details>`:"";
+
+  $("gemlead").textContent=m.rankNotice?tx("gemLeadN"):tx("gemLead")+(m.gemsPerHour>0?"":tx("gemLeadH"));
+  const maxGG=Math.max(...R.gemItems.map(u=>u.growth||0),1e-9);
+  t=`<thead><tr><th>${tx("hRank")}</th><th>${tx("hWhat")}</th><th>${tx("hLv")}</th><th class="r">${tx("hGrowth")}</th><th class="r">${tx("hGem")}</th><th class="r">${tx("hTime")}</th></tr></thead><tbody>`;
+  const ghead=t; let gt2="";
+  const gorder=[...R.gemItems].map((x,k)=>({x,k})).sort((a,b)=>(a.x.rank||99)-(b.x.rank||99)||a.k-b.k).map(o=>o.x);
+  for(const x of gorder){
+    const key=x.kind==="enh"?"e"+x.i:"s_"+x.key; const json=x.kind==="enh"?G.enh[x.i]:G.skill[x.key];
+    let g="",c="",d="";
+    if(x.maxed)g=`<span class="tag max">${tx("max")}</span>`;
+    else if(!x.unlocked)g=`<span class="tag lock">${x.kind==="enh"?gateText(ENH[x.i].gate):tx("first",esc(SKILLS.find(s=>s.key===SKILLS.find(q=>q.key===x.key).req).name))}</span>`;
+    else{ g=x.growth===null||x.growth===undefined?`<span class="tag">${tx("noFish")}</span>`:x.note?`<span class="tag">${tx(x.note)}</span>`:`<span class="num">${pct(x.growth)}</span><span class="bars"><i style="width:${Math.max(0,x.growth/maxGG*100)}%"></i></span>`; c=`<span class="num">${F(x.cost)}</span>`; d=x.hours?fmtDur(x.hours):""; }
+    const row=`<tr class="${x.rank===1?"best":""} ${(!x.unlocked||x.maxed)?"off":""}"><td>${x.rank?`<span class="rk">${x.rank}</span>`:""}</td><td><b>${esc(x.name)}</b> <small style="color:var(--mute)">${x.kind==="enh"?"Enhance":"Skill"}</small></td><td>${lvCell(key,x.lv,x.max,json)}</td><td class="r">${g}</td><td class="r">${c}</td><td class="r">${d}</td></tr>`;
+    if(!x.unlocked||x.maxed)gt2+=row;else t+=row;
+  }
+  $("t-gem").innerHTML=t+"</tbody>";
+  const nG=R.gemItems.filter(u=>!u.unlocked||u.maxed).length;
+  $("t-gem2").innerHTML=nG?`<details><summary>${tx("lockedMax",nG)}</summary><div class="scroll"><table class="stack">${ghead}${gt2}</tbody></table></div></details>`:"";
+  const gs=R.gems; const sum=a=>a.reduce((p,q)=>p+q,0);
+  const box=(n,a,b)=>`<div><span style="color:var(--mute);font-weight:800;font-size:13px">${n}</span><b class="num">${F(m.gemsLeft?b-a:a)} <small style="font-size:14px;color:var(--mute)">${m.gemsLeft?tx("left"):"/ "+F(b)}</small></b><div class="prog"><i style="width:${b?a/b*100:0}%"></i></div></div>`;
+  $("gemsum").innerHTML=`<div class="gsum">${box(tx("gsEnh"),sum(gs.enhSpent),sum(gs.enhTotal))}${box(tx("gsSkill"),sum(gs.skillSpent),sum(gs.skillTotal))}${box(tx("gsDock"),sum(gs.dockSpent),sum(gs.dockTotal))}${box(tx("gsAll"),sum(gs.enhSpent)+sum(gs.skillSpent)+sum(gs.dockSpent),sum(gs.enhTotal)+sum(gs.skillTotal)+sum(gs.dockTotal))}</div>`;
+
+  const open=d=>d<6?d<=R.boat:(d-6)<R.t2;
+  const showAll=!!m.showAllDocks; const lastOpen=Math.max(...R.docks.map(D=>open(D.d)?D.d:0));
+  const opts=(key,state,name)=>`<select data-card="${key}" aria-label="${esc(tx("cardStateOf",name))}">${CARD.map((c,i)=>`<option value="${i}" ${i===state?"selected":""}>${c}</option>`).join("")}</select>`;
+  $("farm").innerHTML=`<label class="ck" style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" data-set="showAllDocks" id="set-showAllDocks" ${showAll?"checked":""} style="width:22px;height:22px"> ${tx("showAll")}</label><p class="lead">${tx("ticksLine",F(R.ticks.total),F(R.ticks.clock),F(R.ticks.loot),R.ticks.angler?F(R.ticks.angler):0,st.tm.toFixed(2))}${m.autoAssign?tx("autoOn"):""}</p><div class="dockgrid">`+R.docks.filter(D=>showAll||D.d<=lastOpen+1||D.d===m.activeDock).map(D=>{
+    const rows=D.fish.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${opts("fc"+f.id,f.state,f.name)}</td><td class="r num">${pct(f.pct,1)}</td><td class="r num">${F(f.fishHr)}</td><td class="r num">${f.cardHr!==null?pct(f.cardHr):f.status==="Gild it"?tx("gild"):tx("done")}</td><td class="r num">${f.avgH?fmtDur(f.avgH):f.cardChance===0?"∞":"–"}</td><td class="r num">${f.sushiPerCard?F(f.sushiPerCard):"–"}</td></tr>`).join("");
+    const Lg=D.leg;
+    const lrow=`<tr class="legrow"><td><b>★ ${esc(Lg.name)}</b></td><td>${opts("lc"+D.d,Lg.state,Lg.name)}</td><td class="r" colspan="2">${Lg.allPoly?tx("powerN",Lg.legPct):tx("needPoly")}</td><td class="r num">${Lg.cardHr!==null&&Lg.allPoly?pct(Lg.cardHr,3):Lg.status==="Gild it"?tx("gild"):Lg.state===4?tx("done"):"–"}</td><td class="r num">${Lg.avgH?fmtDur(Lg.avgH):"–"}</td><td class="r num">${Lg.sushiPerCard?F(Lg.sushiPerCard):"–"}</td></tr>`;
+    return `<article class="dk ${open(D.d)?"":"off"} ${D.d===m.activeDock?"act":""}"><header><h3>${D.d+1}. ${D.name}</h3><span>${tx("dockHead",D.ticks,D.sph.toFixed(1))}${open(D.d)?"":tx("dockLocked")}</span></header><div class="scroll"><table class="stack"><thead><tr><th>${tx("fFish")}</th><th>${tx("fCard")}</th><th class="r">${tx("fCatch")}</th><th class="r">${tx("fFh")}</th><th class="r">${tx("fCh")}</th><th class="r">${tx("fAvg")}</th><th class="r">${tx("fSushi")}</th></tr></thead><tbody>${rows}${lrow}</tbody></table></div></article>`;
+  }).join("")+`</div>`;
+  zen(R);
+
+  const TS=L2(I.tribS), TI=L2(I.tiers);
+  $("leg").innerHTML=R.docks.map(D=>{const Inf=LEGINFO[D.d],Lg=D.leg;const k=D.d+1;
+    const mats=(a,g)=>`<div class="mats">${a.map((v,i)=>`<span style="white-space:nowrap">M${i+1} <b>${v}</b></span>`).join("")}<span style="white-space:nowrap">Gem <b>${F(g)}</b></span></div>`;
+    return `<article class="lg"><h3>★ ${esc(Lg.name)}</h3><div class="d">${tx("legDock",k,DOCKS[D.d])} · ${tx("legCard")}: <b class="st${Lg.state}">${CARD[Lg.state]}</b> · ${tx("legTrib")}: <b>${TS[Lg.trib]??Lg.trib}</b></div>
+    <div class="two"><div class="box ${Lg.trib>=2?"done":""}"><b>Tribute 1</b>${mats(Inf.t1,Inf.g1)}<ul><li>${esc(Inf.b1)}</li></ul></div><div class="box ${Lg.trib>=3?"done":""}"><b>Tribute 2</b>${mats(Inf.t2,Inf.g2)}<ul><li>${esc(Inf.b2)}</li></ul></div></div>
+    <div class="box" style="margin-top:12px"><b>${tx("cardBonus",F(30000*k))}</b><ul>${Inf.card.map((c,i)=>`<li ${Lg.state-1>=i&&Lg.state>0?'style="font-weight:800"':""}>${TI[i]}: ${esc(c)}</li>`).join("")}</ul>
+    <div class="d" style="margin-top:6px">${Lg.allPoly?tx("legChance",pct(Lg.cardHr,3),fmtDur(Lg.avgH)):tx("legNeed")}</div></div></article>`}).join("");
+
+  const vals=[F(st.rod),st.drones,st.dronePow.toFixed(2),st.droneMult.toFixed(3)+"×",st.t2pow.toFixed(3)+"×",st.fishMult.toFixed(4)+"×",pct(st.shinyCh)+" · "+st.shinyMult.toFixed(2)+"×",pct(st.ssCh)+" · "+st.ssMult.toFixed(2)+"×",st.tick.toFixed(2)+" "+tx("sec"),pct(st.dbl)+" · "+pct(st.tri)+" · "+pct(st.five),st.tm.toFixed(3)+"×",`Poly ${st.polyMult.toFixed(2)}× · Infernal ${st.infMult.toFixed(2)}×`,st.dockTicks.join(" · "),R.base.toFixed(4)];
+  const SN=L2(I.stats),SW=L2(I.statsW);
+  $("t-stat").innerHTML=`<thead><tr><th>${tx("sV")}</th><th class="r">${tx("sNow")}</th><th>${tx("sWhat")}</th></tr></thead><tbody>`+vals.map((v,i)=>`<tr><td><b>${SN[i]}</b></td><td class="r num">${v}</td><td style="color:var(--mute);font-size:14px">${SW[i]}</td></tr>`).join("")+"</tbody>";
+  renderAssign(R);
+}
+
+function zen(R){const id=+$("zfish").value||0;const have=+$("zhave").value||0,need=+$("zneed").value||0;const fh=R.fishHr[id];const d=R.docks[Math.floor(id/4)].fish[id%4];const left=Math.max(0,need-have);
+  $("zout").innerHTML=fh>0?tx("zOut",F(left),esc(FISH[id]),fmtDur(left/fh),F(Math.ceil(left/d.fishPerSushi))):tx("zNo");}
+
+function renderSettings(){const m=S.manual;const CARD=L2(I.cards);$("settings").innerHTML=SETS.map(s=>{
+  if(s[0]==="h")return `<div style="grid-column:1/-1;font-family:Fredoka,sans-serif;font-size:18px;font-weight:600;margin-top:4px">${L2(s[1])}</div>`;
+  const [k,t,n,d]=s;const N=L2(n),D=L2(d);
+  if(t==="ck")return `<label class="ck"><input type="checkbox" id="set-${k}" data-set="${k}" ${m[k]?"checked":""}><span>${N}${D?`<br><small>${D}</small>`:""}</span></label>`;
+  if(t==="card")return `<label>${N}<select id="set-${k}" data-set="${k}">${CARD.map((c,i)=>`<option value="${i}" ${+m[k]===i?"selected":""}>${c}</option>`).join("")}</select><small>${D}</small></label>`;
+  return `<label>${N}<input type="number" step="any" id="set-${k}" data-set="${k}" value="${m[k]===null||m[k]===undefined?"":m[k]}" inputmode="decimal"><small>${D}</small></label>`;
+ }).join("");}
+function renderAssign(R){const m=S.manual;
+  $("assign").innerHTML=`<label class="ck" style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="set-autoAssign" data-set="autoAssign" ${m.autoAssign?"checked":""} style="width:22px;height:22px"> ${tx("autoL")}</label>`+
+  (m.autoAssign?"":`<div class="scroll"><table class="stack"><thead><tr><th>${tx("aDock")}</th><th>${tx("aFisher")}</th><th>${tx("aDrones")}</th></tr></thead><tbody>${DOCKS.map((d,i)=>`<tr><td>${i+1}. ${d}</td><td><input type="checkbox" id="fisher-${i}" data-fisher="${i}" ${m.fisher[i]?"checked":""} style="width:22px;height:22px"></td><td><input type="number" id="drones-${i}" data-drones="${i}" min="0" value="${m.drones[i]||0}" style="width:110px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--foam);color:var(--ink)"></td></tr>`).join("")}</tbody></table></div><p class="hint">${tx("aSum",R.st.drones,m.drones.reduce((a,b)=>a+(+b||0),0))}</p>`);
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.lang){setLang(b.dataset.lang);return}
+  if(b.dataset.t){setTab(b.dataset.t);return}
+  if(b.dataset.ov){const k=b.dataset.ov;const m=S.manual;const R0=compute(G,m);
+    let cur,max,json;
+    if(k[0]==="u"){const i=+k.slice(1);cur=R0.L.u[i];max=UPGRADES[i].max;json=G.upg[i]}
+    else if(k[0]==="e"){const i=+k.slice(1);cur=R0.L.e[i];max=ENH[i].max;json=G.enh[i]}
+    else {const s=k.slice(2);cur=R0.L.s[s];max=3;json=G.skill[s]}
+    const nv=Math.max(0,Math.min(max,cur+ +b.dataset.d)); if(nv===json) delete m.ov[k]; else m.ov[k]=nv; save(); render(); return}
+  if(b.id==="resetov"){S.manual.ov={};save();render();return}
+  if(b.id==="calc"){const raw=$("raw").value.trim(); if(load(raw)){S.raw=raw;S.manual.ov={};save();render();} pstat(); return}
+  if(b.id==="sample"){S.raw="";$("raw").value="";load("");S.manual.ov={};save();render();pstat();return}
+});
+document.addEventListener("change",e=>{
+  const t=e.target; const m=S.manual;
+  if(t.id==="dock"){m.activeDock=+t.value}
+  else if(t.id==="notation"){m.notation=t.value}
+  else if(t.dataset.card){const k=t.dataset.card;const json=k.startsWith("fc")?G.fishCards[+k.slice(2)]:G.legCards[+k.slice(2)];const v=+t.value;if(v===json)delete m.ov[k];else m.ov[k]=v}
+  else if(t.dataset.set){const k=t.dataset.set;if(t.type==="checkbox")m[k]=t.checked;else if(t.tagName==="SELECT")m[k]=+t.value;else m[k]=t.value===""?(k==="infMultOverride"?null:0):+t.value;}
+  else if(t.dataset.fisher){m.fisher[+t.dataset.fisher]=t.checked}
+  else if(t.dataset.drones){m.drones[+t.dataset.drones]=+t.value||0}
+  else if(["zfish","zhave","zneed"].includes(t.id)){zen(compute(G,m));return}
+  else return;
+  save(); render();
+});
+document.addEventListener("input",e=>{if(["zhave","zneed"].includes(e.target.id))zen(compute(G,S.manual));});
+window.addEventListener("message",e=>{if(e.source!==window.parent)return;const d=e.data||{};
+  if(d.lgf==="lang")setLang(d.lang,true);
+  if(d.lgf==="load"&&d.state&&typeof d.state==="object"){setState(d.state);$("raw").value=S.raw;load(S.raw);try{localStorage.setItem("lgf_v1",JSON.stringify({raw:S.raw,manual:S.manual}))}catch(_){}renderSettings();render();pstat();}
+});
+
+$("raw").value=S.raw; load(S.raw); LGF_LANG=LANG; applyStatic(); renderSettings(); render();
+if(EMBED)try{parent.postMessage({lgf:"ready"},"*")}catch(e){}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#raw,#zhave,#zneed,#zfish').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

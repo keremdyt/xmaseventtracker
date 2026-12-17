@@ -77,6 +77,17 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer}
 .btn.red{background:var(--red)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--mute);font-weight:400}
 </style>
+<style>
+.apptabs{position:sticky;top:0;z-index:7;display:flex;gap:6px;justify-content:center;padding:8px max(4vw,14px);background:color-mix(in srgb,var(--deep) 88%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--line)}
+.apptabs button{flex:0 1 220px;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:10px;min-height:44px;font:700 16px "Pixelify Sans",Inter,sans-serif;cursor:pointer}
+.apptabs button[aria-selected=true]{background:var(--red);border-color:#e0566a}
+#fishFrame{display:block;width:100%;height:calc(100dvh - 62px);border:0;background:#f4f1e8}
+#fishFrame[hidden]{display:none}
+body.fishmode>.wrap,body.fishmode .toast,body.fishmode .sheet{display:none!important}
+body.fishmode.so{padding-bottom:0}
+</style>
+<nav class="apptabs" role="tablist" aria-label="Planner"><button type="button" role="tab" data-app="event" aria-selected="true" data-i18n="appEvent">Christmas Event</button><button type="button" role="tab" data-app="fish" aria-selected="false" data-i18n="appFish">Fishing</button></nav>
+<iframe id="fishFrame" title="Let's Go Fishing" hidden></iframe>
 <div class="wrap">
 <header class="top">
   <div><h1 data-i18n="title">Christmas Event Planner</h1><div class="sub"><span data-i18n="sub">Everyone's progress is saved separately</span> · <span id="save">Saving…</span></div></div>
@@ -303,6 +314,7 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 let LANG="en";try{const q=localStorage.getItem("xmas-lang");if(q==="tr"||q==="en")LANG=q}catch(e){}
 const I={
 title:["Christmas Event Planner","Christmas Event Planlayıcı"],
+appEvent:["Christmas Event","Christmas Event"],appFish:["Fishing","Balıkçılık"],
 sub:["Everyone's progress is saved separately","Herkesin ilerlemesi kendine ayrı kaydedilir"],
 saving:["Saving…","Kaydediliyor…"],firstRun:["First run","İlk run"],
 mySetup:["My status","Durumum"],
@@ -986,11 +998,11 @@ function persist(){
 function push(){
   pending=false;if(writing){again=true;return}
   writing=true;
-  rpc("save_plan",{p_code:code,p_data:{s:S,at:localAt}}).then(()=>{online=true;status("sSynced")}).catch(()=>{online=false;status("sOffline")}).finally(()=>{writing=false;if(again){again=false;push()}});
+  rpc("save_plan",{p_code:code,p_data:fishData?{s:S,at:localAt,f:fishData}:{s:S,at:localAt}}).then(()=>{online=true;status("sSynced")}).catch(()=>{online=false;status("sOffline")}).finally(()=>{writing=false;if(again){again=false;push()}});
 }
 function pull(first){
   if(!SYNC||writing||pending)return Promise.resolve();
-  return rpc("get_plan",{p_code:code}).then(r=>{online=true;
+  return rpc("get_plan",{p_code:code}).then(r=>{online=true;fishPulled(r);
     if(r&&r.s&&(+r.at||0)>localAt){S=clean(r.s);localAt=+r.at;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}renderFields();renderBulk();render()}
     else if(first&&(!r||(+r.at||0)<localAt)&&Object.values(S.lv).some(x=>x>0)){push();return}
     status("sSynced")}).catch(()=>{online=false;status("sOffline")});
@@ -1004,10 +1016,30 @@ function renderSync(){const b=$("syncBox");if(!b)return;
 const snap=()=>JSON.stringify(S);
 function changed(msg){if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.bulk))renderBulk();render();persist();if(msg){$("toastmsg").textContent=msg;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},5000)}}
 function arm(t,label,fn){if(t.dataset.armed){delete t.dataset.armed;t.textContent=label;fn()}else{t.dataset.armed="1";t.textContent=tx("sure");setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent=label}},4000)}}
+/* ---------- fishing tab: fishing.html in a frame; language and sync are bridged by messages ---------- */
+let fishReady=false,fishData=null;
+try{const s=JSON.parse(localStorage.getItem("lgf_v1")||"null");if(s&&typeof s==="object")fishData={raw:typeof s.raw==="string"?s.raw:"",manual:s.manual&&typeof s.manual==="object"?s.manual:{},at:+localStorage.getItem("lgf-at")||0}}catch(e){}
+const FF=()=>document.getElementById("fishFrame");
+function sendFish(msg){const f=FF();if(f&&f.contentWindow&&fishReady)try{f.contentWindow.postMessage(msg,"*")}catch(e){}}
+function sendLang(){sendFish({lgf:"lang",lang:LANG})}
+function fishPulled(r){const f=r&&r.f;if(!f||typeof f!=="object"||!((+f.at||0)>(fishData?fishData.at:0)))return;
+  fishData={raw:typeof f.raw==="string"?f.raw:"",manual:f.manual&&typeof f.manual==="object"?f.manual:{},at:+f.at};
+  try{localStorage.setItem("lgf_v1",JSON.stringify({raw:fishData.raw,manual:fishData.manual}));localStorage.setItem("lgf-at",String(fishData.at))}catch(e){}
+  sendFish({lgf:"load",state:fishData})}
+function setApp(a){const fish=a==="fish",f=FF();document.body.classList.toggle("fishmode",fish);document.querySelectorAll("[data-app]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.app===a)));
+  if(fish&&!f.getAttribute("src"))f.setAttribute("src","fishing.html");f.hidden=!fish;
+  try{if(fish){if(location.hash!=="#fishing")location.hash="fishing"}else if(location.hash==="#fishing")history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}
+addEventListener("message",e=>{const f=FF();if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
+  if(d.lgf==="ready"){fishReady=true;sendLang()}
+  else if(d.lgf==="lang"&&(d.lang==="en"||d.lang==="tr")&&d.lang!==LANG){const b=document.querySelector('.lang [data-lang="'+d.lang+'"]');if(b)b.click()}
+  else if(d.lgf==="save"&&d.state&&typeof d.state==="object"){fishData={raw:String(d.state.raw||"").slice(0,40000),manual:d.state.manual&&typeof d.state.manual==="object"?d.state.manual:{},at:Date.now()};
+    try{localStorage.setItem("lgf-at",String(fishData.at))}catch(e){}if(SYNC){clearTimeout(saveT);pending=true;saveT=setTimeout(push,1200)}}});
+addEventListener("hashchange",()=>setApp(location.hash==="#fishing"?"fish":"event"));
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  if(d.lang){if(d.lang!==LANG){LANG=d.lang;try{localStorage.setItem("xmas-lang",LANG)}catch(e){}applyStatic();status(stKey);renderSync();renderFields();renderBulk();render()}return}
+  if(d.lang){if(d.lang!==LANG){LANG=d.lang;try{localStorage.setItem("xmas-lang",LANG)}catch(e){}applyStatic();status(stKey);renderSync();renderFields();renderBulk();render()}sendLang();return}
+  if(d.app){setApp(d.app);return}
   if(d.mode&&d.mode!==S.mode){undoSnap=snap();S.mode=d.mode;renderFields();changed(d.mode==="corr"?tx("modeCorr"):tx("modeNormal"));return}
   if(d.buy){const u=byId[d.buy];undoSnap=snap();const nmx=nm(u)+" · "+tx("level")+" "+(L(u.id)+1);setLv(u.id,L(u.id)+1);delete S.skip[u.id];changed(tx("boughtT",nmx));return}
   if(d.skip){undoSnap=snap();S.skip[d.skip]=L(d.skip);changed(tx("skippedT",nm(byId[d.skip])));return}
@@ -1053,6 +1085,7 @@ document.addEventListener("change",e=>{
     t.value="";changed(tx("fixedT",CAL.find(c=>c[0]===k)[1]))}
 });
 applyStatic();renderFields();render();
+if(location.hash==="#fishing")setApp("fish");
 let wentFirst=false;const firstGo=()=>{if(wentFirst||Object.values(S.lv).some(x=>x>0))return;wentFirst=true;setTimeout(()=>$("levels").scrollIntoView({behavior:"smooth",block:"start"}),250)};
 renderSync();
 if(SYNC){status("saving");pull(true).finally(firstGo);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull(false)})}else{status("sDevice");firstGo()}
