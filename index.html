@@ -83,12 +83,22 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
 .apptabs button[aria-selected=true]{background:var(--red);border-color:#e0566a}
 #fishFrame{display:block;width:100%;height:calc(100dvh - 62px);border:0;background:#f4f1e8}
 #fishFrame[hidden]{display:none}
-body.fishmode>.wrap,body.fishmode .toast,body.fishmode .sheet{display:none!important}
-body.fishmode.so{padding-bottom:0}
+body[data-app=fish] #evApp,body[data-app=check] #evApp,body[data-app=fish] .toast,body[data-app=check] .toast,body[data-app=fish] .sheet,body[data-app=check] .sheet{display:none!important}
+body[data-app=fish].so,body[data-app=check].so{padding-bottom:0}
+#ckApp[hidden]{display:none}
+.cks .body{padding-top:0}.ckl{display:flex;flex-direction:column;gap:6px}
+.cki{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;background:var(--deep);border-radius:8px;padding:10px 12px;cursor:pointer}
+.cki input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--green)}
+.cki b{display:block;line-height:1.3}.cki em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:3px}
+.cki.on{background:#1d3f33;box-shadow:inset 3px 0 0 var(--green)}.cki.on b{color:#d6f5e0}
+.ckn{border-left:3px solid var(--gold);background:#ffffff0a;border-radius:0 8px 8px 0;padding:8px 12px;font-size:14px;color:var(--ink)}.ckn b{color:var(--gold)}.ckn p{margin:4px 0}
+.cknext{margin:4px 0 10px}.cknext span{color:var(--mute)}
+.cklink{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:2px 8px;margin-top:6px;font:600 13px Inter;cursor:pointer;min-height:32px}
 </style>
-<nav class="apptabs" role="tablist" aria-label="Planner"><button type="button" role="tab" data-app="event" aria-selected="true" data-i18n="appEvent">Christmas Event</button><button type="button" role="tab" data-app="fish" aria-selected="false" data-i18n="appFish">Fishing</button></nav>
+<nav class="apptabs" role="tablist" aria-label="Planner"><button type="button" role="tab" data-app="event" aria-selected="true" data-i18n="appEvent">Christmas Event</button><button type="button" role="tab" data-app="fish" aria-selected="false" data-i18n="appFish">Fishing</button><button type="button" role="tab" data-app="check" aria-selected="false" data-i18n="appCheck">OB37+ Checklist</button></nav>
 <iframe id="fishFrame" title="Let's Go Fishing" hidden></iframe>
-<div class="wrap">
+<div class="wrap" id="ckApp" hidden></div>
+<div class="wrap" id="evApp">
 <header class="top">
   <div><h1 data-i18n="title">Christmas Event Planner</h1><div class="sub"><span data-i18n="sub">Everyone's progress is saved separately</span> · <span id="save">Saving…</span></div></div>
   <div class="tops"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div><div class="seg" role="group" aria-label="Run type"><button type="button" data-mode="normal" data-i18n="firstRun">First run</button><button type="button" data-mode="corr">Corrupted</button></div></div>
@@ -314,7 +324,10 @@ body.so{padding-bottom:140px}.so .toast{bottom:130px}
 let LANG="en";try{const q=localStorage.getItem("xmas-lang");if(q==="tr"||q==="en")LANG=q}catch(e){}
 const I={
 title:["Christmas Event Planner","Christmas Event Planlayıcı"],
-appEvent:["Christmas Event","Christmas Event"],appFish:["Fishing","Balıkçılık"],
+appEvent:["Christmas Event","Christmas Event"],appFish:["Fishing","Balıkçılık"],appCheck:["OB37+ Checklist","OB37+ Listesi"],
+ckTitle:["Post OB37 checklist","OB37 sonrası kontrol listesi"],ckSub:["The Plat Strat progress guide, step by step. Tick what you've done.","Plat Strat sonrası ilerleme rehberi, adım adım. Yaptıklarını işaretle."],
+ckProg:["Progress","İlerleme"],ckNext:["Next step:","Sıradaki adım:"],ckAll:["Every step is done.","Bütün adımlar tamam."],ckHideDone:["Hide done","Yapılanları gizle"],ckShowDone:["Show done","Yapılanları göster"],ckReset:["Clear ticks","İşaretleri temizle"],
+ckOpenFish:["Open the Fishing tab","Fishing sekmesini aç"],ckCredit:["Adapted from the community spreadsheet \"Post OB37 Plat Strat Checklist V1.5\".","Topluluğun \"Post OB37 Plat Strat Checklist V1.5\" tablosundan uyarlandı."],
 sub:["Everyone's progress is saved separately","Herkesin ilerlemesi kendine ayrı kaydedilir"],
 saving:["Saving…","Kaydediliyor…"],firstRun:["First run","İlk run"],
 mySetup:["My status","Durumum"],
@@ -998,11 +1011,11 @@ function persist(){
 function push(){
   pending=false;if(writing){again=true;return}
   writing=true;
-  rpc("save_plan",{p_code:code,p_data:fishData?{s:S,at:localAt,f:fishData}:{s:S,at:localAt}}).then(()=>{online=true;status("sSynced")}).catch(()=>{online=false;status("sOffline")}).finally(()=>{writing=false;if(again){again=false;push()}});
+  rpc("save_plan",{p_code:code,p_data:Object.assign({s:S,at:localAt},fishData?{f:fishData}:{},CK.at?{c:CK}:{})}).then(()=>{online=true;status("sSynced")}).catch(()=>{online=false;status("sOffline")}).finally(()=>{writing=false;if(again){again=false;push()}});
 }
 function pull(first){
   if(!SYNC||writing||pending)return Promise.resolve();
-  return rpc("get_plan",{p_code:code}).then(r=>{online=true;fishPulled(r);
+  return rpc("get_plan",{p_code:code}).then(r=>{online=true;fishPulled(r);ckPulled(r);
     if(r&&r.s&&(+r.at||0)>localAt){S=clean(r.s);localAt=+r.at;try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSA,String(localAt))}catch(e){}renderFields();renderBulk();render()}
     else if(first&&(!r||(+r.at||0)<localAt)&&Object.values(S.lv).some(x=>x>0)){push();return}
     status("sSynced")}).catch(()=>{online=false;status("sOffline")});
@@ -1021,20 +1034,127 @@ let fishReady=false,fishData=null;
 try{const s=JSON.parse(localStorage.getItem("lgf_v1")||"null");if(s&&typeof s==="object")fishData={raw:typeof s.raw==="string"?s.raw:"",manual:s.manual&&typeof s.manual==="object"?s.manual:{},at:+localStorage.getItem("lgf-at")||0}}catch(e){}
 const FF=()=>document.getElementById("fishFrame");
 function sendFish(msg){const f=FF();if(f&&f.contentWindow&&fishReady)try{f.contentWindow.postMessage(msg,"*")}catch(e){}}
-function sendLang(){sendFish({lgf:"lang",lang:LANG})}
+function sendLang(){sendFish({lgf:"lang",lang:LANG});renderCk()}
 function fishPulled(r){const f=r&&r.f;if(!f||typeof f!=="object"||!((+f.at||0)>(fishData?fishData.at:0)))return;
   fishData={raw:typeof f.raw==="string"?f.raw:"",manual:f.manual&&typeof f.manual==="object"?f.manual:{},at:+f.at};
   try{localStorage.setItem("lgf_v1",JSON.stringify({raw:fishData.raw,manual:fishData.manual}));localStorage.setItem("lgf-at",String(fishData.at))}catch(e){}
   sendFish({lgf:"load",state:fishData})}
-function setApp(a){const fish=a==="fish",f=FF();document.body.classList.toggle("fishmode",fish);document.querySelectorAll("[data-app]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.app===a)));
-  if(fish&&!f.getAttribute("src"))f.setAttribute("src","fishing.html");f.hidden=!fish;
-  try{if(fish){if(location.hash!=="#fishing")location.hash="fishing"}else if(location.hash==="#fishing")history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}
+const APPH={fish:"#fishing",check:"#checklist"};
+function setApp(a){if(!["event","fish","check"].includes(a))a="event";const f=FF();document.body.dataset.app=a;document.querySelectorAll("[data-app]").forEach(b=>{if(b.closest(".apptabs"))b.setAttribute("aria-selected",String(b.dataset.app===a))});
+  if(a==="fish"&&!f.getAttribute("src"))f.setAttribute("src","fishing.html");f.hidden=a!=="fish";$("ckApp").hidden=a!=="check";if(a==="check")renderCk();
+  try{const h=APPH[a];if(h){if(location.hash!==h)location.hash=h.slice(1)}else if(location.hash==="#fishing"||location.hash==="#checklist")history.replaceState(null,"",location.href.split("#")[0])}catch(e){}
+  if(a!=="event")scrollTo(0,0)}
 addEventListener("message",e=>{const f=FF();if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.lgf==="ready"){fishReady=true;sendLang()}
   else if(d.lgf==="lang"&&(d.lang==="en"||d.lang==="tr")&&d.lang!==LANG){const b=document.querySelector('.lang [data-lang="'+d.lang+'"]');if(b)b.click()}
   else if(d.lgf==="save"&&d.state&&typeof d.state==="object"){fishData={raw:String(d.state.raw||"").slice(0,40000),manual:d.state.manual&&typeof d.state.manual==="object"?d.state.manual:{},at:Date.now()};
     try{localStorage.setItem("lgf-at",String(fishData.at))}catch(e){}if(SYNC){clearTimeout(saveT);pending=true;saveT=setTimeout(push,1200)}}});
-addEventListener("hashchange",()=>setApp(location.hash==="#fishing"?"fish":"event"));
+addEventListener("hashchange",()=>setApp(location.hash==="#fishing"?"fish":location.hash==="#checklist"?"check":"event"));
+const CKD=[
+{t:["Pre/Post \"Plat Strat\" cleanup","\"Plat Strat\" öncesi/sonrası temizlik"],
+ i:["Recommended before starting the Plat Strat, but not 100% required. If you did them before, just tick them; if not, they're good to have when moving beyond OB37.","Plat Strat'a başlamadan önce yapılması önerilenler, ama şart değil. Önceden yaptıysan işaretle geç; yapmadıysan OB37'den sonrası için yine işine yarar."],
+ x:[
+ ["r6","Gild Void Misc Card","Void Misc kartını gild et","Standard: Void Portal Multiplier 1.05x · Gilded: 1.10x · Polychrome: 1.20x"],
+ ["r7","Gild World 1 Misc Card","World 1 Misc kartını gild et","Standard: Golden Floor Multiplier 1.06x · Gilded: 1.12x · Polychrome: 1.24x"],
+ ["r8","Gild World 2 Misc Card","World 2 Misc kartını gild et","Standard: Rainbow Floor Multiplier 1.06x · Gilded: 1.12x · Polychrome: 1.24x"],
+ ["r9","Gild Penguin Pet Card","Penguin pet kartını gild et","Standard: Golden Floor Multi +1x · Gilded: +2x · Polychrome: +4x"],
+ ["r10","Gild Axolotl Pet Card","Axolotl pet kartını gild et","Standard: Bar Craft Cost -3% · Gilded: -6% · Polychrome: -10%"],
+ ["r11","Gild Leprechaun Pet Card","Leprechaun pet kartını gild et","Standard: Rainbow Floor Multiplier +10% · Gilded: +20% · Polychrome: +30%"],
+ ["r12","Buy Leprechaun Skin","Leprechaun skin'ini al","Rainbow Floor Chance +1%"],
+ ["r13","Buy Penguin Quest (optional)","Penguin Quest'i al (isteğe bağlı)","Golden Floor Multiplier +2% per rank · Rainbow Floor Chance +0.25% per rank"],
+ ["r14","Skill: Polychrome Power","Skill: Polychrome Power","Pickaxe Damage, Ore Sell Price and Experience Gain +0.03x per Poly card"],
+ ]},
+{t:["Post \"Plat Strat\" beginnings: OB37 to OB42","\"Plat Strat\" sonrası başlangıç: OB37'den OB42'ye"],
+ i:["Beat OB37 if you haven't yet and unlock fishing (see the Fishing tab). Your overall goal now is to raise gem gain as much as possible. The steps are in rough chronological order, but you can do them your own way. Keep stargazing the whole time.","Henüz yenmediysen OB37'yi yen ve balıkçılığı aç (Fishing sekmesine bak). Artık genel hedef gem kazancını olabildiğince artırmak. Adımlar kabaca zaman sırasına göre ama istediğin sırayla yapabilirsin. Bu süre boyunca stargazing'i hiç bırakma."],
+ x:[
+ ["r19","Defeat OB37","OB37'yi yen",["Unlocks fishing.","Balıkçılığı açar."]],
+ ["r20","Start following the Let's Go Fishing calculator","Let's Go Fishing hesaplayıcısını takip etmeye başla",["Fill in your info and it tells you exactly what to buy and when. Focus only on the fish upgrades themselves: don't spend gems and don't bother with notices yet. It's a long, slow grind, so start as soon as you can.","Bilgilerini gir, ne zaman ne alacağını söylesin. Şimdilik sadece balık yükseltmelerine odaklan: gem harcama, notice'larla uğraşma. Uzun ve yavaş bir süreç, o yüzden bir an önce başla."],"fish"],
+ ["r21","Enable 'Arch Seconds' from lootbugs","Lootbug'lardan 'Arch Seconds'ı aç",["Archaeology becomes your main focus for a while, so bank as many extra seconds as you can.","Bir süre ana odağın arkeoloji olacak, o yüzden olabildiğince fazla saniye biriktir."]],
+ ["r22","Start running and fueling Bear, Frogger and Elixir","Bear, Frogger ve Elixir'i çalıştırıp yakıtla",["Elixir turns gem-positive very early and is a great all-round drone. Frogger turns gem-positive once levelled up a lot, and Bear spawns more lootbugs: more 10x bomb recharge, more gems. Bear can be swapped for Starburst when you're not actively playing.","Elixir çok erken gem kazandırmaya başlar ve her işe yarayan bir drone. Frogger epey seviye atlayınca gem kazandırır; Bear daha çok lootbug çıkarır, bu da daha çok 10x bomba dolumu ve daha çok gem demek. Aktif oynamadığında Bear yerine Starburst takılabilir."]],
+ ["r23","Buy the outstanding gem shop upgrades","Bekleyen gem shop yükseltmelerini al",["Assumes you have Minos Lv. 5 and haven't bought the relevant gem upgrades yet: pickaxe damage, bomb damage, cap/freebie cap and items in chest. Bomb capacity barely matters now, but the damage helps polychrome the last W2 ores and is a must for W3.","Minos Lv. 5'in olduğunu ve ilgili gem yükseltmelerini henüz almadığını varsayar: pickaxe damage, bomb damage, cap/freebie cap ve chest'teki item'lar. Bomb capacity şimdilik önemsiz ama hasar, W2'nin son cevherlerini polychrome yapmana yarar ve W3 için şart."]],
+ ["r24","Buy the Whale Quest","Whale Quest'i al",["Gain gems via Gem Bomb.","Gem Bomb ile gem kazandırır."]],
+ ["r25","Buy the Whale Skin","Whale skin'ini al",["Lootbug gem cost -2.","Lootbug gem maliyeti -2."]],
+ ["r26","Gild Whale Pet Card","Whale pet kartını gild et","Standard: Triple Lootbug Chance +5% · Gilded: +10% · Polychrome: +15%"],
+ ["r27","Gild Duck Pet Card","Duck pet kartını gild et","Standard: Lootbug Spawn Rate +5% · Gilded: +10% · Polychrome: +15%"],
+ ["r28","Gild Lootbug Misc Card","Lootbug Misc kartını gild et","Standard: Lootbug Loot Multiplier +10% · Gilded: +20% · Polychrome: +30%"],
+ ["r29","Skill: Leprechaun's Legacy","Skill: Leprechaun's Legacy","All Star Multi 1.10x · Vein Income Multi 1.10x · Golden Floor Multi 1.10x · Bomb Recharge Rate 1.10x"],
+ ["r30","Gild Freebie Misc Card","Freebie Misc kartını gild et","Standard: Freebie Gems +1 · Gilded: +2 · Polychrome: +4"],
+ ["r31","Gild Relic Misc Card","Relic Misc kartını gild et",["Standard: Freebie Bonus Relic Chance +1% · Gilded: +2% · Polychrome: +4%. A very easy polychrome (see the wiki).","Standard: Freebie Bonus Relic Chance +1% · Gilded: +2% · Polychrome: +4%. Polychrome yapması çok kolay (wiki'ye bak)."]],
+ ["r32","Gild Store Misc Card","Store Misc kartını gild et",["Standard: Freebie Timer -2s · Gilded: -4s · Polychrome: -6s. Also a very easy polychrome (see the wiki).","Standard: Freebie Timer -2s · Gilded: -4s · Polychrome: -6s. Bunun da polychrome'u çok kolay (wiki'ye bak)."]],
+ ["r33","Gild all remaining Misc cards","Kalan bütün Misc kartları gild et",["Order doesn't matter much; the big ones are done. You don't need to gild Celio's Hat and Julk yet: they're not important now and the gems are better spent elsewhere.","Sıra pek önemli değil, büyükler bitti. Celio's Hat ve Julk'u şimdilik gild etmen gerekmez; önemli değiller, gem'ler başka yerde daha iyi değerlendirilir."]],
+ {n:["Keep trying to kill the Obelisk whenever you can while doing this list. Before the 'Gild all' grind below, reset contracts to focus on stargazing (if you still have stars to catch), game speed and pickaxe damage. If you reach OB42 and unlock W3 at any point, jump to that section for some quick upgrades. Progress isn't always linear: if you polychromed every ore/bar card during the Plat Strat and then unlocked Polychrome Power, you have probably already beaten every Obelisk up to 42; then you can briefly jump to the next section.","Bu listeyi yaparken fırsat buldukça Obelisk'i öldürmeye çalışmaya devam et. Aşağıdaki 'Hepsini gild et' koşturmasından önce contract'ları sıfırlayıp stargazing'e (hâlâ yakalanacak yıldız varsa), game speed'e ve pickaxe damage'a odaklan. Herhangi bir anda OB42'ye ulaşıp W3'ü açarsan birkaç hızlı yükseltme için o bölüme atla. İlerleme her zaman düz gitmez: Plat Strat sırasında bütün ore/bar kartlarını polychrome yapıp ardından Polychrome Power'ı aldıysan muhtemelen 42'ye kadar bütün Obelisk'leri zaten yenmişsindir; o durumda kısa süreliğine sonraki bölüme geçebilirsin."]},
+ ["r35","Gild all remaining Ore cards","Kalan bütün Ore kartlarını gild et",["The next 'Gild all remaining' steps can be done in any order. They're listed here as on the Cards tab.","Sonraki 'kalan hepsini gild et' adımları istediğin sırayla yapılabilir; burada oyundaki Cards sekmesindeki sırayla duruyor."]],
+ ["r36","Gild all remaining Bar cards","Kalan bütün Bar kartlarını gild et"],
+ ["r37","Gild all remaining Bomb cards","Kalan bütün Bomb kartlarını gild et"],
+ ["r38","Gild all remaining Drone cards","Kalan bütün Drone kartlarını gild et"],
+ ["r39","Gild all remaining Pet cards","Kalan bütün Pet kartlarını gild et"],
+ ["r40","Gild all remaining Vein cards","Kalan bütün Vein kartlarını gild et"],
+ ["r41","Gild all remaining Star cards","Kalan bütün Star kartlarını gild et"],
+ ["r42","Gild all remaining Arch cards","Kalan bütün Arch kartlarını gild et"],
+ ["r43","Gild all remaining Fishing cards","Kalan bütün Fishing kartlarını gild et"],
+ ["r44","Buy all remaining pet skins","Kalan bütün pet skin'lerini al"],
+ ["r45","Buy all remaining pet quests","Kalan bütün pet quest'lerini al",["Except Happy-Bot, Leprechaun and Starfish.","Happy-Bot, Leprechaun ve Starfish hariç."]],
+ ["r46","Defeat OB42","OB42'yi yen",["Unlocks the W3 Construct.","W3 Construct'ı açar."]],
+ ["r47","Build the W3 Construct","W3 Construct'ı inşa et",["Unlocks World 3.","World 3'ü açar."]],
+ ]},
+{t:["Let's slow things down a bit: OB42+","Biraz yavaşlayalım: OB42+"],
+ i:["Once you build the W3 monument and enter the first level, you get a 30% speed debuff. It stays until you remove it through fishing (which may take a long time depending on when you unlocked it), so don't spend much time in W3 for now. There is one quick upgrade that helps general progress, though.","W3 anıtını kurup ilk seviyeye girince %30 hız cezası yersin. Balıkçılıkla kaldırana kadar sürer (balıkçılığı ne zaman açtığına göre bu uzun sürebilir), o yüzden şimdilik W3'te fazla vakit geçirme. Yine de genel ilerlemeye yardım eden hızlı bir yükseltme var."],
+ x:[
+ ["r51","Unlock all veins up to Jurassic","Jurassic'e kadar bütün vein'leri aç",["You may have done this already; if not, unlock everything up to Jurassic in the construct menu.","Belki zaten yapmışsındır; yapmadıysan construct menüsünden Jurassic'e kadar her şeyi aç."]],
+ ["r52","Gather 63,663 Jurassic veins","63.663 Jurassic vein topla",["Can take a while with the 30% W3 debuff, but it's worth it. Fuel your Veinseeker drone; Bear with Chaos Totems helps too for the extra bomb damage.","W3'teki %30 cezayla epey sürebilir ama değer. Veinseeker drone'unu yakıtla; ekstra bomba hasarı için Chaos Totem'li Bear da işe yarar."]],
+ ["r53","Upgrade the telescope to level 14","Teleskobu 14. seviyeye çıkar",["Lets you buy the 'Orion' star, which you farm in W2 on floors 65, 67 and 69 (67 has a bomb recharge penalty).","'Orion' yıldızını almanı sağlar; W2'de 65, 67 ve 69. katlarda farm edilir (67'de bomba dolum cezası var)."]],
+ ["r54","Buy 'Orion' star access","'Orion' yıldız erişimini al",["Orion has a 100x craft chance and a golden ore chance, very useful for early W3 gains under the speed debuff.","Orion'da 100x craft şansı ve golden ore şansı var; hız cezası altındaki erken W3 kazançları için çok faydalı."]],
+ {h:["Archaeology","Arkeoloji"],n:["Your main goal now is to stargaze while farming gems to put into Archaeology. If you've been diligent about stargazing you're probably close to maxing every star except Orion; check the wiki for which stars get extra levels later and farm those to their caps. If you've followed the wiki's Archaeology guide you should be level 55+ with every Epic-fragment upgrade bought. Next, unlock and fully upgrade the Dionysus idol (Epic), which needs Void Drone 15 and greatly improves your drones. Once you're level 55 and going for Dionysus, switch your build to max luck, max perception and the rest in strength, and prioritise the 'Block Bonker' skill. You need Generator level 20 to get the most out of level 5 Dionysus: roughly one generator upgrade a day, the rest of the day's gems into Archaeology.","Şu anki ana hedefin: gem farm ederken stargazing yapıp gem'leri arkeolojiye koymak. Stargazing'i düzenli yaptıysan Orion dışındaki yıldızların çoğu dolmak üzeredir; hangi yıldızların ileride ekstra seviye alacağına wiki'den bakıp onları sınırına kadar farm et. Wiki'nin arkeoloji rehberini takip ettiysen 55+ seviyede olman ve Epic fragment isteyen bütün yükseltmeleri almış olman gerekir. Sıradaki hedef Dionysus idol'ünü (Epic) açıp tamamen yükseltmek; Void Drone 15 ister ve drone'larını ciddi güçlendirir. 55. seviyeye gelip Dionysus'a yöneldiğinde build'i max luck, max perception, kalan strength olacak şekilde değiştir ve 'Block Bonker' skill'ini öne al. Seviye 5 Dionysus'tan tam yararlanmak için Generator 20 gerekir: kabaca günde bir generator yükseltmesi, o günün kalan gem'leri arkeolojiye."]},
+ ["r56","Unlock the Dionysus idol","Dionysus idol'ünü aç","Coal Upgrade Cap +1 · Drone Grade Cap +1"],
+ ["r57","Upgrade the Dionysus idol","Dionysus idol'ünü yükselt","Coal Upgrade Cap +5 · Drone Grade Cap +5"],
+ {n:["Once Dionysus is fully upgraded, switch your build back to max luck and split the rest 50/50 between strength and agility until level 60 (your strength/agility caps are much higher now). The goal is to push stages as high as possible while putting gems into Archaeology. Block Bonker helps; don't take the Avada skill, the other skill points are saved for fishing.","Dionysus tamamen yükselince build'i yeniden max luck'a, kalanı 60. seviyeye kadar 50/50 strength/agility'ye çevir (strength/agility sınırların artık çok daha yüksek). Hedef, gem'leri arkeolojiye koyarken stage'leri olabildiğince ileri itmek. Block Bonker yardımcı olur; Avada skill'ini alma, diğer skill puanları balıkçılık için saklanıyor."]},
+ ["r59","Max out Archaeology Fragment Boost with gems","Archaeology Fragment Boost'u gem ile maksla",["From here on you may want to save your archaeology seconds until all 3 gem upgrades are maxed.","Bundan sonra 3 gem yükseltmesi de maks olana kadar arkeoloji saniyelerini biriktirmek isteyebilirsin."]],
+ ["r60","Max out Archaeology Stamina Boost with gems","Archaeology Stamina Boost'u gem ile maksla"],
+ ["r61","Max out Archaeology XP Boost with gems","Archaeology XP Boost'u gem ile maksla"],
+ ["r62","Upgrade the generator to level 20","Generator'ı 20. seviyeye çıkar",["Don't forget to get the 'Vydn' Misc card and gild/polychrome it too.","'Vydn' Misc kartını alıp gild/polychrome yapmayı unutma."]],
+ {n:["When all of the above is done and you're archaeology level 60, switch your build back to max luck/max strength and let it ride. Now it's time to put gems into fishing: the Let's Go Fishing calculator tells you what to do. In the skill tree, start focusing on the fishing skills; the general unlock order is below, but the calculator will guide you.","Yukarıdakiler bitip arkeoloji 60. seviyeye gelince build'i max luck/max strength'e çevirip kendi hâline bırak. Artık gem'leri balıkçılığa koyma zamanı: Let's Go Fishing hesaplayıcısı ne yapacağını söyler. Skill tree'de balıkçılık skill'lerine odaklan; genel açılış sırası aşağıda ama hesaplayıcı yol gösterecek."],l:"fish"},
+ ["r64","Start spending gems on fishing","Balıkçılığa gem harcamaya başla",["Use the Let's Go Fishing calculator; you should have been following it all along, now spend gems on the minigame too.","Let's Go Fishing hesaplayıcısını kullan; zaten baştan beri takip ediyor olmalısın, şimdi mini oyuna gem de harca."],"fish"],
+ ["r65","Turn on 'Fishing Ticks' from lootbugs","Lootbug'lardan 'Fishing Ticks'i aç",["After about 30–50k gems spent.","Yaklaşık 30–50k gem harcadıktan sonra."]],
+ ["r66","Unlock 'Let's Pick Up The Pace'","'Let's Pick Up The Pace' skill'ini aç",["Only the first level.","Sadece ilk seviye."]],
+ ["r67","Unlock all 3 levels of 'With This Fish I Summon Two More Fish'","'With This Fish I Summon Two More Fish'in 3 seviyesini de aç"],
+ ["r68","Unlock the last two levels of 'Let's Pick Up The Pace'","'Let's Pick Up The Pace'in son iki seviyesini aç"],
+ ["r69","Unlock 'Fishing With Friends'","'Fishing With Friends' skill'ini aç",["Only the first level.","Sadece ilk seviye."]],
+ ["r70","Unlock the first level of 'Friendship Ended With Tier 1 Items'","'Friendship Ended With Tier 1 Items'in ilk seviyesini aç"],
+ ["r71","Unlock the last two levels of 'Fishing With Friends'","'Fishing With Friends'in son iki seviyesini aç"],
+ ["r72","Unlock the first two levels of 'Motley School'","'Motley School'un ilk iki seviyesini aç"],
+ {h:["Notices and tokens","Notice'lar ve token'lar"],n:["Around the first two levels of Motley School you should be near 200k gems spent on fishing; that's when to start turning in notices to remove the W3 debuff. Turn on 'Minnie's DLC' (Rank notice enhances) in the fishing calculator and switch to buying Token Multiplier enhances, with one trick: the token stimulus you get with each Token Multiplier purchase grows with how many notices you've turned in. Token multipliers are 5% upgrades and you start at 10 tokens: turn in 50 notices and you get 500 tokens without the multiplier, 505 with one level. But if you buy the first level after turning in those 50 notices, you also get a stimulus of 50 tokens, 550 in total. So turn in as many notices as you can first, then put all your gems into Token Multiplier until you can afford removing the W3 debuff.","Motley School'un ilk iki seviyesi civarında balıkçılığa harcanan gem 200k'ya yaklaşmış olmalı; W3 cezasını kaldırmak için notice teslim etmeye başlama zamanı. Balıkçılık hesaplayıcısında 'Minnie's DLC'yi (notice enhance'lerini sırala) aç ve Token Multiplier enhance'lerine geç, ama bir püf noktası var: her Token Multiplier alımıyla gelen token desteği, teslim ettiğin notice sayısıyla artıyor. Token multiplier %5'lik yükseltmeler ve 10 token'la başlıyorsun: 50 notice teslim edersen çarpansız 500, bir seviyeyle 505 token alırsın. Ama ilk seviyeyi o 50 notice'tan sonra alırsan 50 token destek de gelir, toplam 550. Yani önce teslim edebildiğin kadar notice teslim et, sonra W3 cezasını kaldırmaya yetecek kadar bütün gem'lerini Token Multiplier'a koy."],l:"fish"},
+ ["r74","Start turning in notices to remove the W3 debuff","W3 cezasını kaldırmak için notice teslim etmeye başla",["Very expensive, but you should be well equipped for it now.","Çok pahalı ama artık bunun için yeterince hazır olmalısın."]],
+ ["r75","Remove the W3 debuff","W3 cezasını kaldır",["Go enjoy W3: build statues, buy workshop upgrades and so on.","W3'ün tadını çıkar: heykel dik, workshop yükseltmeleri al."]],
+ ["r76","Get all fishing upgrades from the first 5 docks (Tier 1 docks)","İlk 5 iskelenin (Tier 1) bütün balık yükseltmelerini al"],
+ ["r77","Unlock the last two levels of 'Friendship Ended With Tier 1 Items'","'Friendship Ended With Tier 1 Items'in son iki seviyesini aç"],
+ ["r78","Unlock the final level of 'Motley School'","'Motley School'un son seviyesini aç"],
+ ["r79","Unlock all levels of 'Completionist Gatekeeper'","'Completionist Gatekeeper'ın bütün seviyelerini aç"],
+ ["r80","Focus on maxing out all notice upgrades before the W3 debuff","W3 cezasından önce bütün notice yükseltmelerini makslamaya odaklan"],
+ ]}];
+/* ---------- checklist tab: Post OB37 Plat Strat checklist, ticks saved locally and synced with the plan ---------- */
+let CK={d:{},at:0};try{const c=JSON.parse(localStorage.getItem("xmas-ck")||"null");if(c&&c.d&&typeof c.d==="object")CK={d:c.d,at:+c.at||0}}catch(e){}
+let ckHide=false;try{ckHide=localStorage.getItem("xmas-ck-hide")==="1"}catch(e){}
+const ckL=a=>Array.isArray(a)?a[LANG==="tr"?1:0]:a;
+const ckItems=()=>CKD.flatMap(s=>s.x.filter(Array.isArray));
+function ckSave(){CK.at=Date.now();try{localStorage.setItem("xmas-ck",JSON.stringify(CK))}catch(e){}if(SYNC){clearTimeout(saveT);pending=true;saveT=setTimeout(push,1200)}}
+function ckPulled(r){const c=r&&r.c;if(!c||typeof c!=="object"||!c.d||!((+c.at||0)>CK.at))return;CK={d:{},at:+c.at};for(const k in c.d)if(c.d[k]===true)CK.d[k]=true;try{localStorage.setItem("xmas-ck",JSON.stringify(CK))}catch(e){}renderCk()}
+function renderCk(){const box=$("ckApp");if(!box)return;const all=ckItems(),done=all.filter(x=>CK.d[x[0]]).length,next=all.find(x=>!CK.d[x[0]]);
+  const fishBtn=l=>l==="fish"?` <button type="button" class="cklink" data-app="fish">${tx("ckOpenFish")}</button>`:"";
+  const item=x=>{const [id,en,trn,eff,lk]=x,on=!!CK.d[id];if(on&&ckHide)return "";
+    return `<label class="cki${on?" on":""}"><input type="checkbox" data-ck="${id}"${on?" checked":""}><span><b>${esc(LANG==="tr"?trn:en)}</b>${eff?`<em>${esc(ckL(eff))}</em>`:""}${fishBtn(lk)}</span></label>`};
+  const note=x=>`<div class="ckn">${x.h?`<b>${esc(ckL(x.h))}</b>`:""}<p>${esc(ckL(x.n))}</p>${fishBtn(x.l)}</div>`;
+  box.innerHTML=`<header class="top"><div><h1>${tx("ckTitle")}</h1><div class="sub">${tx("ckSub")}</div></div></header>
+  <section class="ov"><h2><span>${tx("ckProg")}</span><small>${done} / ${all.length}</small></h2><div class="ovbar"><div class="fill" style="width:${(done/all.length*100).toFixed(1)}%"></div></div>
+  ${next?`<p class="cknext"><span>${tx("ckNext")}</span> <b>${esc(LANG==="tr"?next[2]:next[1])}</b></p>`:`<p class="cknext"><b>${tx("ckAll")}</b></p>`}
+  <div class="btnrow"><button type="button" class="mtog" id="ckHideB" aria-pressed="${ckHide}">${tx(ckHide?"ckShowDone":"ckHideDone")}</button><button type="button" class="btn ghost" id="ckReset">${tx("ckReset")}</button></div></section>`+
+  CKD.map(s=>{const its=s.x.filter(Array.isArray),d=its.filter(x=>CK.d[x[0]]).length;
+    return `<details class="box cks" open><summary><span>${esc(ckL(s.t))}</span><span class="note" style="margin:0;font-weight:400">${d} / ${its.length}</span></summary><div class="body"><p class="note">${esc(ckL(s.i))}</p><div class="ckl">${s.x.map(x=>Array.isArray(x)?item(x):note(x)).join("")}</div></div></details>`}).join("")+
+  `<p class="note" style="margin-top:20px">${tx("ckCredit")}</p>`}
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.ck;if(!id)return;if(e.target.checked)CK.d[id]=true;else delete CK.d[id];ckSave();renderCk()});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="ckHideB"){ckHide=!ckHide;try{localStorage.setItem("xmas-ck-hide",ckHide?"1":"0")}catch(_){}renderCk()}
+  else if(t.id==="ckReset")arm(t,tx("ckReset"),()=>{CK.d={};ckSave();renderCk()})});
+
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -1085,7 +1205,7 @@ document.addEventListener("change",e=>{
     t.value="";changed(tx("fixedT",CAL.find(c=>c[0]===k)[1]))}
 });
 applyStatic();renderFields();render();
-if(location.hash==="#fishing")setApp("fish");
+document.body.dataset.app="event";if(location.hash==="#fishing")setApp("fish");else if(location.hash==="#checklist")setApp("check");
 let wentFirst=false;const firstGo=()=>{if(wentFirst||Object.values(S.lv).some(x=>x>0))return;wentFirst=true;setTimeout(()=>$("levels").scrollIntoView({behavior:"smooth",block:"start"}),250)};
 renderSync();
 if(SYNC){status("saving");pull(true).finally(firstGo);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull(false)})}else{status("sDevice");firstGo()}

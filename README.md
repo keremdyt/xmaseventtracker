@@ -2,9 +2,9 @@
 
 An upgrade planner for the Idle Obelisk Miner Christmas event. Enter your in-game levels and it suggests the next purchase for each currency, estimates how far you can get in waves, and rates whether Twisted Tools pays back.
 
-- Two tabs: the Christmas Event planner and a fishing calculator (`fishing.html`, paste the game's exportstats JSON). Open `#fishing` to land on the second tab.
+- Three tabs: the Christmas Event planner, a fishing calculator (`fishing.html`, paste the game's exportstats JSON) and the Post OB37 Plat Strat checklist. Open `#fishing` or `#checklist` to land on a tab.
 - English by default, Turkish via the EN | TR toggle; the language is shared between the tabs.
-- No sign-in. Each visitor gets a personal 12-character code; open "Copy my link" on another device to sync progress (fishing settings sync with the same code).
+- No sign-in. Each visitor gets a personal 12-character code; open "Copy my link" on another device to sync progress (fishing settings and checklist ticks sync with the same code).
 
 ## Setup
 
